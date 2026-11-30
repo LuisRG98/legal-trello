@@ -84,10 +84,16 @@ export const userService = {
   },
 
   // Solicita un restablecimiento de contraseña y envía la clave temporal por correo.
-  async resetPassword(userId: string): Promise<{ message: string }> {
-    const response = await api.post<{ message: string }>(
-      `/users/${userId}/password-reset`,
-    );
+  async resetPassword(userId: string): Promise<{
+    message: string;
+    temporary_password: string;
+    expires_in_minutes: number;
+  }> {
+    const response = await api.post<{
+      message: string;
+      temporary_password: string;
+      expires_in_minutes: number;
+    }>(`/users/${userId}/password-reset/manual`);
 
     return response.data;
   },

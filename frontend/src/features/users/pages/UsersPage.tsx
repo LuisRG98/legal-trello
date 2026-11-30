@@ -439,6 +439,82 @@ function EditUserModal({
   );
 }
 
+function TemporaryPasswordModal({
+  password,
+  expiresInMinutes,
+  onClose,
+}: {
+  password: string;
+  expiresInMinutes: number;
+  onClose: () => void;
+}) {
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
+
+  const copyPassword = async () => {
+    try {
+      await navigator.clipboard.writeText(password);
+      setCopyState("copied");
+    } catch {
+      setCopyState("error");
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4">
+      <div className="my-auto w-full max-w-lg rounded-2xl bg-white shadow-2xl">
+        <div className="border-b border-slate-200 px-6 py-5">
+          <h2 className="text-lg font-bold text-slate-900">
+            Temporary password generated
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Give this password to the user through a secure channel. They must change it after signing in.
+          </p>
+        </div>
+
+        <div className="space-y-4 p-6">
+          <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+            <code className="block break-all font-mono text-sm text-slate-900">
+              {password}
+            </code>
+          </div>
+
+          <p className="text-sm text-amber-700">
+            This password expires in {expiresInMinutes} minutes.
+          </p>
+
+          {copyState === "copied" && (
+            <p role="status" className="text-sm text-emerald-700">
+              Password copied.
+            </p>
+          )}
+          {copyState === "error" && (
+            <p role="alert" className="text-sm text-red-600">
+              Could not copy automatically. Select and copy the password above.
+            </p>
+          )}
+
+          <div className="flex justify-end gap-3 border-t border-slate-100 pt-5">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              Close
+            </button>
+            <button
+              type="button"
+              onClick={copyPassword}
+              className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+            >
+              Copy password
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function UsersPage() {
   const queryClient = useQueryClient();
   const { user: currentUser } = useAuth();
@@ -450,6 +526,10 @@ export default function UsersPage() {
   const [createError, setCreateError] = useState("");
   const [actionError, setActionError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+  const [temporaryPasswordResult, setTemporaryPasswordResult] = useState<{
+    temporary_password: string;
+    expires_in_minutes: number;
+  } | null>(null);
 
   const usersQuery = useQuery({
     queryKey: ["users"],
@@ -501,11 +581,15 @@ export default function UsersPage() {
   const passwordResetMutation = useMutation({
     mutationFn: userService.resetPassword,
 
-    onSuccess: async () => {
+    onSuccess: (result) => {
       setActionError("");
       setSuccessMessage(
-        "A temporary password was sent to the user's email address.",
+        "Temporary password generated. Share it with the user securely.",
       );
+      setTemporaryPasswordResult({
+        temporary_password: result.temporary_password,
+        expires_in_minutes: result.expires_in_minutes,
+      });
     },
 
     onError: (error) => {
@@ -608,11 +692,13 @@ export default function UsersPage() {
     if (!user.is_active) return;
 
     const confirmed = window.confirm(
-      `Reset ${user.full_name}'s password? A temporary password will be emailed to ${user.email}. They must change it after signing in.`,
+      `Generate a temporary password for ${user.full_name} (${user.email})? It will be shown only to you, and you must share it securely. The user must change it after signing in.`,
     );
 
     if (!confirmed) return;
 
+    setTemporaryPasswordResult(null);
+    passwordResetMutation.reset();
     setSuccessMessage("");
     setActionError("");
     passwordResetMutation.mutate(user.id);
@@ -895,7 +981,7 @@ export default function UsersPage() {
                             aria-label={`Reset password for ${user.full_name}`}
                             title={
                               user.is_active
-                                ? "Send a temporary password by email"
+                                ? "Generate and show a temporary password"
                                 : "Reactivate the account before resetting its password"
                             }
                             className="inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-2.5 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
@@ -903,8 +989,8 @@ export default function UsersPage() {
                             <KeyRound size={15} />
                             {passwordResetMutation.isPending &&
                             passwordResetMutation.variables === user.id
-                              ? "Sending..."
-                              : "Reset password"}
+                              ? "Generating..."
+                              : "Generate temporary password"}
                           </button>
                           {user.id !== currentUser?.id && (
                             <button
@@ -1026,6 +1112,17 @@ export default function UsersPage() {
           Showing {filteredUsers.length} of {users.length} users
         </div>
       </div>
+
+      {temporaryPasswordResult && (
+        <TemporaryPasswordModal
+          password={temporaryPasswordResult.temporary_password}
+          expiresInMinutes={temporaryPasswordResult.expires_in_minutes}
+          onClose={() => {
+            setTemporaryPasswordResult(null);
+            passwordResetMutation.reset();
+          }}
+        />
+      )}
 
       {editingUser && (
         <EditUserModal

@@ -117,3 +117,10 @@ class AssigneeRead(BaseModel):
 
 class PasswordResetResponse(BaseModel):
     message: str
+
+
+
+class TemporaryPasswordResetResponse(BaseModel):
+    message: str
+    temporary_password: str
+    expires_in_minutes: int
