@@ -7,6 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_roles
+from app.core.config import get_settings
 from app.core.roles import UserRole
 from app.services.password_reset import prepare_temporary_password
 from app.db.database import get_db
@@ -21,7 +22,10 @@ from app.schemas.user import (
     AssigneeRead,
 )
 
-from app.schemas.user import PasswordResetResponse
+from app.schemas.user import (
+    PasswordResetResponse,
+    TemporaryPasswordResetResponse,
+)
 
 from app.services.email import EmailDeliveryError
 from app.services.password_reset import (
@@ -433,4 +437,59 @@ def admin_reset_user_password(
             "A temporary password has been generated "
             "and sent to the user's email address."
         )
+    )
+
+
+
+@router.post(
+    "/{user_id}/password-reset/manual",
+    response_model=TemporaryPasswordResetResponse,
+)
+def admin_generate_temporary_password(
+    user_id: UUID,
+    current_user: User = Depends(
+        require_roles(UserRole.ADMIN.value)
+    ),
+    db: Session = Depends(get_db),
+) -> TemporaryPasswordResetResponse:
+    """
+    Generate a temporary password for an active user.
+
+    The password is returned only to the authenticated administrator.
+    The user must replace it after signing in.
+    """
+
+    user = db.get(User, user_id)
+
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found",
+        )
+
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Cannot reset the password of an inactive user",
+        )
+
+    temporary_password = generate_temporary_password()
+
+    prepare_temporary_password(
+        user=user,
+        temporary_password=temporary_password,
+    )
+
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+
+    settings = get_settings()
+
+    return TemporaryPasswordResetResponse(
+        message="Temporary password generated. The user must change it after signing in.",
+        temporary_password=temporary_password,
+        expires_in_minutes=settings.temporary_password_expire_minutes,
     )
