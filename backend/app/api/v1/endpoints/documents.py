@@ -151,14 +151,17 @@ async def upload_pdfs(
                 )
             )
 
-        except DuplicateFilenameError:
+        except DuplicateFilenameError as exc:
 
             results.append(
                 PDFUploadItemResult(
                     filename=original_filename,
-                    case_number=None,
+                    case_number=exc.case_number,
                     success=False,
-                    message="A document with this filename already exists.",
+                    message=(
+                        "A document with this filename is already "
+                        f"attached to case {exc.case_number}."
+                    ),
                 )
             )
 

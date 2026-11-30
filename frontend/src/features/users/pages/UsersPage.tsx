@@ -15,6 +15,7 @@ import {
   RefreshCw,
   X,
   Pencil,
+  KeyRound,
 } from "lucide-react";
 
 import {
@@ -497,6 +498,21 @@ export default function UsersPage() {
     },
   });
 
+  const passwordResetMutation = useMutation({
+    mutationFn: userService.resetPassword,
+
+    onSuccess: async () => {
+      setActionError("");
+      setSuccessMessage(
+        "A temporary password was sent to the user's email address.",
+      );
+    },
+
+    onError: (error) => {
+      setActionError(getErrorMessage(error));
+    },
+  });
+
   const roleMutation = useMutation({
     mutationFn: ({
       userId,
@@ -586,6 +602,20 @@ export default function UsersPage() {
       userId: editingUser.id,
       payload,
     });
+  };
+
+  const handlePasswordReset = (user: ManagedUser) => {
+    if (!user.is_active) return;
+
+    const confirmed = window.confirm(
+      `Reset ${user.full_name}'s password? A temporary password will be emailed to ${user.email}. They must change it after signing in.`,
+    );
+
+    if (!confirmed) return;
+
+    setSuccessMessage("");
+    setActionError("");
+    passwordResetMutation.mutate(user.id);
   };
 
   const handleRoleChange = (
@@ -858,6 +888,24 @@ export default function UsersPage() {
 
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={!user.is_active || passwordResetMutation.isPending}
+                            onClick={() => handlePasswordReset(user)}
+                            aria-label={`Reset password for ${user.full_name}`}
+                            title={
+                              user.is_active
+                                ? "Send a temporary password by email"
+                                : "Reactivate the account before resetting its password"
+                            }
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-2.5 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            <KeyRound size={15} />
+                            {passwordResetMutation.isPending &&
+                            passwordResetMutation.variables === user.id
+                              ? "Sending..."
+                              : "Reset password"}
+                          </button>
                           {user.id !== currentUser?.id && (
                             <button
                               type="button"
@@ -930,6 +978,20 @@ export default function UsersPage() {
                       <option value="ADMIN">Administrator</option>
                     </select>
 
+                    <button
+                      type="button"
+                      disabled={!user.is_active || passwordResetMutation.isPending}
+                      onClick={() => handlePasswordReset(user)}
+                      aria-label={`Reset password for ${user.full_name}`}
+                      title={
+                        user.is_active
+                          ? "Send a temporary password by email"
+                          : "Reactivate the account before resetting its password"
+                      }
+                      className="rounded-lg bg-amber-50 p-2 text-amber-800 hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <KeyRound size={16} />
+                    </button>
                     {user.id !== currentUser?.id && (
                       <button
                         type="button"
