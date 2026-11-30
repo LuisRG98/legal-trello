@@ -19,7 +19,11 @@ from app.services.documents import (
 
 
 class DuplicateFilenameError(Exception):
-    """Raised when a document filename already exists."""
+    """Raised when a document filename already exists on a case."""
+
+    def __init__(self, case_number: str):
+        self.case_number = case_number
+        super().__init__(case_number)
 
 
 def create_case_with_document(
@@ -48,17 +52,20 @@ def create_case_with_document(
         # 1. Check whether the normalized filename already exists.
         # -----------------------------------------------------
 
-        existing_document = db.scalar(
-            select(CaseDocument.id).where(
+        existing_case_number = db.scalar(
+            select(Case.case_number)
+            .join(
+                CaseDocument,
+                CaseDocument.case_id == Case.id,
+            )
+            .where(
                 CaseDocument.normalized_filename
                 == prepared_document.normalized_filename
             )
         )
 
-        if existing_document is not None:
-            raise DuplicateFilenameError(
-                "A document with this filename already exists."
-            )
+        if existing_case_number is not None:
+            raise DuplicateFilenameError(existing_case_number)
 
         # -----------------------------------------------------
         # 2. Get the default case status.
