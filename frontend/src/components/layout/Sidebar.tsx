@@ -7,6 +7,7 @@ import {
   Users,
   ChartNoAxesCombined,
   BriefcaseBusiness,
+  FileSearch,
   X,
 } from "lucide-react";
 
@@ -38,6 +39,12 @@ const navigationItems: NavigationItem[] = [
     path: "/cases",
     icon: FolderKanban,
     allowedRoles: ["SALES", "MANAGER", "ADMIN"],
+  },
+  {
+    label: "Document Search",
+    path: "/document-search",
+    icon: FileSearch,
+    allowedRoles: ["MANAGER", "ADMIN"],
   },
   {
     label: "Chat",

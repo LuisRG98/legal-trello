@@ -1,3 +1,4 @@
+
 import {
   BrowserRouter,
   Navigate,
@@ -16,6 +17,7 @@ import RequireRole from "./RequireRole";
 import ModulePlaceholder from "../components/shared/ModulePlaceholder";
 
 import CasesPage from "../features/cases/pages/CasesPage";
+import DocumentSearchPage from "../features/cases/pages/DocumentSearchPage";
 import ChatPage from "../features/chat/pages/ChatPage";
 
 import ForgotPasswordPage from "../features/auth/pages/ForgotPasswordPage";
@@ -23,6 +25,7 @@ import ResetPasswordPage from "../features/auth/pages/ResetPasswordPage";
 import ChangeTemporaryPasswordPage from "../features/auth/pages/ChangeTemporaryPasswordPage";
 
 import UsersPage from "../features/users/pages/UsersPage";
+
 
 function RequireAuth() {
   const {
@@ -57,6 +60,7 @@ function RequireAuth() {
   return <Outlet />;
 }
 
+
 function RequirePasswordChange() {
   const {
     mustChangePassword,
@@ -79,6 +83,7 @@ function RequirePasswordChange() {
 
   return <ChangeTemporaryPasswordPage />;
 }
+
 
 export default function AppRouter() {
   return (
@@ -108,6 +113,21 @@ export default function AppRouter() {
             <Route path="cases" element={<CasesPage />} />
             <Route path="chat" element={<ChatPage />} />
 
+            {/* MANAGER and ADMIN */}
+            <Route
+              element={
+                <RequireRole
+                  allowedRoles={["MANAGER", "ADMIN"]}
+                />
+              }
+            >
+              <Route
+                path="document-search"
+                element={<DocumentSearchPage />}
+              />
+            </Route>
+
+            {/* ADMIN only */}
             <Route element={<RequireRole allowedRoles={["ADMIN"]} />}>
               <Route
                 path="users"
