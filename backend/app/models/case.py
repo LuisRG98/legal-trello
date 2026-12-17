@@ -1,3 +1,4 @@
+
 from datetime import datetime
 from uuid import UUID, uuid4
 
@@ -6,6 +7,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     String,
+    Boolean,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -15,6 +17,18 @@ from app.db.database import Base
 
 class Case(Base):
     __tablename__ = "cases"
+
+    __table_args__ = (
+        CheckConstraint(
+            "location IS NULL OR location IN "
+            "('Indianapolis', 'Oklahoma', 'Santa Fe')",
+            name="ck_cases_valid_location",
+        ),
+        CheckConstraint(
+            "NOT (visible_to_all_sales = true AND assigned_to_id IS NOT NULL)",
+            name="ck_cases_all_sales_without_individual_assignee",
+        ),
+    )
 
     id: Mapped[UUID] = mapped_column(
         primary_key=True,
@@ -37,6 +51,23 @@ class Case(Base):
     assigned_to_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="RESTRICT"),
         nullable=True,
+        index=True,
+    )
+
+    # Optional case location.
+    location: Mapped[str | None] = mapped_column(
+        String(50),
+        nullable=True,
+        index=True,
+    )
+
+    # When true, every SALES user can access this case.
+    # This does not create individual assignments.
+    visible_to_all_sales: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default="false",
         index=True,
     )
 

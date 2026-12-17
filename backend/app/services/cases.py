@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import UUID
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.config import get_settings
@@ -27,20 +27,11 @@ logger = logging.getLogger(__name__)
 # =========================================================
 
 def get_role_value(user: User) -> str:
-    """
-    Normalize the user's role to a string.
-
-    Supports both Python Enum values and database strings.
-    """
     role = user.role
-
     return role.value if hasattr(role, "value") else str(role)
 
 
 def is_manager_or_admin(user: User) -> bool:
-    """
-    Check whether the user has management permissions.
-    """
     return get_role_value(user) in {
         UserRole.MANAGER.value,
         UserRole.ADMIN.value,
@@ -51,20 +42,7 @@ def is_manager_or_admin(user: User) -> bool:
 # CASE PERMISSIONS
 # =========================================================
 
-def can_access_case(
-    case: Case,
-    current_user: User,
-) -> bool:
-    """
-    Check whether a user can access a case.
-
-    SALES:
-        Can only access cases assigned to them.
-
-    MANAGER / ADMIN:
-        Can access all cases.
-    """
-
+def can_access_case(case: Case, current_user: User) -> bool:
     role = get_role_value(current_user)
 
     if role in {
@@ -74,7 +52,10 @@ def can_access_case(
         return True
 
     if role == UserRole.SALES.value:
-        return case.assigned_to_id == current_user.id
+        return (
+            case.assigned_to_id == current_user.id
+            or case.visible_to_all_sales is True
+        )
 
     return False
 
@@ -83,14 +64,7 @@ def can_access_case(
 # CASE QUERIES
 # =========================================================
 
-def get_case_or_none(
-    db: Session,
-    case_id: UUID,
-) -> Case | None:
-    """
-    Retrieve a case by ID, including its status.
-    """
-
+def get_case_or_none(db: Session, case_id: UUID) -> Case | None:
     statement = (
         select(Case)
         .options(
@@ -99,7 +73,6 @@ def get_case_or_none(
         )
         .where(Case.id == case_id)
     )
-
     return db.scalar(statement)
 
 
@@ -108,12 +81,6 @@ def get_visible_case_or_none(
     case_id: UUID,
     current_user: User,
 ) -> Case | None:
-    """
-    Retrieve a case only if the user is authorized.
-
-    Unauthorized and nonexistent cases both return None.
-    """
-
     role = get_role_value(current_user)
 
     if role not in {
@@ -132,10 +99,12 @@ def get_visible_case_or_none(
         .where(Case.id == case_id)
     )
 
-    # Enforce SALES visibility directly in the database query.
     if role == UserRole.SALES.value:
         statement = statement.where(
-            Case.assigned_to_id == current_user.id
+            or_(
+                Case.assigned_to_id == current_user.id,
+                Case.visible_to_all_sales.is_(True),
+            )
         )
 
     return db.scalar(statement)
@@ -145,17 +114,11 @@ def get_visible_case_or_none(
 # CASE CREATION
 # =========================================================
 
-
 def create_case(
     db: Session,
     current_user: User,
+    location: str | None = None,
 ) -> Case:
-    """
-    Create a case with an automatically generated case number.
-
-    The case and its audit activity are committed together.
-    """
-
     pending_status = db.scalar(
         select(CaseStatus).where(
             CaseStatus.code == "PENDING",
@@ -172,13 +135,13 @@ def create_case(
         case_number=generate_case_number(db),
         status_id=pending_status.id,
         assigned_to_id=None,
+        location=location,
+        visible_to_all_sales=False,
         created_by_id=current_user.id,
     )
 
     try:
         db.add(case)
-
-        # Generate the case UUID before recording its activity.
         db.flush()
 
         record_case_activity(
@@ -190,18 +153,17 @@ def create_case(
             new_value={
                 "case_number": case.case_number,
                 "status": "PENDING",
+                "location": location,
             },
         )
 
         db.commit()
         db.refresh(case)
-
         return case
 
     except Exception:
         db.rollback()
         raise
-
 
 
 # =========================================================
@@ -214,13 +176,9 @@ def update_case_status(
     status_code: str,
     actor: User,
 ) -> Case:
-    """
-    Update a case status and record the activity.
-    """
-
     new_status = db.scalar(
         select(CaseStatus).where(
-            CaseStatus.code == status_code,
+            CaseStatus.code == status_code.strip().upper(),
             CaseStatus.is_active.is_(True),
         )
     )
@@ -252,7 +210,130 @@ def update_case_status(
     try:
         db.commit()
         db.refresh(case)
+        return case
+    except Exception:
+        db.rollback()
+        raise
 
+
+# =========================================================
+# CASE ASSIGNMENT HELPERS
+# =========================================================
+
+def _get_valid_assignee(
+    db: Session,
+    assigned_to_id: UUID | None,
+) -> User | None:
+    if assigned_to_id is None:
+        return None
+
+    assignee = db.get(User, assigned_to_id)
+
+    allowed_roles = {
+        UserRole.SALES.value,
+        UserRole.MANAGER.value,
+        UserRole.ADMIN.value,
+    }
+
+    if assignee is None:
+        raise ValueError("The selected assignee does not exist.")
+
+    if not assignee.is_active:
+        raise ValueError("The selected assignee is inactive.")
+
+    if get_role_value(assignee) not in allowed_roles:
+        raise ValueError("The selected assignee has an invalid role.")
+
+    return assignee
+
+
+def _apply_case_assignment(
+    db: Session,
+    case: Case,
+    assigned_to_id: UUID | None,
+    visible_to_all_sales: bool,
+    actor: User,
+) -> bool:
+    """
+    Apply an assignment without committing.
+
+    Returns True when the case assignment actually changed.
+    """
+
+    if visible_to_all_sales and assigned_to_id is not None:
+        raise ValueError(
+            "A case cannot have an individual assignee and ALL visibility."
+        )
+
+    old_value = {
+        "assigned_to_id": (
+            str(case.assigned_to_id)
+            if case.assigned_to_id is not None
+            else None
+        ),
+        "visible_to_all_sales": bool(case.visible_to_all_sales),
+    }
+
+    new_value = {
+        "assigned_to_id": (
+            str(assigned_to_id)
+            if assigned_to_id is not None
+            else None
+        ),
+        "visible_to_all_sales": visible_to_all_sales,
+    }
+
+    if old_value == new_value:
+        return False
+
+    record_case_activity(
+        db,
+        case_id=case.id,
+        actor_id=actor.id,
+        action="ASSIGNMENT_CHANGED",
+        old_value=old_value,
+        new_value=new_value,
+    )
+
+    case.assigned_to_id = assigned_to_id
+    case.visible_to_all_sales = visible_to_all_sales
+
+    return True
+
+
+# =========================================================
+# SINGLE CASE ASSIGNMENT
+# =========================================================
+
+def assign_case(
+    db: Session,
+    case: Case,
+    assigned_to_id: UUID | None,
+    actor: User,
+    visible_to_all_sales: bool = False,
+) -> Case:
+    if visible_to_all_sales and assigned_to_id is not None:
+        raise ValueError(
+            "A case cannot have an individual assignee and ALL visibility."
+        )
+
+    new_assignee = _get_valid_assignee(db, assigned_to_id)
+
+    effective_assignee_id = (
+        new_assignee.id if new_assignee is not None else None
+    )
+
+    try:
+        _apply_case_assignment(
+            db=db,
+            case=case,
+            assigned_to_id=effective_assignee_id,
+            visible_to_all_sales=visible_to_all_sales,
+            actor=actor,
+        )
+
+        db.commit()
+        db.refresh(case)
         return case
 
     except Exception:
@@ -261,84 +342,60 @@ def update_case_status(
 
 
 # =========================================================
-# CASE ASSIGNMENT
+# BULK CASE ASSIGNMENT
 # =========================================================
 
-def assign_case(
+def assign_cases(
     db: Session,
-    case: Case,
+    case_ids: list[UUID],
     assigned_to_id: UUID | None,
     actor: User,
-) -> Case:
-    """
-    Assign or unassign a case.
+    visible_to_all_sales: bool = False,
+) -> int:
+    unique_case_ids = list(dict.fromkeys(case_ids))
 
-    Any active user with a valid role can be assigned.
+    if not unique_case_ids:
+        raise ValueError("At least one case must be selected.")
 
-    Only MANAGER and ADMIN can perform assignments.
-    The endpoint enforces this permission.
-    """
+    if visible_to_all_sales and assigned_to_id is not None:
+        raise ValueError(
+            "A case cannot have an individual assignee and ALL visibility."
+        )
 
-    if assigned_to_id is None:
-        new_assignee = None
+    new_assignee = _get_valid_assignee(db, assigned_to_id)
 
-    else:
-        new_assignee = db.get(User, assigned_to_id)
-
-        allowed_roles = {
-            UserRole.SALES.value,
-            UserRole.MANAGER.value,
-            UserRole.ADMIN.value,
-        }
-
-        if new_assignee is None:
-            raise ValueError("The selected assignee does not exist.")
-
-        if not new_assignee.is_active:
-            raise ValueError("The selected assignee is inactive.")
-
-        if get_role_value(new_assignee) not in allowed_roles:
-            raise ValueError("The selected assignee has an invalid role.")
-
-    old_assignee_id = (
-        str(case.assigned_to_id)
-        if case.assigned_to_id is not None
-        else None
+    effective_assignee_id = (
+        new_assignee.id if new_assignee is not None else None
     )
 
-    new_assignee_id = (
-        str(new_assignee.id)
-        if new_assignee is not None
-        else None
+    cases = list(
+        db.scalars(
+            select(Case).where(Case.id.in_(unique_case_ids))
+        ).all()
     )
 
-    if old_assignee_id == new_assignee_id:
-        return case
+    if len(cases) != len(unique_case_ids):
+        raise ValueError(
+            "One or more selected cases could not be found."
+        )
 
-    record_case_activity(
-        db,
-        case_id=case.id,
-        actor_id=actor.id,
-        action="ASSIGNMENT_CHANGED",
-        old_value={
-            "assigned_to_id": old_assignee_id,
-        },
-        new_value={
-            "assigned_to_id": new_assignee_id,
-        },
-    )
-
-    case.assigned_to_id = (
-        new_assignee.id
-        if new_assignee is not None
-        else None
-    )
+    updated_count = 0
 
     try:
-        db.commit()
-        db.refresh(case)
+        for case in cases:
+            changed = _apply_case_assignment(
+                db=db,
+                case=case,
+                assigned_to_id=effective_assignee_id,
+                visible_to_all_sales=visible_to_all_sales,
+                actor=actor,
+            )
 
-        return case
+            if changed:
+                updated_count += 1
+
+        db.commit()
+        return updated_count
 
     except Exception:
         db.rollback()
@@ -349,16 +406,10 @@ def assign_case(
 # CASE DELETION
 # =========================================================
 
-
 def delete_cases(
     db: Session,
     case_ids: list[UUID],
 ) -> int:
-    """
-    Delete cases and their related comments, activity, document records,
-    and stored PDF files. The API restricts this operation to ADMIN.
-    """
-
     unique_case_ids = list(dict.fromkeys(case_ids))
 
     if not unique_case_ids:
@@ -371,7 +422,9 @@ def delete_cases(
     )
 
     if len(cases) != len(unique_case_ids):
-        raise ValueError("One or more selected cases could not be found.")
+        raise ValueError(
+            "One or more selected cases could not be found."
+        )
 
     document_keys = list(
         db.scalars(
@@ -386,12 +439,12 @@ def delete_cases(
     )
 
     try:
-        # Comment history uses RESTRICT foreign keys, so remove it first.
         db.execute(
             delete(CaseCommentHistory).where(
                 CaseCommentHistory.comment_id.in_(comment_ids)
             )
         )
+
         db.execute(
             delete(CaseComment).where(
                 CaseComment.case_id.in_(unique_case_ids)
@@ -424,8 +477,6 @@ def delete_cases(
         try:
             file_path.unlink(missing_ok=True)
         except OSError:
-            # The database deletion is already committed; keep the API
-            # successful and report the orphaned file for operator cleanup.
             logger.exception(
                 "Could not remove stored PDF after deleting a case: %s",
                 file_path,

@@ -4,12 +4,13 @@ from uuid import UUID
 
 from fastapi import (
     APIRouter,
+    Body,
     Depends,
     HTTPException,
     Query,
     status,
 )
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
@@ -20,55 +21,39 @@ from app.models.case import Case
 from app.models.case_status import CaseStatus
 from app.models.user import User
 from app.schemas.case import (
+    CaseBulkAssignmentUpdate,
+    CaseBulkAssignmentResponse,
     CaseBulkDeleteRequest,
     CaseDeleteResponse,
     CaseAssigneeRead,
     CaseAssignmentUpdate,
+    CaseCreate,
     CaseListItem,
     CaseListResponse,
     CaseRead,
     CaseStatusUpdate,
 )
 from app.services.cases import (
-    delete_cases,
     assign_case,
+    assign_cases,
     create_case,
+    delete_cases,
     get_role_value,
     get_visible_case_or_none,
     update_case_status,
 )
-
 from app.schemas.activity import CaseActivityListResponse
 from app.services.activity import get_case_activities
 
-router = APIRouter(
-    prefix="/cases",
-    tags=["Cases"],
-)
+router = APIRouter(prefix="/cases", tags=["Cases"])
 
 
-# =========================================================
-# LIST CASES WITH FILTERS AND PAGINATION
-# =========================================================
-
-
-@router.get(
-    "",
-    response_model=CaseListResponse,
-)
+@router.get("", response_model=CaseListResponse)
 def list_cases(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),
-    status_code: str | None = Query(
-        default=None,
-        min_length=1,
-        max_length=50,
-    ),
-    case_number: str | None = Query(
-        default=None,
-        min_length=1,
-        max_length=20,
-    ),
+    status_code: str | None = Query(default=None, min_length=1, max_length=50),
+    case_number: str | None = Query(default=None, min_length=1, max_length=20),
     assigned_to_id: UUID | None = Query(default=None),
     assigned_to_role: str | None = Query(
         default=None,
@@ -76,11 +61,11 @@ def list_cases(
     ),
     unassigned_only: bool = Query(default=False),
     my_cases: bool = Query(default=False),
+    location: str | None = Query(default=None, max_length=50),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> CaseListResponse:
 
-    # 1. Normalize and validate the authenticated user's role.
     role = get_role_value(current_user)
 
     allowed_roles = {
@@ -96,13 +81,11 @@ def list_cases(
         )
 
     is_sales = role == UserRole.SALES.value
-    is_admin = role == UserRole.ADMIN.value
     is_manager_or_admin = role in {
         UserRole.MANAGER.value,
         UserRole.ADMIN.value,
     }
 
-    # Managers and admins may narrow the list to cases assigned to themselves.
     if my_cases and not is_manager_or_admin:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -119,7 +102,6 @@ def list_cases(
             detail="My cases cannot be combined with other assignment filters.",
         )
 
-    # 2. Assignment filters are available to MANAGER and ADMIN.
     if not is_manager_or_admin and (
         assigned_to_role is not None or unassigned_only
     ):
@@ -135,7 +117,6 @@ def list_cases(
                 detail="You can only view cases assigned to yourself.",
             )
 
-    # 3. Reject contradictory filters.
     if assigned_to_role and unassigned_only:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -148,34 +129,37 @@ def list_cases(
             detail="User filter cannot be combined with unassigned filter.",
         )
 
-    # 4. Build one shared set of conditions.
     conditions = []
 
-    # SALES always sees their own assigned cases. Managers and admins
-    # get the same restriction when the my-cases filter is selected.
-    if is_sales or my_cases:
+    # SALES sees individually assigned cases and cases shared with ALL.
+    if is_sales:
+        conditions.append(
+            or_(
+                Case.assigned_to_id == current_user.id,
+                Case.visible_to_all_sales.is_(True),
+            )
+        )
+
+    # Manager/admin "My cases" means individually assigned to themselves.
+    elif my_cases:
         conditions.append(
             Case.assigned_to_id == current_user.id
         )
 
-    # General filters.
     if status_code:
         normalized_status = status_code.strip().upper()
-
         conditions.append(
-            Case.status.has(
-                CaseStatus.code == normalized_status
-            )
+            Case.status.has(CaseStatus.code == normalized_status)
         )
 
     if case_number:
-        search_value = f"%{case_number.strip()}%"
-
         conditions.append(
-            Case.case_number.ilike(search_value)
+            Case.case_number.ilike(f"%{case_number.strip()}%")
         )
 
-    # Assignment filters available to MANAGER and ADMIN.
+    if location:
+        conditions.append(Case.location == location)
+
     if is_manager_or_admin:
         if assigned_to_id is not None:
             conditions.append(
@@ -184,17 +168,15 @@ def list_cases(
 
         if assigned_to_role is not None:
             conditions.append(
-                Case.assigned_to.has(
-                    User.role == assigned_to_role
-                )
+                Case.assigned_to.has(User.role == assigned_to_role)
             )
 
         if unassigned_only:
-            conditions.append(
-                Case.assigned_to_id.is_(None)
-            )
+            conditions.extend([
+                Case.assigned_to_id.is_(None),
+                Case.visible_to_all_sales.is_(False),
+            ])
 
-    # 5. Apply exactly the same conditions to both queries.
     statement = (
         select(Case)
         .options(
@@ -209,28 +191,19 @@ def list_cases(
         .where(*conditions)
     )
 
-    # 6. Count matching records before pagination.
     total = db.scalar(count_statement) or 0
 
-    # 7. Apply stable ordering and pagination.
     offset = (page - 1) * page_size
 
-    statement = (
+    cases = db.scalars(
         statement
-        .order_by(
-            Case.created_at.desc(),
-            Case.id.desc(),
-        )
+        .order_by(Case.created_at.desc(), Case.id.desc())
         .offset(offset)
         .limit(page_size)
-    )
+    ).all()
 
-    cases = db.scalars(statement).all()
-
-    # 8. Calculate pages.
     total_pages = ceil(total / page_size) if total else 0
 
-    # 9. Build response, including assigned user information.
     items = [
         CaseListItem(
             id=case.id,
@@ -243,6 +216,8 @@ def list_cases(
                 if case.assigned_to is not None
                 else None
             ),
+            location=case.location,
+            visible_to_all_sales=case.visible_to_all_sales,
             created_by_id=case.created_by_id,
             created_at=case.created_at,
             updated_at=case.updated_at,
@@ -261,16 +236,53 @@ def list_cases(
 
 
 # =========================================================
-# DELETE CASES (ADMIN ONLY)
+# BULK ASSIGNMENT (MANAGER / ADMIN)
 # =========================================================
 
+@router.patch(
+    "/bulk-assignment",
+    response_model=CaseBulkAssignmentResponse,
+    dependencies=[
+        Depends(
+            require_roles(
+                UserRole.MANAGER.value,
+                UserRole.ADMIN.value,
+            )
+        )
+    ],
+)
+def bulk_change_case_assignment(
+    payload: CaseBulkAssignmentUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> CaseBulkAssignmentResponse:
+    try:
+        updated_count = assign_cases(
+            db=db,
+            case_ids=payload.case_ids,
+            assigned_to_id=payload.assigned_to_id,
+            visible_to_all_sales=payload.visible_to_all_sales,
+            actor=current_user,
+        )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc),
+        ) from exc
+
+    return CaseBulkAssignmentResponse(
+        updated_count=updated_count
+    )
+
+
+# =========================================================
+# DELETE CASES (ADMIN ONLY)
+# =========================================================
 
 @router.post(
     "/bulk-delete",
     response_model=CaseDeleteResponse,
-    dependencies=[
-        Depends(require_roles(UserRole.ADMIN.value))
-    ],
+    dependencies=[Depends(require_roles(UserRole.ADMIN.value))],
 )
 def delete_cases_endpoint(
     payload: CaseBulkDeleteRequest,
@@ -293,9 +305,7 @@ def delete_cases_endpoint(
 @router.delete(
     "/{case_id}",
     response_model=CaseDeleteResponse,
-    dependencies=[
-        Depends(require_roles(UserRole.ADMIN.value))
-    ],
+    dependencies=[Depends(require_roles(UserRole.ADMIN.value))],
 )
 def delete_case_endpoint(
     case_id: UUID,
@@ -319,16 +329,12 @@ def delete_case_endpoint(
 # GET CASE BY ID
 # =========================================================
 
-@router.get(
-    "/{case_id}",
-    response_model=CaseRead,
-)
+@router.get("/{case_id}", response_model=CaseRead)
 def get_case(
     case_id: UUID,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> Case:
-
     case = get_visible_case_or_none(
         db=db,
         case_id=case_id,
@@ -362,34 +368,26 @@ def get_case(
     ],
 )
 def create_case_endpoint(
+    payload: CaseCreate = Body(default=CaseCreate()),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> Case:
-    """
-    Create a case with an automatically generated case number.
-
-    The initial status is PENDING.
-    """
-
     try:
         return create_case(
             db=db,
             current_user=current_user,
+            location=payload.location,
         )
-
     except IntegrityError:
         db.rollback()
-
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="The case could not be created because of a database conflict.",
         ) from None
-
     except ValueError as exc:
         db.rollback()
-
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=str(exc),
         ) from exc
 
@@ -417,13 +415,6 @@ def change_case_status(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> Case:
-    """
-    Update the status of a case.
-
-    SALES can only update cases assigned to them.
-    MANAGER and ADMIN can update any case.
-    """
-
     case = get_visible_case_or_none(
         db=db,
         case_id=case_id,
@@ -443,7 +434,6 @@ def change_case_status(
             status_code=payload.status_code,
             actor=current_user,
         )
-
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -452,7 +442,7 @@ def change_case_status(
 
 
 # =========================================================
-# ASSIGN OR UNASSIGN CASE
+# ASSIGN OR UNASSIGN ONE CASE
 # =========================================================
 
 @router.patch(
@@ -473,12 +463,6 @@ def change_case_assignment(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> Case:
-    """
-    Assign a case to a SALES user or remove its assignment.
-
-    Only MANAGER and ADMIN can assign cases.
-    """
-
     case = db.get(Case, case_id)
 
     if case is None:
@@ -492,9 +476,9 @@ def change_case_assignment(
             db=db,
             case=case,
             assigned_to_id=payload.assigned_to_id,
+            visible_to_all_sales=payload.visible_to_all_sales,
             actor=current_user,
         )
-
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -517,16 +501,6 @@ def list_case_activities(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> CaseActivityListResponse:
-    """
-    Retrieve a paginated activity history for a case.
-
-    SALES:
-        Can only view activities for cases assigned to them.
-
-    MANAGER / ADMIN:
-        Can view activities for all cases.
-    """
-
     case = get_visible_case_or_none(
         db=db,
         case_id=case_id,

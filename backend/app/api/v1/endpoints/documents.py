@@ -9,6 +9,7 @@ from fastapi import (
     APIRouter,
     Depends,
     File,
+    Form,
     HTTPException,
     UploadFile,
     status,
@@ -26,16 +27,20 @@ from app.core.roles import UserRole
 from app.db.database import get_db
 from app.models.user import User
 from app.models.case_document import CaseDocument
+
 from app.schemas.document import (
     PDFUploadItemResult,
     PDFUploadResponse,
-    DocumentRead
+    DocumentRead,
 )
+
 from app.services.cases import get_visible_case_or_none
+
 from app.services.documents import (
     DocumentValidationError,
     prepare_pdf,
 )
+
 from app.services.document_uploads import (
     DuplicateFilenameError,
     create_case_with_document,
@@ -50,6 +55,12 @@ router = APIRouter(
 )
 
 settings = get_settings()
+
+ALLOWED_LOCATIONS = {
+    "Indianapolis",
+    "Oklahoma",
+    "Santa Fe",
+}
 
 
 # =========================================================
@@ -70,7 +81,11 @@ settings = get_settings()
     ],
 )
 async def upload_pdfs(
-    files: Annotated[list[UploadFile], File(description="Select one or more PDF files")],
+    files: Annotated[
+        list[UploadFile],
+        File(description="Select one or more PDF files"),
+    ],
+    location: str | None = Form(default=None),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> PDFUploadResponse:
@@ -81,8 +96,40 @@ async def upload_pdfs(
         - One Case
         - One CaseDocument
 
+    The optional location is applied to every case created
+    during this upload request.
+
+    Allowed locations:
+        - Indianapolis
+        - Oklahoma
+        - Santa Fe
+
+    If location is omitted, cases are created without location.
+
     Invalid files do not prevent other files from being processed.
     """
+
+    # ---------------------------------------------------------
+    # 1. Validate location.
+    # ---------------------------------------------------------
+
+    location = location.strip() if location else None
+
+    if location == "":
+        location = None
+
+    if location is not None and location not in ALLOWED_LOCATIONS:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail={
+                "message": "Invalid location.",
+                "allowed_locations": sorted(ALLOWED_LOCATIONS),
+            },
+        )
+
+    # ---------------------------------------------------------
+    # 2. Validate uploaded files.
+    # ---------------------------------------------------------
 
     if not files:
         raise HTTPException(
@@ -101,9 +148,12 @@ async def upload_pdfs(
 
     results: list[PDFUploadItemResult] = []
 
+    # ---------------------------------------------------------
+    # 3. Process each PDF independently.
+    # ---------------------------------------------------------
+
     for uploaded_file in files:
 
-        # Avoid exposing directory components from a submitted filename.
         original_filename = (
             (uploaded_file.filename or "unknown")
             .replace("\\", "/")
@@ -112,23 +162,24 @@ async def upload_pdfs(
 
         try:
             # -------------------------------------------------
-            # 1. Validate and prepare the PDF.
+            # 3.1 Validate and prepare PDF.
             # -------------------------------------------------
 
             prepared_document = await prepare_pdf(uploaded_file)
 
             # -------------------------------------------------
-            # 2. Create the case and its document.
+            # 3.2 Create case and document.
             # -------------------------------------------------
 
             case, document = create_case_with_document(
                 db=db,
                 prepared_document=prepared_document,
                 current_user=current_user,
+                location=location,
             )
 
             # -------------------------------------------------
-            # 3. Add successful result.
+            # 3.3 Record successful result.
             # -------------------------------------------------
 
             results.append(
@@ -138,6 +189,13 @@ async def upload_pdfs(
                     success=True,
                     message="PDF uploaded and case created successfully.",
                 )
+            )
+
+            logger.info(
+                "PDF uploaded successfully. Case=%s, User=%s, Location=%s",
+                case.case_number,
+                current_user.id,
+                location,
             )
 
         except DocumentValidationError as exc:
@@ -179,7 +237,10 @@ async def upload_pdfs(
                     filename=original_filename,
                     case_number=None,
                     success=False,
-                    message="The document could not be saved because of a database constraint.",
+                    message=(
+                        "The document could not be saved because "
+                        "of a database constraint."
+                    ),
                 )
             )
 
@@ -197,7 +258,10 @@ async def upload_pdfs(
                     filename=original_filename,
                     case_number=None,
                     success=False,
-                    message="An unexpected error occurred while processing this file.",
+                    message=(
+                        "An unexpected error occurred while "
+                        "processing this file."
+                    ),
                 )
             )
 
@@ -239,13 +303,17 @@ def list_case_documents(
     List all documents associated with a case.
 
     SALES:
-        Can only list documents belonging to assigned cases.
+        Can list documents belonging to:
+        - Cases individually assigned to them.
+        - Cases visible to all Sales users.
 
     MANAGER / ADMIN:
         Can list documents belonging to any case.
     """
 
-    # 1. Verify that the user can access the case.
+    # ---------------------------------------------------------
+    # 1. Verify case access.
+    # ---------------------------------------------------------
 
     case = get_visible_case_or_none(
         db=db,
@@ -259,7 +327,9 @@ def list_case_documents(
             detail="Case not found.",
         )
 
+    # ---------------------------------------------------------
     # 2. Retrieve associated documents.
+    # ---------------------------------------------------------
 
     statement = (
         select(CaseDocument)
@@ -270,6 +340,7 @@ def list_case_documents(
     documents = db.scalars(statement).all()
 
     return list(documents)
+
 
 # =========================================================
 # VIEW PRIVATE PDF DOCUMENT
@@ -289,15 +360,24 @@ def view_document(
 
     Access is granted only if the current user can access
     the case associated with the document.
+
+    SALES:
+        Can view documents belonging to:
+        - Cases individually assigned to them.
+        - Cases visible to all Sales users.
+
+    MANAGER / ADMIN:
+        Can view documents belonging to any case.
     """
 
     # ---------------------------------------------------------
     # 1. Retrieve document metadata.
     # ---------------------------------------------------------
 
-    from app.models.case_document import CaseDocument
-
-    document = db.get(CaseDocument, document_id)
+    document = db.get(
+        CaseDocument,
+        document_id,
+    )
 
     if document is None:
         raise HTTPException(
@@ -306,7 +386,7 @@ def view_document(
         )
 
     # ---------------------------------------------------------
-    # 2. Verify access to the associated case.
+    # 2. Verify access to associated case.
     # ---------------------------------------------------------
 
     case = get_visible_case_or_none(
@@ -325,7 +405,9 @@ def view_document(
     # 3. Resolve private storage path.
     # ---------------------------------------------------------
 
-    storage_dir = Path(settings.storage_path).resolve()
+    storage_dir = Path(
+        settings.storage_path
+    ).resolve()
 
     file_path = (
         storage_dir / document.storage_key
@@ -339,6 +421,7 @@ def view_document(
         file_path.relative_to(storage_dir)
 
     except ValueError:
+
         logger.error(
             "Invalid storage path for document %s",
             document.id,
