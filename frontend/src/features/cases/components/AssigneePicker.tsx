@@ -1,4 +1,5 @@
 import { useState } from "react";
+
 import {
   Check,
   ChevronDown,
@@ -6,6 +7,8 @@ import {
   Search,
   UserRound,
   X,
+  Users,
+  UserX,
 } from "lucide-react";
 
 import type {
@@ -14,6 +17,7 @@ import type {
 } from "../../users/types/user.types";
 
 import type { CaseListItem } from "../types/case.types";
+
 import { useAssignees } from "../../users/hooks/useAssignees";
 import { useUpdateCaseAssignment } from "../hooks/useCases";
 import { useDebouncedValue } from "../../../hooks/useDebouncedValue";
@@ -45,11 +49,21 @@ export function AssigneePicker({
 
   const currentAssignee = caseItem.assigned_to;
 
-  function assignUser(userId: string | null) {
+  const currentLabel = caseItem.visible_to_all_sales
+    ? "ALL SALES"
+    : currentAssignee?.full_name ?? "Unassigned";
+
+  function saveAssignment(
+    assignedToId: string | null,
+    visibleToAllSales: boolean,
+  ) {
     updateAssignment.mutate(
       {
         caseId: caseItem.id,
-        assignedToId: userId,
+        payload: {
+          assigned_to_id: assignedToId,
+          visible_to_all_sales: visibleToAllSales,
+        },
       },
       {
         onSuccess: () => {
@@ -70,14 +84,16 @@ export function AssigneePicker({
       >
         <span className="min-w-0">
           <span className="block truncate font-medium">
-            {currentAssignee?.full_name ?? "Unassigned"}
+            {currentLabel}
           </span>
 
-          {currentAssignee && (
-            <span className="block text-xs text-gray-500">
-              {roleLabels[currentAssignee.role]}
-            </span>
-          )}
+          <span className="block text-xs text-gray-500">
+            {caseItem.visible_to_all_sales
+              ? "Visible to all Sales users"
+              : currentAssignee
+                ? roleLabels[currentAssignee.role]
+                : "Not assigned"}
+          </span>
         </span>
 
         <ChevronDown
@@ -106,6 +122,68 @@ export function AssigneePicker({
             </button>
           </div>
 
+          <div className="space-y-2">
+            <button
+              type="button"
+              disabled={updateAssignment.isPending}
+              onClick={() => saveAssignment(null, true)}
+              className={`flex w-full items-center gap-3 rounded-lg border p-3 text-left hover:bg-blue-50 ${
+                caseItem.visible_to_all_sales
+                  ? "border-blue-300 bg-blue-50"
+                  : "border-gray-200"
+              }`}
+            >
+              <Users size={19} className="text-blue-600" />
+
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold">
+                  ALL SALES
+                </span>
+                <span className="block text-xs text-gray-500">
+                  Allow every Sales user to view this case.
+                </span>
+              </span>
+
+              {caseItem.visible_to_all_sales && (
+                <Check size={17} className="text-blue-600" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              disabled={updateAssignment.isPending}
+              onClick={() => saveAssignment(null, false)}
+              className={`flex w-full items-center gap-3 rounded-lg border p-3 text-left hover:bg-gray-50 ${
+                !caseItem.visible_to_all_sales &&
+                !caseItem.assigned_to_id
+                  ? "border-blue-300 bg-blue-50"
+                  : "border-gray-200"
+              }`}
+            >
+              <UserX size={19} className="text-gray-500" />
+
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold">
+                  Unassigned
+                </span>
+                <span className="block text-xs text-gray-500">
+                  Only Managers and Admins can view it.
+                </span>
+              </span>
+
+              {!caseItem.visible_to_all_sales &&
+                !caseItem.assigned_to_id && (
+                  <Check size={17} className="text-blue-600" />
+                )}
+            </button>
+          </div>
+
+          <div className="my-3 border-t border-gray-100" />
+
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+            Assign to a specific user
+          </p>
+
           <div className="relative">
             <Search
               size={16}
@@ -129,10 +207,7 @@ export function AssigneePicker({
               </p>
             ) : assigneesQuery.isFetching ? (
               <div className="flex items-center justify-center gap-2 py-5 text-sm text-gray-500">
-                <LoaderCircle
-                  size={16}
-                  className="animate-spin"
-                />
+                <LoaderCircle size={16} className="animate-spin" />
                 Searching users...
               </div>
             ) : assigneesQuery.isError ? (
@@ -147,32 +222,28 @@ export function AssigneePicker({
               <div className="space-y-1">
                 {assigneesQuery.data?.map((user: Assignee) => {
                   const isSelected =
-                    user.id === caseItem.assigned_to_id;
+                    user.id === caseItem.assigned_to_id &&
+                    !caseItem.visible_to_all_sales;
 
                   return (
                     <button
                       key={user.id}
                       type="button"
                       disabled={updateAssignment.isPending}
-                      onClick={() => assignUser(user.id)}
+                      onClick={() => saveAssignment(user.id, false)}
                       className="flex w-full items-center gap-3 rounded-lg p-2 text-left hover:bg-gray-50 disabled:opacity-50"
                     >
                       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100">
-                        <UserRound
-                          size={17}
-                          className="text-gray-600"
-                        />
+                        <UserRound size={17} className="text-gray-600" />
                       </div>
 
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium">
                           {user.full_name}
                         </p>
-
                         <p className="truncate text-xs text-gray-500">
                           {user.email}
                         </p>
-
                         <p className="text-xs text-gray-400">
                           @{user.nickname} · {roleLabels[user.role]}
                         </p>
@@ -191,27 +262,9 @@ export function AssigneePicker({
             )}
           </div>
 
-          {caseItem.assigned_to_id && (
-            <>
-              <div className="my-2 border-t border-gray-100" />
-
-              <button
-                type="button"
-                disabled={updateAssignment.isPending}
-                onClick={() => assignUser(null)}
-                className="w-full rounded-lg px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50 disabled:opacity-50"
-              >
-                Remove assignment
-              </button>
-            </>
-          )}
-
           {updateAssignment.isPending && (
             <div className="mt-2 flex items-center gap-2 text-xs text-gray-500">
-              <LoaderCircle
-                size={13}
-                className="animate-spin"
-              />
+              <LoaderCircle size={13} className="animate-spin" />
               Updating assignment...
             </div>
           )}

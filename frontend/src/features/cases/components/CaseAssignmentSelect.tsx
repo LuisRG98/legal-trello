@@ -44,7 +44,10 @@ export default function CaseAssignmentSelect({
     updateAssignment.mutate(
       {
         caseId: caseItem.id,
-        assignedToId: newUserId || null,
+        payload: {
+          assigned_to_id: newUserId || null,
+          visible_to_all_sales: false,
+        },
       },
       {
         onError: () => {

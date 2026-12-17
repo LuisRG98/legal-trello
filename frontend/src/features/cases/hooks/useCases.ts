@@ -1,4 +1,3 @@
-
 import {
   useMutation,
   useQuery,
@@ -10,6 +9,8 @@ import { caseService } from "../services/caseService";
 import type {
   CaseFilters,
   CaseStatusUpdate,
+  CaseAssignmentUpdate,
+  CaseBulkAssignmentUpdate,
 } from "../types/case.types";
 
 import { activityKeys } from "./useCaseActivities";
@@ -29,9 +30,7 @@ export const caseKeys = {
 export function useCases(filters: CaseFilters = {}) {
   return useQuery({
     queryKey: caseKeys.list(filters),
-
     queryFn: () => caseService.getCases(filters),
-
     staleTime: 30_000,
     retry: 1,
   });
@@ -62,7 +61,6 @@ export function useUpdateCaseStatus() {
         queryClient.invalidateQueries({
           queryKey: caseKeys.all,
         }),
-
         queryClient.invalidateQueries({
           queryKey: activityKeys.case(variables.caseId),
         }),
@@ -75,11 +73,16 @@ export function useUploadPDFs() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (files: File[]) =>
-      caseService.uploadPDFs(files),
+    mutationFn: ({
+      files,
+      location,
+    }: {
+      files: File[];
+      location: import("../types/case.types").CaseLocation | null;
+    }) => caseService.uploadPDFs(files, location),
 
-    onSuccess: () => {
-      queryClient.invalidateQueries({
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
         queryKey: caseKeys.all,
       });
     },
@@ -92,22 +95,36 @@ export function useUpdateCaseAssignment() {
   return useMutation({
     mutationFn: ({
       caseId,
-      assignedToId,
+      payload,
     }: {
       caseId: string;
-      assignedToId: string | null;
-    }) => caseService.updateAssignment(caseId, assignedToId),
+      payload: CaseAssignmentUpdate;
+    }) => caseService.updateAssignment(caseId, payload),
 
     onSuccess: async (_, variables) => {
       await Promise.all([
         queryClient.invalidateQueries({
           queryKey: caseKeys.all,
         }),
-
         queryClient.invalidateQueries({
           queryKey: activityKeys.case(variables.caseId),
         }),
       ]);
+    },
+  });
+}
+
+export function useBulkUpdateCaseAssignment() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: CaseBulkAssignmentUpdate) =>
+      caseService.bulkUpdateAssignment(payload),
+
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: caseKeys.all,
+      });
     },
   });
 }

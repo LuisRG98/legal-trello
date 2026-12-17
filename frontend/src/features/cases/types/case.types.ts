@@ -1,11 +1,26 @@
-
 export type CaseStatus =
   | "PENDING"
   | "IN_PROGRESS"
   | "IN_REVIEW"
   | "COMPLETED"
   | "DROP"
-  | "HIT_AND_RUN";
+  | "HIT_AND_RUN"
+  | "VM"
+  | "NOT_INTERESTED";
+
+export type CaseLocation =
+  | "Indianapolis"
+  | "Oklahoma"
+  | "Santa Fe";
+
+export type UserRole = "SALES" | "MANAGER" | "ADMIN";
+
+export interface CaseAssignee {
+  id: string;
+  full_name: string;
+  nickname: string;
+  role: UserRole;
+}
 
 export interface CaseListItem {
   id: string;
@@ -14,6 +29,8 @@ export interface CaseListItem {
   status_code: CaseStatus;
   assigned_to_id: string | null;
   assigned_to: CaseAssignee | null;
+  location: CaseLocation | null;
+  visible_to_all_sales: boolean;
   created_by_id: string;
   created_at: string;
   updated_at: string;
@@ -34,6 +51,17 @@ export interface CaseStatusUpdate {
 
 export interface CaseAssignmentUpdate {
   assigned_to_id: string | null;
+  visible_to_all_sales: boolean;
+}
+
+export interface CaseBulkAssignmentUpdate {
+  case_ids: string[];
+  assigned_to_id: string | null;
+  visible_to_all_sales: boolean;
+}
+
+export interface CaseBulkAssignmentResponse {
+  updated_count: number;
 }
 
 export interface DocumentRead {
@@ -63,24 +91,13 @@ export interface PDFUploadResponse {
 export interface CaseFilters {
   page?: number;
   page_size?: number;
-
   case_number?: string;
   status_code?: CaseStatus;
-
   assigned_to_id?: string;
   assigned_to_role?: UserRole;
   unassigned_only?: boolean;
   my_cases?: boolean;
-}
-
-
-export type UserRole = "SALES" | "MANAGER" | "ADMIN";
-
-export interface CaseAssignee {
-  id: string;
-  full_name: string;
-  nickname: string;
-  role: UserRole;
+  location?: CaseLocation;
 }
 
 export interface Assignee {

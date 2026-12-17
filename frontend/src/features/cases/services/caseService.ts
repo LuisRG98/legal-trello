@@ -1,13 +1,16 @@
-
 import api from "../../../lib/api";
 
 import type {
   CaseFilters,
   CaseListResponse,
   CaseStatusUpdate,
+  CaseAssignmentUpdate,
+  CaseBulkAssignmentUpdate,
+  CaseBulkAssignmentResponse,
   DocumentRead,
   PDFUploadResponse,
   CaseListItem,
+  CaseLocation,
 } from "../types/case.types";
 
 export const caseService = {
@@ -16,17 +19,13 @@ export const caseService = {
   ): Promise<CaseListResponse> {
     const response = await api.get<CaseListResponse>(
       "/cases",
-      {
-        params: filters,
-      },
+      { params: filters },
     );
 
     return response.data;
   },
 
-  async getDocuments(
-    caseId: string,
-  ): Promise<DocumentRead[]> {
+  async getDocuments(caseId: string): Promise<DocumentRead[]> {
     const response = await api.get<DocumentRead[]>(
       `/documents/case/${caseId}`,
     );
@@ -46,14 +45,45 @@ export const caseService = {
     return response.data;
   },
 
+  async updateAssignment(
+    caseId: string,
+    payload: CaseAssignmentUpdate,
+  ): Promise<CaseListItem> {
+    const response = await api.patch<CaseListItem>(
+      `/cases/${caseId}/assignment`,
+      {
+        assigned_to_id: payload.assigned_to_id,
+        visible_to_all_sales: payload.visible_to_all_sales,
+      },
+    );
+
+    return response.data;
+  },
+
+  async bulkUpdateAssignment(
+    payload: CaseBulkAssignmentUpdate,
+  ): Promise<CaseBulkAssignmentResponse> {
+    const response = await api.patch<CaseBulkAssignmentResponse>(
+      "/cases/bulk-assignment",
+      payload,
+    );
+
+    return response.data;
+  },
+
   async uploadPDFs(
     files: File[],
+    location: CaseLocation | null,
   ): Promise<PDFUploadResponse> {
     const formData = new FormData();
 
     files.forEach((file) => {
       formData.append("files", file);
     });
+
+    if (location) {
+      formData.append("location", location);
+    }
 
     const response = await api.post<PDFUploadResponse>(
       "/documents/upload",
@@ -69,14 +99,10 @@ export const caseService = {
     return response.data;
   },
 
-  async viewDocument(
-    documentId: string,
-  ): Promise<Blob> {
+  async viewDocument(documentId: string): Promise<Blob> {
     const response = await api.get<Blob>(
       `/documents/${documentId}/view`,
-      {
-        responseType: "blob",
-      },
+      { responseType: "blob" },
     );
 
     return response.data;
@@ -86,7 +112,9 @@ export const caseService = {
     await api.delete(`/cases/${caseId}`);
   },
 
-  async deleteCases(caseIds: string[]): Promise<{ deleted_count: number }> {
+  async deleteCases(
+    caseIds: string[],
+  ): Promise<{ deleted_count: number }> {
     const response = await api.post<{ deleted_count: number }>(
       "/cases/bulk-delete",
       { case_ids: caseIds },
@@ -94,20 +122,4 @@ export const caseService = {
 
     return response.data;
   },
-
-  async updateAssignment(
-    caseId: string,
-    assignedToId: string | null,
-  ): Promise<CaseListItem> {
-    const response = await api.patch<CaseListItem>(
-      `/cases/${caseId}/assignment`,
-      {
-        assigned_to_id: assignedToId,
-      },
-    );
-
-    return response.data;
-  },
 };
-
-

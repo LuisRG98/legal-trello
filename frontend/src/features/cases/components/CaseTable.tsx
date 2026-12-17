@@ -1,4 +1,3 @@
-
 import type {
   CaseListItem,
   CaseStatus,
@@ -11,18 +10,16 @@ interface CaseTableProps {
   cases: CaseListItem[];
   canManageAssignments: boolean;
   canUpdateStatus: boolean;
-  onViewDocuments: (caseId: string) => void;
-  onStatusChange: (
-    caseId: string,
-    status: CaseStatus,
-  ) => void;
-  updatingCaseId?: string;
+  canSelectCases: boolean;
   canDeleteCases: boolean;
   selectedCaseIds: string[];
   onToggleCase: (caseId: string) => void;
   onToggleAllCases: (checked: boolean) => void;
   onDeleteCase: (caseId: string, caseNumber: string) => void;
   isDeleting: boolean;
+  onViewDocuments: (caseId: string) => void;
+  onStatusChange: (caseId: string, status: CaseStatus) => void;
+  updatingCaseId?: string;
 }
 
 const statusStyles: Record<CaseStatus, string> = {
@@ -32,6 +29,8 @@ const statusStyles: Record<CaseStatus, string> = {
   COMPLETED: "bg-emerald-100 text-emerald-800",
   DROP: "bg-rose-100 text-rose-800",
   HIT_AND_RUN: "bg-orange-100 text-orange-800",
+  VM: "bg-cyan-100 text-cyan-800",
+  NOT_INTERESTED: "bg-slate-200 text-slate-700",
 };
 
 const statusLabels: Record<CaseStatus, string> = {
@@ -41,6 +40,8 @@ const statusLabels: Record<CaseStatus, string> = {
   COMPLETED: "Completed",
   DROP: "Drop",
   HIT_AND_RUN: "Hit & Run",
+  VM: "VM",
+  NOT_INTERESTED: "Not interested",
 };
 
 const roleLabels: Record<string, string> = {
@@ -60,15 +61,16 @@ export default function CaseTable({
   cases,
   canManageAssignments,
   canUpdateStatus,
-  onViewDocuments,
-  onStatusChange,
-  updatingCaseId,
+  canSelectCases,
   canDeleteCases,
   selectedCaseIds,
   onToggleCase,
   onToggleAllCases,
   onDeleteCase,
   isDeleting,
+  onViewDocuments,
+  onStatusChange,
+  updatingCaseId,
 }: CaseTableProps) {
   if (cases.length === 0) {
     return (
@@ -86,30 +88,34 @@ export default function CaseTable({
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[850px] text-left text-sm">
+        <table className="w-full min-w-[1100px] text-left text-sm">
           <thead className="bg-slate-50 text-xs uppercase text-slate-500">
             <tr>
-              {canDeleteCases && (
+              {canSelectCases && (
                 <th className="px-3 py-4">
                   <input
                     type="checkbox"
                     aria-label="Select all cases on this page"
                     checked={
                       cases.length > 0 &&
-                      cases.every((item) => selectedCaseIds.includes(item.id))
+                      cases.every((item) =>
+                        selectedCaseIds.includes(item.id)
+                      )
                     }
-                    onChange={(event) => onToggleAllCases(event.target.checked)}
+                    onChange={(event) =>
+                      onToggleAllCases(event.target.checked)
+                    }
                     className="h-4 w-4 rounded border-slate-300"
                   />
                 </th>
               )}
-              <th className="px-6 py-4">Case number</th>
-              <th className="px-6 py-4">Status</th>
-              <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                Assigned to
-              </th>
-              <th className="px-6 py-4">Created</th>
-              <th className="px-6 py-4">Actions</th>
+
+              <th className="px-5 py-4">Case number</th>
+              <th className="px-5 py-4">Location</th>
+              <th className="px-5 py-4">Status</th>
+              <th className="px-5 py-4">Assigned to</th>
+              <th className="px-5 py-4">Created</th>
+              <th className="px-5 py-4">Actions</th>
             </tr>
           </thead>
 
@@ -119,7 +125,7 @@ export default function CaseTable({
                 key={item.id}
                 className="transition hover:bg-slate-50"
               >
-                {canDeleteCases && (
+                {canSelectCases && (
                   <td className="px-3 py-4">
                     <input
                       type="checkbox"
@@ -130,15 +136,26 @@ export default function CaseTable({
                     />
                   </td>
                 )}
-                <td className="px-6 py-4 font-semibold text-slate-800">
+
+                <td className="px-5 py-4 font-semibold text-slate-800">
                   {item.case_number}
                 </td>
 
-                <td className="px-6 py-4">
+                <td className="px-5 py-4">
+                  {item.location ? (
+                    <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
+                      {item.location}
+                    </span>
+                  ) : (
+                    <span className="text-xs text-slate-400">
+                      No location
+                    </span>
+                  )}
+                </td>
+
+                <td className="px-5 py-4">
                   <span
-                    className={`rounded-full px-3 py-1 text-xs font-medium ${
-                      statusStyles[item.status_code]
-                    }`}
+                    className={`rounded-full px-3 py-1 text-xs font-medium ${statusStyles[item.status_code]}`}
                   >
                     {statusLabels[item.status_code]}
                   </span>
@@ -147,12 +164,15 @@ export default function CaseTable({
                 <td className="px-4 py-3">
                   {canManageAssignments ? (
                     <AssigneePicker caseItem={item} />
+                  ) : item.visible_to_all_sales ? (
+                    <span className="inline-flex items-center rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700">
+                      ALL SALES
+                    </span>
                   ) : item.assigned_to ? (
                     <div>
                       <p className="text-sm font-medium text-gray-800">
                         {item.assigned_to.full_name}
                       </p>
-
                       <p className="text-xs text-gray-500">
                         {roleLabels[item.assigned_to.role] ??
                           item.assigned_to.role}
@@ -165,11 +185,11 @@ export default function CaseTable({
                   )}
                 </td>
 
-                <td className="px-6 py-4 text-slate-600">
+                <td className="px-5 py-4 text-slate-600">
                   {formatDate(item.created_at)}
                 </td>
 
-                <td className="px-6 py-4">
+                <td className="px-5 py-4">
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
@@ -190,21 +210,24 @@ export default function CaseTable({
                             event.target.value as CaseStatus,
                           )
                         }
-                        className="max-w-36 rounded-md border border-slate-300 bg-white px-2 py-1 text-xs disabled:opacity-50"
+                        className="max-w-40 rounded-md border border-slate-300 bg-white px-2 py-1 text-xs disabled:opacity-50"
                       >
-                        <option value="PENDING">Pending</option>
-                        <option value="IN_PROGRESS">In Progress</option>
-                        <option value="IN_REVIEW">In Review</option>
-                        <option value="COMPLETED">Completed</option>
-                        <option value="DROP">Drop</option>
-                        <option value="HIT_AND_RUN">Hit &amp; Run</option>
+                        {Object.entries(statusLabels).map(
+                          ([value, label]) => (
+                            <option key={value} value={value}>
+                              {label}
+                            </option>
+                          ),
+                        )}
                       </select>
                     )}
 
                     {canDeleteCases && (
                       <button
                         type="button"
-                        onClick={() => onDeleteCase(item.id, item.case_number)}
+                        onClick={() =>
+                          onDeleteCase(item.id, item.case_number)
+                        }
                         disabled={isDeleting}
                         aria-label={`Delete case ${item.case_number}`}
                         title="Delete case"

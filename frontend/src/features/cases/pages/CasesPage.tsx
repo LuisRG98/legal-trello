@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
@@ -9,7 +8,9 @@ import CaseFilters from "../components/CaseFilters";
 import CaseTable from "../components/CaseTable";
 import DocumentViewer from "../components/DocumentViewer";
 import PDFUpload from "../components/PDFUpload";
+import BulkCaseAssignment from "../components/BulkCaseAssignment";
 import { AdminCaseFilters } from "../components/AdminCaseFilters";
+
 import { caseService } from "../services/caseService";
 
 import {
@@ -20,6 +21,7 @@ import {
 import type {
   CaseFilters as CaseFiltersType,
   CaseStatus,
+  CaseLocation,
 } from "../types/case.types";
 
 export default function CasesPage() {
@@ -29,12 +31,12 @@ export default function CasesPage() {
   // Permissions
   // --------------------------------------------------
 
-
   const isManagerOrAdmin =
     user?.role === "MANAGER" ||
     user?.role === "ADMIN";
 
   const canManageAssignments = isManagerOrAdmin;
+  const canSelectCases = isManagerOrAdmin;
   const canDeleteCases = user?.role === "ADMIN";
 
   // --------------------------------------------------
@@ -42,8 +44,8 @@ export default function CasesPage() {
   // --------------------------------------------------
 
   const [caseNumber, setCaseNumber] = useState("");
-
   const [status, setStatus] = useState<CaseStatus | "">("");
+  const [location, setLocation] = useState<CaseLocation | "">("");
 
   const [page, setPage] = useState(1);
   const [selectedCaseIds, setSelectedCaseIds] = useState<string[]>([]);
@@ -51,7 +53,6 @@ export default function CasesPage() {
   const [selectedCaseId, setSelectedCaseId] =
     useState<string | null>(null);
 
-  // Administrative assignment filters
   const [assignmentFilters, setAssignmentFilters] =
     useState<CaseFiltersType>({});
 
@@ -60,7 +61,7 @@ export default function CasesPage() {
   const pageSize = 20;
 
   // --------------------------------------------------
-  // Build query filters
+  // Query filters
   // --------------------------------------------------
 
   const queryFilters: CaseFiltersType = {
@@ -68,11 +69,13 @@ export default function CasesPage() {
     page_size: pageSize,
 
     case_number: caseNumber.trim() || undefined,
-
     status_code: status || undefined,
+    location: location || undefined,
     my_cases: myCasesOnly ? true : undefined,
 
-    ...(isManagerOrAdmin && !myCasesOnly ? assignmentFilters : {}),
+    ...(isManagerOrAdmin && !myCasesOnly
+      ? assignmentFilters
+      : {}),
   };
 
   // --------------------------------------------------
@@ -86,19 +89,27 @@ export default function CasesPage() {
 
   const deleteCaseMutation = useMutation({
     mutationFn: caseService.deleteCase,
+
     onSuccess: async () => {
       setSelectedCaseIds([]);
       setPage(1);
-      await queryClient.invalidateQueries({ queryKey: ["cases"] });
+
+      await queryClient.invalidateQueries({
+        queryKey: ["cases"],
+      });
     },
   });
 
   const deleteCasesMutation = useMutation({
     mutationFn: caseService.deleteCases,
+
     onSuccess: async () => {
       setSelectedCaseIds([]);
       setPage(1);
-      await queryClient.invalidateQueries({ queryKey: ["cases"] });
+
+      await queryClient.invalidateQueries({
+        queryKey: ["cases"],
+      });
     },
   });
 
@@ -132,6 +143,14 @@ export default function CasesPage() {
     setPage(1);
   }
 
+  function handleLocationFilterChange(
+    value: CaseLocation | "",
+  ) {
+    setSelectedCaseIds([]);
+    setLocation(value);
+    setPage(1);
+  }
+
   function handleAssignmentFiltersChange(
     newFilters: CaseFiltersType,
   ) {
@@ -144,9 +163,11 @@ export default function CasesPage() {
   function handleMyCasesChange(checked: boolean) {
     setSelectedCaseIds([]);
     setMyCasesOnly(checked);
+
     if (checked) {
       setAssignmentFilters({});
     }
+
     setPage(1);
   }
 
@@ -159,18 +180,30 @@ export default function CasesPage() {
   }
 
   function handleToggleAllCases(checked: boolean) {
-    const visibleIds = casesQuery.data?.items.map((item) => item.id) ?? [];
+    const visibleIds =
+      casesQuery.data?.items.map((item) => item.id) ?? [];
 
     setSelectedCaseIds((current) => {
       if (!checked) {
-        return current.filter((caseId) => !visibleIds.includes(caseId));
+        return current.filter(
+          (caseId) => !visibleIds.includes(caseId),
+        );
       }
 
-      return Array.from(new Set([...current, ...visibleIds]));
+      return Array.from(
+        new Set([...current, ...visibleIds]),
+      );
     });
   }
 
-  function handleDeleteCase(caseId: string, caseNumberValue: string) {
+  function handleClearSelection() {
+    setSelectedCaseIds([]);
+  }
+
+  function handleDeleteCase(
+    caseId: string,
+    caseNumberValue: string,
+  ) {
     const confirmed = window.confirm(
       `Delete case ${caseNumberValue}? Its documents, comments, and activity will also be deleted. This cannot be undone.`,
     );
@@ -222,10 +255,14 @@ export default function CasesPage() {
             <button
               type="button"
               onClick={handleDeleteSelectedCases}
-              disabled={deleteCasesMutation.isPending || deleteCaseMutation.isPending}
+              disabled={
+                deleteCasesMutation.isPending ||
+                deleteCaseMutation.isPending
+              }
               className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Trash2 size={16} />
+
               {deleteCasesMutation.isPending
                 ? "Deleting..."
                 : `Delete selected (${selectedCaseIds.length})`}
@@ -241,20 +278,29 @@ export default function CasesPage() {
       <CaseFilters
         caseNumber={caseNumber}
         status={status}
+        location={location}
         onCaseNumberChange={handleSearchChange}
         onStatusChange={handleStatusFilterChange}
+        onLocationChange={handleLocationFilterChange}
       />
 
+      {/* My cases */}
       {isManagerOrAdmin && (
         <label className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700">
           <input
             type="checkbox"
             checked={myCasesOnly}
-            onChange={(event) => handleMyCasesChange(event.target.checked)}
+            onChange={(event) =>
+              handleMyCasesChange(event.target.checked)
+            }
             className="h-4 w-4 rounded border-gray-300"
           />
+
           <span>
-            <span className="block font-medium text-gray-900">My cases</span>
+            <span className="block font-medium text-gray-900">
+              My cases
+            </span>
+
             <span className="block text-xs text-gray-500">
               Show only cases assigned to me.
             </span>
@@ -262,11 +308,19 @@ export default function CasesPage() {
         </label>
       )}
 
-      {/* Assignment filters for managers and admins */}
+      {/* Assignment filters */}
       {isManagerOrAdmin && !myCasesOnly && (
         <AdminCaseFilters
           filters={assignmentFilters}
           onChange={handleAssignmentFiltersChange}
+        />
+      )}
+
+      {/* Bulk assignment */}
+      {canManageAssignments && selectedCaseIds.length > 0 && (
+        <BulkCaseAssignment
+          caseIds={selectedCaseIds}
+          onComplete={handleClearSelection}
         />
       )}
 
@@ -281,23 +335,26 @@ export default function CasesPage() {
         </div>
       )}
 
-      {(deleteCaseMutation.isError || deleteCasesMutation.isError) && (
+      {/* Delete error */}
+      {(deleteCaseMutation.isError ||
+        deleteCasesMutation.isError) && (
         <div
           role="alert"
           className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
         >
-          The selected case(s) could not be deleted. Refresh the list and try again.
+          The selected case(s) could not be deleted.
+          Refresh the list and try again.
         </div>
       )}
 
-      {/* Loading state */}
+      {/* Loading */}
       {casesQuery.isLoading && (
         <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
           Loading cases...
         </div>
       )}
 
-      {/* Error state */}
+      {/* Query error */}
       {casesQuery.isError && (
         <div
           role="alert"
@@ -315,12 +372,16 @@ export default function CasesPage() {
             cases={casesQuery.data.items}
             canManageAssignments={canManageAssignments}
             canUpdateStatus={Boolean(user)}
+            canSelectCases={canSelectCases}
             canDeleteCases={canDeleteCases}
             selectedCaseIds={selectedCaseIds}
             onToggleCase={handleToggleCase}
             onToggleAllCases={handleToggleAllCases}
             onDeleteCase={handleDeleteCase}
-            isDeleting={deleteCaseMutation.isPending || deleteCasesMutation.isPending}
+            isDeleting={
+              deleteCaseMutation.isPending ||
+              deleteCasesMutation.isPending
+            }
             onViewDocuments={setSelectedCaseId}
             onStatusChange={handleStatusChange}
             updatingCaseId={
@@ -341,8 +402,7 @@ export default function CasesPage() {
               <button
                 type="button"
                 disabled={
-                  page <= 1 ||
-                  casesQuery.isFetching
+                  page <= 1 || casesQuery.isFetching
                 }
                 onClick={() => {
                   setSelectedCaseIds([]);
