@@ -11,6 +11,8 @@ import type {
   CaseStatusUpdate,
   CaseAssignmentUpdate,
   CaseBulkAssignmentUpdate,
+  CaseLocationUpdate,
+  CaseBulkLocationUpdate,
 } from "../types/case.types";
 
 import { activityKeys } from "./useCaseActivities";
@@ -120,6 +122,46 @@ export function useBulkUpdateCaseAssignment() {
   return useMutation({
     mutationFn: (payload: CaseBulkAssignmentUpdate) =>
       caseService.bulkUpdateAssignment(payload),
+
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: caseKeys.all,
+      });
+    },
+  });
+}
+
+export function useUpdateCaseLocation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      caseId,
+      payload,
+    }: {
+      caseId: string;
+      payload: CaseLocationUpdate;
+    }) => caseService.updateLocation(caseId, payload),
+
+    onSuccess: async (_, variables) => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: caseKeys.all,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: activityKeys.case(variables.caseId),
+        }),
+      ]);
+    },
+  });
+}
+
+export function useBulkUpdateCaseLocation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: CaseBulkLocationUpdate) =>
+      caseService.bulkUpdateLocation(payload),
 
     onSuccess: async () => {
       await queryClient.invalidateQueries({

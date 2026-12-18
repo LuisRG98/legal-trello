@@ -11,6 +11,9 @@ import type {
   PDFUploadResponse,
   CaseListItem,
   CaseLocation,
+  CaseLocationUpdate,
+  CaseBulkLocationUpdate,
+  CaseBulkLocationResponse,
 } from "../types/case.types";
 
 export const caseService = {
@@ -122,4 +125,28 @@ export const caseService = {
 
     return response.data;
   },
+
+  async updateLocation(
+    caseId: string,
+    payload: CaseLocationUpdate,
+  ): Promise<CaseListItem> {
+    const response = await api.patch<CaseListItem>(
+      `/cases/${caseId}/location`,
+      payload,
+    );
+
+    return response.data;
+  },
+
+  async bulkUpdateLocation(
+    payload: CaseBulkLocationUpdate,
+  ): Promise<CaseBulkLocationResponse> {
+    const response = await api.patch<CaseBulkLocationResponse>(
+      "/cases/bulk-location",
+      payload,
+    );
+
+    return response.data;
+  },
+
 };

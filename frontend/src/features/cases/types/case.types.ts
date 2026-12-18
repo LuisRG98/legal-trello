@@ -107,3 +107,16 @@ export interface Assignee {
   email: string;
   role: UserRole;
 }
+
+export interface CaseLocationUpdate {
+  location: CaseLocation | null;
+}
+
+export interface CaseBulkLocationUpdate {
+  case_ids: string[];
+  location: CaseLocation | null;
+}
+
+export interface CaseBulkLocationResponse {
+  updated_count: number;
+}
