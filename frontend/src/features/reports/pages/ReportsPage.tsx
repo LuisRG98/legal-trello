@@ -1,3 +1,4 @@
+
 import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
 
@@ -15,6 +16,8 @@ import {
 } from "lucide-react";
 
 import { userService } from "../../users/services/userService";
+import type { Assignee } from "../../users/types/user.types";
+
 import { reportService } from "../services/reportService";
 
 import type {
@@ -22,8 +25,6 @@ import type {
   CasesReportResponse,
   ReportLocation,
 } from "../types/report.types";
-
-import type { SalesAgent } from "../../users/services/userService";
 
 const LOCATIONS: ReportLocation[] = [
   "Indianapolis",
@@ -44,7 +45,6 @@ function getLocalDateString(date: Date): string {
 function getDefaultStartDate(): string {
   const date = new Date();
   date.setDate(date.getDate() - 29);
-
   return getLocalDateString(date);
 }
 
@@ -72,7 +72,13 @@ function getErrorMessage(error: unknown): string {
 }
 
 function formatDate(value: string): string {
-  return new Date(value).toLocaleDateString("en-US", {
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return value;
+  }
+
+  return date.toLocaleDateString("en-US", {
     year: "numeric",
     month: "short",
     day: "2-digit",
@@ -211,19 +217,22 @@ export default function ReportsPage() {
   >([]);
 
   const [agentId, setAgentId] = useState("");
+  const [unassignedOnly, setUnassignedOnly] = useState(false);
 
   const [appliedFilters, setAppliedFilters] =
     useState<CasesReportFilters | null>(null);
 
   const [formError, setFormError] = useState("");
 
+  // Load all active users that can be selected for individual reports.
   const agentsQuery = useQuery({
     queryKey: ["report-agents"],
-    queryFn: () => userService.getSalesUsers(),
+    queryFn: () => userService.getReportAgents(),
     staleTime: 60_000,
     retry: 1,
-    });
+  });
 
+  // Generate or refresh the report using the applied filters.
   const reportQuery = useQuery({
     queryKey: ["cases-report", appliedFilters],
     queryFn: () =>
@@ -236,11 +245,14 @@ export default function ReportsPage() {
   const report = reportQuery.data;
 
   const isAgentReport = Boolean(appliedFilters?.agent_id);
+  const isUnassignedReport = Boolean(
+    appliedFilters?.unassigned_only,
+  );
 
   const selectedAgent = useMemo(() => {
     return (
       agentsQuery.data?.find(
-        (agent: SalesAgent) => agent.id === agentId,
+        (agent: Assignee) => agent.id === agentId,
       ) ?? null
     );
   }, [agentsQuery.data, agentId]);
@@ -251,7 +263,9 @@ export default function ReportsPage() {
   ) => {
     setSelectedLocations((current) => {
       if (checked) {
-        return [...current, location];
+        return current.includes(location)
+          ? current
+          : [...current, location];
       }
 
       return current.filter((item) => item !== location);
@@ -262,6 +276,19 @@ export default function ReportsPage() {
     setSelectedLocations((current) =>
       current.length === LOCATIONS.length ? [] : [...LOCATIONS],
     );
+  };
+
+  const handleAgentChange = (value: string) => {
+    setAgentId(value);
+    setUnassignedOnly(false);
+  };
+
+  const handleUnassignedChange = (checked: boolean) => {
+    setUnassignedOnly(checked);
+
+    if (checked) {
+      setAgentId("");
+    }
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -284,14 +311,19 @@ export default function ReportsPage() {
       start_date: startDate,
       end_date: endDate,
       locations: [...selectedLocations],
-      agent_id: agentId || undefined,
+      agent_id: unassignedOnly
+        ? undefined
+        : agentId || undefined,
+      unassigned_only: unassignedOnly,
       page: 1,
       page_size: PAGE_SIZE,
     });
   };
 
   const handlePageChange = (page: number) => {
-    if (!appliedFilters) return;
+    if (!appliedFilters) {
+      return;
+    }
 
     setAppliedFilters({
       ...appliedFilters,
@@ -303,14 +335,26 @@ export default function ReportsPage() {
     window.print();
   };
 
-  const reportTitle = isAgentReport
-    ? `Agent Report - ${report?.agent_name ?? selectedAgent?.full_name ?? ""}`
-    : "General Cases Report";
+  const reportTitle = isUnassignedReport
+    ? "Unassigned Cases Report"
+    : isAgentReport
+      ? `Agent Report - ${
+          report?.agent_name ?? selectedAgent?.full_name ?? ""
+        }`
+      : "General Cases Report";
+
+  const assignedToAgents = report?.agents
+    .filter(
+      (item) =>
+        item.key !== "ALL_SALES" &&
+        item.key !== "UNASSIGNED",
+    )
+    .reduce((sum, item) => sum + item.total, 0) ?? 0;
 
   return (
     <section className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center print:hidden">
         <div>
           <div className="flex items-center gap-2 text-sm font-medium text-blue-600">
             <BarChart3 size={17} />
@@ -335,7 +379,9 @@ export default function ReportsPage() {
           >
             <RefreshCw
               size={16}
-              className={reportQuery.isFetching ? "animate-spin" : ""}
+              className={
+                reportQuery.isFetching ? "animate-spin" : ""
+              }
             />
             Refresh
           </button>
@@ -353,7 +399,7 @@ export default function ReportsPage() {
       </div>
 
       {/* Filters */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm print:hidden">
         <div className="mb-4 flex items-center gap-2">
           <Filter size={18} className="text-slate-500" />
 
@@ -364,6 +410,7 @@ export default function ReportsPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+            {/* Start date */}
             <div>
               <label
                 htmlFor="report-start-date"
@@ -392,6 +439,7 @@ export default function ReportsPage() {
               </div>
             </div>
 
+            {/* End date */}
             <div>
               <label
                 htmlFor="report-end-date"
@@ -420,6 +468,7 @@ export default function ReportsPage() {
               </div>
             </div>
 
+            {/* Agent selector */}
             <div>
               <label
                 htmlFor="report-agent"
@@ -431,36 +480,72 @@ export default function ReportsPage() {
               <select
                 id="report-agent"
                 value={agentId}
-                onChange={(event) => setAgentId(event.target.value)}
-                disabled={agentsQuery.isLoading}
+                onChange={(event) =>
+                  handleAgentChange(event.target.value)
+                }
+                disabled={
+                  agentsQuery.isLoading || unassignedOnly
+                }
                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 disabled:opacity-50"
               >
-                <option value="">General report (all agents)</option>
+                <option value="">
+                  General report (all agents)
+                </option>
 
-                {agentsQuery.data?.map((agent: SalesAgent) => (
+                {agentsQuery.data?.map((agent: Assignee) => (
                   <option key={agent.id} value={agent.id}>
-                    {agent.full_name}
+                    {agent.full_name} ({agent.role})
                   </option>
                 ))}
               </select>
 
+              {agentsQuery.isLoading && (
+                <p className="mt-1 text-xs text-slate-400">
+                  Loading users...
+                </p>
+              )}
+
               {agentsQuery.isError && (
                 <p className="mt-1 text-xs text-red-600">
-                  Unable to load agents.
+                  Unable to load agents. Please refresh the page.
                 </p>
               )}
             </div>
 
+            {/* Generate */}
             <div className="flex items-end">
               <button
                 type="submit"
-                disabled={reportQuery.isFetching}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                disabled={
+                  reportQuery.isFetching || agentsQuery.isError
+                }
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <BarChart3 size={17} />
                 Generate report
               </button>
             </div>
+          </div>
+
+          {/* Unassigned filter */}
+          <div className="border-t border-slate-100 pt-4">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700">
+              <input
+                type="checkbox"
+                checked={unassignedOnly}
+                onChange={(event) =>
+                  handleUnassignedChange(event.target.checked)
+                }
+                className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+              />
+
+              Show only unassigned cases
+            </label>
+
+            <p className="mt-1 pl-6 text-xs text-slate-400">
+              Excludes cases assigned to an agent and cases visible
+              to ALL SALES.
+            </p>
           </div>
 
           {/* Locations */}
@@ -524,7 +609,7 @@ export default function ReportsPage() {
 
       {/* Loading */}
       {reportQuery.isFetching && (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
+        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center print:hidden">
           <RefreshCw
             size={24}
             className="mx-auto animate-spin text-blue-600"
@@ -540,7 +625,7 @@ export default function ReportsPage() {
       {reportQuery.isError && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 print:hidden"
         >
           <p className="font-semibold">
             Unable to generate report
@@ -553,22 +638,24 @@ export default function ReportsPage() {
       )}
 
       {/* Initial state */}
-      {!report && !reportQuery.isFetching && !reportQuery.isError && (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <FileText
-            size={36}
-            className="mx-auto text-slate-300"
-          />
+      {!report &&
+        !reportQuery.isFetching &&
+        !reportQuery.isError && (
+          <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
+            <FileText
+              size={36}
+              className="mx-auto text-slate-300"
+            />
 
-          <h2 className="mt-3 font-semibold text-slate-800">
-            No report generated
-          </h2>
+            <h2 className="mt-3 font-semibold text-slate-800">
+              No report generated
+            </h2>
 
-          <p className="mt-1 text-sm text-slate-500">
-            Select your filters and click Generate report.
-          </p>
-        </div>
-      )}
+            <p className="mt-1 text-sm text-slate-500">
+              Select your filters and click Generate report.
+            </p>
+          </div>
+        )}
 
       {/* Report content */}
       {report && (
@@ -589,6 +676,12 @@ export default function ReportsPage() {
                   ? `Locations: ${report.selected_locations.join(", ")}`
                   : "Locations: All"}
               </p>
+
+              {isUnassignedReport && (
+                <p className="mt-1 text-xs font-semibold text-amber-700">
+                  Filter: Unassigned cases only
+                </p>
+              )}
             </div>
 
             <div className="text-xs text-slate-400">
@@ -607,13 +700,7 @@ export default function ReportsPage() {
 
             <SummaryCard
               title="Assigned to agents"
-              value={report.agents
-                .filter(
-                  (item) =>
-                    item.key !== "ALL_SALES" &&
-                    item.key !== "UNASSIGNED",
-                )
-                .reduce((sum, item) => sum + item.total, 0)}
+              value={assignedToAgents}
               description="Currently assigned cases"
               icon={Users}
             />
@@ -669,7 +756,8 @@ export default function ReportsPage() {
               </div>
 
               <p className="text-xs text-slate-400">
-                Page {report.page} of {Math.max(report.total_pages, 1)}
+                Page {report.page} of{" "}
+                {Math.max(report.total_pages, 1)}
               </p>
             </div>
 
@@ -742,7 +830,7 @@ export default function ReportsPage() {
             )}
 
             {/* Pagination */}
-            <div className="flex flex-col justify-between gap-3 border-t border-slate-200 p-4 sm:flex-row sm:items-center">
+            <div className="flex flex-col justify-between gap-3 border-t border-slate-200 p-4 sm:flex-row sm:items-center print:hidden">
               <p className="text-xs text-slate-500">
                 Showing {report.cases.length} cases on this page.
               </p>
@@ -750,7 +838,9 @@ export default function ReportsPage() {
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  disabled={report.page <= 1 || reportQuery.isFetching}
+                  disabled={
+                    report.page <= 1 || reportQuery.isFetching
+                  }
                   onClick={() =>
                     handlePageChange(report.page - 1)
                   }
@@ -760,7 +850,8 @@ export default function ReportsPage() {
                 </button>
 
                 <span className="px-2 text-xs font-medium text-slate-600">
-                  {report.page} / {Math.max(report.total_pages, 1)}
+                  {report.page} /{" "}
+                  {Math.max(report.total_pages, 1)}
                 </span>
 
                 <button

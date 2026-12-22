@@ -46,13 +46,20 @@ export const userService = {
     return response.data;
   },
 
-  // Obtiene todos los agentes SALES activos para los reportes.
   async getSalesUsers(): Promise<SalesAgent[]> {
     const response = await api.get<SalesAgent[]>("/users/sales");
     return response.data;
   },
 
-  // Busca usuarios para asignaciones individuales.
+  // Users available for individual reports:
+  // SALES, MANAGER and ADMIN.
+  async getReportAgents(): Promise<Assignee[]> {
+    const response = await api.get<Assignee[]>(
+      "/users/report-agents",
+    );
+    return response.data;
+  },
+
   async getAssignees(
     search: string,
     limit = 10,

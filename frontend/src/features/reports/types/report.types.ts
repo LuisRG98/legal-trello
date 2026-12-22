@@ -1,3 +1,4 @@
+
 export type ReportLocation =
   | "Indianapolis"
   | "Oklahoma"
@@ -49,6 +50,7 @@ export interface CasesReportFilters {
   end_date: string;
   locations: ReportLocation[];
   agent_id?: string;
+  unassigned_only?: boolean;
   page: number;
   page_size: number;
 }

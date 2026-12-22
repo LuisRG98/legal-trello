@@ -6,6 +6,7 @@ from uuid import UUID
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
+from app.core.roles import UserRole
 from app.models.case import Case
 from app.models.case_status import CaseStatus
 from app.models.user import User
@@ -22,6 +23,12 @@ VALID_LOCATIONS = {
     "Santa Fe",
 }
 
+REPORT_AGENT_ROLES = {
+    UserRole.SALES.value,
+    UserRole.MANAGER.value,
+    UserRole.ADMIN.value,
+}
+
 
 def generate_cases_report(
     db: Session,
@@ -29,11 +36,24 @@ def generate_cases_report(
     end_date: date,
     locations: list[str] | None = None,
     agent_id: UUID | None = None,
+    unassigned_only: bool = False,
     page: int = 1,
     page_size: int = 50,
 ) -> CasesReportResponse:
     if start_date > end_date:
         raise ValueError("Start date cannot be after end date.")
+
+    if page < 1:
+        raise ValueError("Page must be greater than or equal to 1.")
+
+    if page_size < 1 or page_size > 500:
+        raise ValueError("Page size must be between 1 and 500.")
+
+    if agent_id is not None and unassigned_only:
+        raise ValueError(
+            "An individual agent report cannot be combined "
+            "with the unassigned-only filter."
+        )
 
     selected_locations = list(dict.fromkeys(locations or []))
 
@@ -44,44 +64,62 @@ def generate_cases_report(
             f"Invalid locations: {', '.join(sorted(invalid_locations))}"
         )
 
-    # Validate the selected agent.
+    # Validate the selected report agent.
     agent_name = None
 
     if agent_id is not None:
         agent = db.scalar(
             select(User).where(
                 User.id == agent_id,
-                User.role == "SALES",
+                User.role.in_(REPORT_AGENT_ROLES),
                 User.is_active.is_(True),
             )
         )
 
         if agent is None:
-            raise ValueError("Selected agent was not found or is inactive.")
+            raise ValueError(
+                "Selected agent was not found, is inactive, "
+                "or cannot be used in reports."
+            )
 
         agent_name = agent.full_name
 
-    # Use inclusive calendar dates.
+    # The selected dates are inclusive calendar dates.
     conditions = [
         func.date(Case.created_at) >= start_date,
         func.date(Case.created_at) <= end_date,
     ]
 
-    # No locations means all locations, including cases without a location.
+    # An empty location list means all locations,
+    # including cases without a location.
     if selected_locations:
         conditions.append(Case.location.in_(selected_locations))
 
-    # Individual agent report.
+    # Individual report: cases currently assigned to the selected user.
     if agent_id is not None:
         conditions.append(Case.assigned_to_id == agent_id)
+
+    # Unassigned means:
+    # - no assigned user
+    # - not visible to all SALES users
+    if unassigned_only:
+        conditions.extend(
+            [
+                Case.assigned_to_id.is_(None),
+                Case.visible_to_all_sales.is_(False),
+            ]
+        )
 
     # ---------------------------------------------------------
     # Total cases
     # ---------------------------------------------------------
 
-    total_cases = db.scalar(
-        select(func.count(Case.id)).where(*conditions)
-    ) or 0
+    total_cases = (
+        db.scalar(
+            select(func.count(Case.id)).where(*conditions)
+        )
+        or 0
+    )
 
     # ---------------------------------------------------------
     # Cases grouped by status
@@ -95,7 +133,11 @@ def generate_cases_report(
         )
         .join(Case, Case.status_id == CaseStatus.id)
         .where(*conditions)
-        .group_by(CaseStatus.code, CaseStatus.name, CaseStatus.position)
+        .group_by(
+            CaseStatus.code,
+            CaseStatus.name,
+            CaseStatus.position,
+        )
         .order_by(CaseStatus.position)
     ).all()
 
@@ -132,7 +174,7 @@ def generate_cases_report(
     ]
 
     # ---------------------------------------------------------
-    # Cases grouped by agent
+    # Cases grouped by currently assigned user
     # ---------------------------------------------------------
 
     agents_summary: list[ReportSummaryItem] = []
@@ -170,33 +212,41 @@ def generate_cases_report(
     unassigned_total = 0
 
     if agent_id is None:
-        all_sales_total = db.scalar(
-            select(func.count(Case.id)).where(
-                *conditions,
-                Case.visible_to_all_sales.is_(True),
+        all_sales_total = (
+            db.scalar(
+                select(func.count(Case.id)).where(
+                    *conditions,
+                    Case.visible_to_all_sales.is_(True),
+                )
             )
-        ) or 0
+            or 0
+        )
 
-        unassigned_total = db.scalar(
-            select(func.count(Case.id)).where(
-                *conditions,
-                Case.assigned_to_id.is_(None),
-                Case.visible_to_all_sales.is_(False),
+        unassigned_total = (
+            db.scalar(
+                select(func.count(Case.id)).where(
+                    *conditions,
+                    Case.assigned_to_id.is_(None),
+                    Case.visible_to_all_sales.is_(False),
+                )
             )
-        ) or 0
+            or 0
+        )
 
-        agents_summary.extend([
-            ReportSummaryItem(
-                key="ALL_SALES",
-                label="ALL SALES",
-                total=all_sales_total,
-            ),
-            ReportSummaryItem(
-                key="UNASSIGNED",
-                label="Unassigned",
-                total=unassigned_total,
-            ),
-        ])
+        agents_summary.extend(
+            [
+                ReportSummaryItem(
+                    key="ALL_SALES",
+                    label="ALL SALES",
+                    total=all_sales_total,
+                ),
+                ReportSummaryItem(
+                    key="UNASSIGNED",
+                    label="Unassigned",
+                    total=unassigned_total,
+                ),
+            ]
+        )
 
     # ---------------------------------------------------------
     # Detailed cases
@@ -211,7 +261,10 @@ def generate_cases_report(
             joinedload(Case.assigned_to),
         )
         .where(*conditions)
-        .order_by(Case.created_at.desc(), Case.id.desc())
+        .order_by(
+            Case.created_at.desc(),
+            Case.id.desc(),
+        )
         .offset(offset)
         .limit(page_size)
     ).all()
@@ -244,7 +297,11 @@ def generate_cases_report(
             )
         )
 
-    total_pages = ceil(total_cases / page_size) if total_cases else 0
+    total_pages = (
+        ceil(total_cases / page_size)
+        if total_cases
+        else 0
+    )
 
     return CasesReportResponse(
         start_date=start_date,

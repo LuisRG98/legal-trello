@@ -1,3 +1,4 @@
+
 import api from "../../../lib/api";
 
 import type {
@@ -9,7 +10,10 @@ export const reportService = {
   async getCasesReport(
     filters: CasesReportFilters,
   ): Promise<CasesReportResponse> {
-    const params: Record<string, string | number | string[]> = {
+    const params: Record<
+      string,
+      string | number | string[] | boolean
+    > = {
       start_date: filters.start_date,
       end_date: filters.end_date,
       page: filters.page,
@@ -24,12 +28,14 @@ export const reportService = {
       params.agent_id = filters.agent_id;
     }
 
+    if (filters.unassigned_only) {
+      params.unassigned_only = true;
+    }
+
     const response = await api.get<CasesReportResponse>(
       "/reports/cases",
       {
         params,
-        // Envía las ubicaciones como parámetros repetidos:
-        // locations=Indianapolis&locations=Oklahoma
         paramsSerializer: {
           indexes: null,
         },
