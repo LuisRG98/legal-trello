@@ -1,4 +1,3 @@
-
 import {
   BrowserRouter,
   Navigate,
@@ -14,7 +13,6 @@ import DashboardPage from "../features/dashboard/DashboardPage";
 
 import AppLayout from "../components/layout/AppLayout";
 import RequireRole from "./RequireRole";
-import ModulePlaceholder from "../components/shared/ModulePlaceholder";
 
 import CasesPage from "../features/cases/pages/CasesPage";
 import DocumentSearchPage from "../features/cases/pages/DocumentSearchPage";
@@ -25,6 +23,7 @@ import ResetPasswordPage from "../features/auth/pages/ResetPasswordPage";
 import ChangeTemporaryPasswordPage from "../features/auth/pages/ChangeTemporaryPasswordPage";
 
 import UsersPage from "../features/users/pages/UsersPage";
+import ReportsPage from "../features/reports/pages/ReportsPage";
 
 
 function RequireAuth() {
@@ -125,29 +124,31 @@ export default function AppRouter() {
                 path="document-search"
                 element={<DocumentSearchPage />}
               />
-            </Route>
-
-            {/* ADMIN only */}
-            <Route element={<RequireRole allowedRoles={["ADMIN"]} />}>
-              <Route
-                path="users"
-                element={<UsersPage />}
-              />
 
               <Route
                 path="reports"
-                element={
-                  <ModulePlaceholder
-                    title="Reports"
-                    description="Review platform activity and case performance."
-                  />
-                }
+                element={<ReportsPage />}
+              />
+            </Route>
+
+            {/* ADMIN only */}
+            <Route
+              element={
+                <RequireRole allowedRoles={["ADMIN"]} />
+              }
+            >
+              <Route
+                path="users"
+                element={<UsersPage />}
               />
             </Route>
           </Route>
         </Route>
 
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route
+          path="*"
+          element={<Navigate to="/" replace />}
+        />
       </Routes>
     </BrowserRouter>
   );

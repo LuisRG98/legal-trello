@@ -21,3 +21,52 @@ body {
   min-width: 320px;
   min-height: 100vh;
 }
+
+@media print {
+  body {
+    background: white !important;
+  }
+
+  aside,
+  header,
+  nav,
+  button,
+  form {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  #printable-report {
+    width: 100%;
+    color: #111827;
+  }
+
+  #printable-report .overflow-x-auto {
+    overflow: visible !important;
+  }
+
+  #printable-report table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+  }
+
+  #printable-report th,
+  #printable-report td {
+    border: 1px solid #e5e7eb;
+    padding: 6px;
+  }
+
+  #printable-report tr {
+    break-inside: avoid;
+  }
+
+  @page {
+    size: landscape;
+    margin: 12mm;
+  }
+}

@@ -1,5 +1,5 @@
-
 import { NavLink } from "react-router-dom";
+
 import {
   LayoutDashboard,
   FolderKanban,
@@ -62,7 +62,7 @@ const navigationItems: NavigationItem[] = [
     label: "Reports",
     path: "/reports",
     icon: ChartNoAxesCombined,
-    allowedRoles: ["ADMIN"],
+    allowedRoles: ["MANAGER", "ADMIN"],
   },
 ];
 
@@ -145,6 +145,7 @@ export default function Sidebar({
           <p className="text-xs text-slate-500">
             Case Management Platform
           </p>
+
           <p className="mt-1 text-xs text-slate-600">
             Internal workspace
           </p>
