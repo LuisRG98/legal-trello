@@ -23,7 +23,7 @@ import type {
   ReportLocation,
 } from "../types/report.types";
 
-import type { Assignee } from "../../users/types/user.types";
+import type { SalesAgent } from "../../users/services/userService";
 
 const LOCATIONS: ReportLocation[] = [
   "Indianapolis",
@@ -219,10 +219,10 @@ export default function ReportsPage() {
 
   const agentsQuery = useQuery({
     queryKey: ["report-agents"],
-    queryFn: () => userService.getAssignees("", 500),
+    queryFn: () => userService.getSalesUsers(),
     staleTime: 60_000,
     retry: 1,
-  });
+    });
 
   const reportQuery = useQuery({
     queryKey: ["cases-report", appliedFilters],
@@ -240,7 +240,7 @@ export default function ReportsPage() {
   const selectedAgent = useMemo(() => {
     return (
       agentsQuery.data?.find(
-        (agent: Assignee) => agent.id === agentId,
+        (agent: SalesAgent) => agent.id === agentId,
       ) ?? null
     );
   }, [agentsQuery.data, agentId]);
@@ -437,7 +437,7 @@ export default function ReportsPage() {
               >
                 <option value="">General report (all agents)</option>
 
-                {agentsQuery.data?.map((agent: Assignee) => (
+                {agentsQuery.data?.map((agent: SalesAgent) => (
                   <option key={agent.id} value={agent.id}>
                     {agent.full_name}
                   </option>
