@@ -660,6 +660,30 @@ export default function ReportsPage() {
       {/* Report content */}
       {report && (
         <div id="printable-report" className="space-y-5">
+          {/* Print-only document header */}
+          <div className="hidden print:block mb-6 border-b-2 border-slate-800 pb-4">
+            <div className="flex items-start justify-between">
+              <div>
+                <h1 className="text-2xl font-bold uppercase tracking-wide text-slate-900">
+                  Case Management System
+                </h1>
+
+                <p className="mt-1 text-sm text-slate-600">
+                  Cases Management & Performance Report
+                </p>
+              </div>
+
+              <div className="text-right text-xs text-slate-500">
+                <p className="font-semibold text-slate-800">
+                  Official Report
+                </p>
+
+                <p>
+                  Generated: {new Date().toLocaleString("en-US")}
+                </p>
+              </div>
+            </div>
+          </div>
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
             <div>
               <h2 className="text-lg font-bold text-slate-900">
