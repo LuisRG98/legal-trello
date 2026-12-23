@@ -11,6 +11,13 @@ export interface ManagedUser {
   is_active: boolean;
 }
 
+export interface SalesAgent {
+  id: string;
+  full_name: string;
+  nickname: string;
+  email: string;
+}
+
 export interface CreateUserPayload {
   full_name: string;
   email: string;
@@ -34,43 +41,43 @@ export interface UpdateUserStatusPayload {
 }
 
 export const userService = {
-  // Lista todos los usuarios. Solo ADMIN.
   async getUsers(): Promise<ManagedUser[]> {
     const response = await api.get<ManagedUser[]>("/users");
     return response.data;
   },
 
-  // Busca usuarios activos que pueden recibir asignaciones.
+  async getSalesUsers(): Promise<SalesAgent[]> {
+    const response = await api.get<SalesAgent[]>("/users/sales");
+    return response.data;
+  },
+
+  // Users available for individual reports:
+  // SALES, MANAGER and ADMIN.
+  async getReportAgents(): Promise<Assignee[]> {
+    const response = await api.get<Assignee[]>(
+      "/users/report-agents",
+    );
+    return response.data;
+  },
+
   async getAssignees(
     search: string,
     limit = 10,
   ): Promise<Assignee[]> {
-    const response = await api.get<Assignee[]>(
-      "/users/assignees",
-      {
-        params: {
-          search,
-          limit,
-        },
-      },
-    );
+    const response = await api.get<Assignee[]>("/users/assignees", {
+      params: { search, limit },
+    });
 
     return response.data;
   },
 
-  // Crea un usuario.
   async createUser(
     payload: CreateUserPayload,
   ): Promise<ManagedUser> {
-    const response = await api.post<ManagedUser>(
-      "/users",
-      payload,
-    );
-
+    const response = await api.post<ManagedUser>("/users", payload);
     return response.data;
   },
 
-  // Actualiza el nombre, correo y nickname de un usuario.
   async updateProfile(
     userId: string,
     payload: UpdateUserProfilePayload,
@@ -79,11 +86,9 @@ export const userService = {
       `/users/${userId}/profile`,
       payload,
     );
-
     return response.data;
   },
 
-  // Solicita un restablecimiento de contraseña y envía la clave temporal por correo.
   async resetPassword(userId: string): Promise<{
     message: string;
     temporary_password: string;
@@ -98,7 +103,6 @@ export const userService = {
     return response.data;
   },
 
-  // Actualiza el rol.
   async updateRole(
     userId: string,
     payload: UpdateUserRolePayload,
@@ -107,11 +111,9 @@ export const userService = {
       `/users/${userId}/role`,
       payload,
     );
-
     return response.data;
   },
 
-  // Activa o desactiva una cuenta.
   async updateStatus(
     userId: string,
     payload: UpdateUserStatusPayload,
@@ -120,7 +122,6 @@ export const userService = {
       `/users/${userId}/status`,
       payload,
     );
-
     return response.data;
   },
 };

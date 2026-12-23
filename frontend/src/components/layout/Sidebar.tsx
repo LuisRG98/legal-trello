@@ -1,5 +1,5 @@
-
 import { NavLink } from "react-router-dom";
+
 import {
   LayoutDashboard,
   FolderKanban,
@@ -7,6 +7,7 @@ import {
   Users,
   ChartNoAxesCombined,
   BriefcaseBusiness,
+  FileSearch,
   X,
 } from "lucide-react";
 
@@ -40,6 +41,12 @@ const navigationItems: NavigationItem[] = [
     allowedRoles: ["SALES", "MANAGER", "ADMIN"],
   },
   {
+    label: "Document Search",
+    path: "/document-search",
+    icon: FileSearch,
+    allowedRoles: ["MANAGER", "ADMIN"],
+  },
+  {
     label: "Chat",
     path: "/chat",
     icon: MessageCircle,
@@ -55,7 +62,7 @@ const navigationItems: NavigationItem[] = [
     label: "Reports",
     path: "/reports",
     icon: ChartNoAxesCombined,
-    allowedRoles: ["ADMIN"],
+    allowedRoles: ["MANAGER", "ADMIN"],
   },
 ];
 
@@ -138,6 +145,7 @@ export default function Sidebar({
           <p className="text-xs text-slate-500">
             Case Management Platform
           </p>
+
           <p className="mt-1 text-xs text-slate-600">
             Internal workspace
           </p>

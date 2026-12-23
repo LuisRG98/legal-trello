@@ -13,9 +13,9 @@ import DashboardPage from "../features/dashboard/DashboardPage";
 
 import AppLayout from "../components/layout/AppLayout";
 import RequireRole from "./RequireRole";
-import ModulePlaceholder from "../components/shared/ModulePlaceholder";
 
 import CasesPage from "../features/cases/pages/CasesPage";
+import DocumentSearchPage from "../features/cases/pages/DocumentSearchPage";
 import ChatPage from "../features/chat/pages/ChatPage";
 
 import ForgotPasswordPage from "../features/auth/pages/ForgotPasswordPage";
@@ -23,6 +23,8 @@ import ResetPasswordPage from "../features/auth/pages/ResetPasswordPage";
 import ChangeTemporaryPasswordPage from "../features/auth/pages/ChangeTemporaryPasswordPage";
 
 import UsersPage from "../features/users/pages/UsersPage";
+import ReportsPage from "../features/reports/pages/ReportsPage";
+
 
 function RequireAuth() {
   const {
@@ -57,6 +59,7 @@ function RequireAuth() {
   return <Outlet />;
 }
 
+
 function RequirePasswordChange() {
   const {
     mustChangePassword,
@@ -79,6 +82,7 @@ function RequirePasswordChange() {
 
   return <ChangeTemporaryPasswordPage />;
 }
+
 
 export default function AppRouter() {
   return (
@@ -108,26 +112,43 @@ export default function AppRouter() {
             <Route path="cases" element={<CasesPage />} />
             <Route path="chat" element={<ChatPage />} />
 
-            <Route element={<RequireRole allowedRoles={["ADMIN"]} />}>
+            {/* MANAGER and ADMIN */}
+            <Route
+              element={
+                <RequireRole
+                  allowedRoles={["MANAGER", "ADMIN"]}
+                />
+              }
+            >
               <Route
-                path="users"
-                element={<UsersPage />}
+                path="document-search"
+                element={<DocumentSearchPage />}
               />
 
               <Route
                 path="reports"
-                element={
-                  <ModulePlaceholder
-                    title="Reports"
-                    description="Review platform activity and case performance."
-                  />
-                }
+                element={<ReportsPage />}
+              />
+            </Route>
+
+            {/* ADMIN only */}
+            <Route
+              element={
+                <RequireRole allowedRoles={["ADMIN"]} />
+              }
+            >
+              <Route
+                path="users"
+                element={<UsersPage />}
               />
             </Route>
           </Route>
         </Route>
 
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route
+          path="*"
+          element={<Navigate to="/" replace />}
+        />
       </Routes>
     </BrowserRouter>
   );
