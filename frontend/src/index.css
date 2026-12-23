@@ -29,7 +29,7 @@ body {
 @media print {
   @page {
     size: landscape;
-    margin: 12mm;
+    margin: 10mm;
   }
 
   html,
@@ -41,12 +41,11 @@ body {
     background: white !important;
   }
 
-  /* Hide the entire application */
+  /* Hide the application and show only the report. */
   body * {
     visibility: hidden !important;
   }
 
-  /* Show only the report */
   #printable-report,
   #printable-report * {
     visibility: visible !important;
@@ -65,50 +64,56 @@ body {
     background: white !important;
 
     font-family: Arial, Helvetica, sans-serif !important;
-    font-size: 10px !important;
+    font-size: 9px !important;
   }
 
-  /* Remove unnecessary visual effects */
-  #printable-report .shadow-sm,
-  #printable-report .shadow {
+  /* Remove shadows and excessive rounded corners. */
+  #printable-report .shadow,
+  #printable-report .shadow-sm {
     box-shadow: none !important;
   }
 
   #printable-report .rounded-xl,
-  #printable-report .rounded-lg {
-    border-radius: 0 !important;
+  #printable-report .rounded-lg,
+  #printable-report .rounded-md {
+    border-radius: 2px !important;
   }
 
-  /* Report title */
+  /* Compact report spacing. */
+  #printable-report .space-y-3 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 6px !important;
+  }
+
+  #printable-report .space-y-4 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 6px !important;
+  }
+
   #printable-report h2 {
     color: #111827 !important;
-    font-size: 18px !important;
+    font-size: 15px !important;
   }
 
   #printable-report h3 {
     color: #111827 !important;
-    font-size: 12px !important;
+    font-size: 10px !important;
   }
 
   #printable-report p {
     color: #374151 !important;
   }
 
-  /* Summary cards */
+  /* Summary metrics. */
   #printable-report .grid {
-    gap: 8px !important;
+    gap: 5px !important;
   }
 
-  #printable-report .grid > div {
-    break-inside: avoid;
+  #printable-report .grid > div,
+  #printable-report section {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 
-  /* Keep the report distributions compact */
-  #printable-report .space-y-4 > div {
-    margin-top: 6px !important;
-  }
-
-  /* Table */
+  /* Compact table. */
   #printable-report .overflow-x-auto {
     overflow: visible !important;
   }
@@ -117,7 +122,7 @@ body {
     width: 100% !important;
     border-collapse: collapse !important;
     table-layout: auto !important;
-    font-size: 9px !important;
+    font-size: 8px !important;
   }
 
   #printable-report thead {
@@ -133,13 +138,13 @@ body {
     color: #111827 !important;
     font-weight: bold !important;
     text-transform: uppercase;
-    letter-spacing: 0.3px;
+    letter-spacing: 0.2px;
   }
 
   #printable-report th,
   #printable-report td {
     border: 1px solid #d1d5db !important;
-    padding: 7px 8px !important;
+    padding: 4px 6px !important;
     text-align: left !important;
     vertical-align: middle !important;
   }
@@ -149,23 +154,23 @@ body {
     page-break-inside: avoid !important;
   }
 
-  /* Preserve useful backgrounds and colors */
+  /* Preserve useful colors. */
   #printable-report * {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
 
-  /* Remove interactive elements */
+  /* Hide interactive controls. */
   #printable-report button,
   #printable-report .print\:hidden {
     display: none !important;
   }
 
-  /* Footer note */
+  /* Footer note. */
   #printable-report > p:last-child {
-    margin-top: 12px !important;
-    padding-top: 8px !important;
+    margin-top: 8px !important;
+    padding-top: 5px !important;
     border-top: 1px solid #d1d5db !important;
-    font-size: 8px !important;
+    font-size: 7px !important;
   }
 }
