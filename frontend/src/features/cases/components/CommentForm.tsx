@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Send } from "lucide-react";
 
@@ -14,19 +15,19 @@ export default function CommentForm({
 
   const createMutation = useCreateComment(caseId);
 
+  const normalizedContent = content.trim();
+
   const canSubmit =
-    content.trim().length > 0 &&
-    content.trim().length <= 5000 &&
+    normalizedContent.length > 0 &&
+    normalizedContent.length <= 5000 &&
     !createMutation.isPending;
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  function handleSubmit(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
 
-    const normalizedContent = content.trim();
-
-    if (!normalizedContent || normalizedContent.length > 5000) {
-      return;
-    }
+    if (!canSubmit) return;
 
     createMutation.mutate(
       { content: normalizedContent },
@@ -34,18 +35,18 @@ export default function CommentForm({
         onSuccess: () => {
           setContent("");
         },
-      },
+      }
     );
   }
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-xl border border-slate-200 bg-white p-4"
+      className="rounded-lg border border-slate-200 bg-white p-2.5"
     >
       <label
         htmlFor="new-comment"
-        className="mb-2 block text-sm font-semibold text-slate-700"
+        className="mb-1.5 block text-xs font-semibold text-slate-700"
       >
         Write a comment
       </label>
@@ -55,23 +56,43 @@ export default function CommentForm({
         value={content}
         onChange={(event) => setContent(event.target.value)}
         placeholder="Share an update about this case..."
-        rows={4}
+        rows={2}
         maxLength={5000}
         disabled={createMutation.isPending}
-        className="w-full resize-y rounded-lg border border-slate-300 p-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
+        className="
+          block w-full resize-y rounded-lg
+          border border-slate-300 bg-white
+          p-2.5 text-sm text-slate-700
+          outline-none transition
+          placeholder:text-slate-400
+          focus:border-blue-500
+          focus:ring-2 focus:ring-blue-100
+          disabled:bg-slate-50
+        "
       />
 
-      <div className="mt-2 flex items-center justify-between gap-3">
-        <span className="text-xs text-slate-400">
-          {content.length}/5000 characters
+      <div className="mt-2 flex items-center justify-between gap-2">
+        <span className="text-[11px] text-slate-400">
+          {content.length}/5000
         </span>
 
         <button
           type="submit"
           disabled={!canSubmit}
-          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="
+            inline-flex min-h-9 items-center
+            justify-center gap-2 rounded-lg
+            bg-blue-600 px-3.5 py-2
+            text-xs font-medium text-white
+            shadow-sm transition
+            hover:bg-blue-700
+            focus:outline-none focus:ring-2
+            focus:ring-blue-500 focus:ring-offset-2
+            disabled:cursor-not-allowed
+            disabled:opacity-50
+          "
         >
-          <Send size={15} />
+          <Send size={14} />
 
           {createMutation.isPending
             ? "Publishing..."
@@ -80,7 +101,7 @@ export default function CommentForm({
       </div>
 
       {createMutation.isError && (
-        <p role="alert" className="mt-3 text-sm text-red-600">
+        <p role="alert" className="mt-2 text-xs text-red-600">
           Could not publish your comment. Please try again.
         </p>
       )}
