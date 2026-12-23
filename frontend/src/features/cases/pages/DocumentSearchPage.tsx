@@ -1,6 +1,10 @@
 
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import {
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+
 import {
   Search,
   FileText,
@@ -15,12 +19,16 @@ import {
 import { useAuth } from "../../auth/hooks/useAuth";
 
 import DocumentViewer from "../components/DocumentViewer";
+
 import { documentSearchService } from "../services/documentSearchService";
+
+import { useUpdateCaseStatus } from "../hooks/useCases";
+
+import type { CaseStatus } from "../types/case.types";
 
 import type {
   DocumentSearchItem,
 } from "../types/document-search.types";
-
 
 const statusLabels: Record<string, string> = {
   PENDING: "Pending",
@@ -92,7 +100,9 @@ function DocumentResult({
 
               <span className="text-slate-300">•</span>
 
-              <span className={`rounded-full px-2 py-1 font-medium ${statusStyle}`}>
+              <span
+                className={`rounded-full px-2 py-1 font-medium ${statusStyle}`}
+              >
                 {statusLabel}
               </span>
             </div>
@@ -133,6 +143,10 @@ function DocumentResult({
 
 export default function DocumentSearchPage() {
   const { user } = useAuth();
+
+  const queryClient = useQueryClient();
+
+  const updateStatusMutation = useUpdateCaseStatus();
 
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -176,6 +190,28 @@ export default function DocumentSearchPage() {
     setPage(1);
   }
 
+  function handleStatusChange(
+    caseId: string,
+    newStatus: CaseStatus,
+  ) {
+    updateStatusMutation.mutate(
+      {
+        caseId,
+        payload: {
+          status_code: newStatus,
+        },
+      },
+      {
+        onSuccess: async () => {
+          // Refresh document search results after updating the case.
+          await queryClient.invalidateQueries({
+            queryKey: ["document-search"],
+          });
+        },
+      },
+    );
+  }
+
   const canSearch =
     user?.role === "ADMIN" ||
     user?.role === "MANAGER";
@@ -200,7 +236,7 @@ export default function DocumentSearchPage() {
         </p>
       </header>
 
-      {/* Compact search bar */}
+      {/* Search bar */}
       <div className="rounded-xl border border-slate-200 bg-white p-3">
         <div className="flex items-center gap-2">
           <Search
@@ -317,7 +353,7 @@ export default function DocumentSearchPage() {
             </div>
           )}
 
-          {/* Compact pagination */}
+          {/* Pagination */}
           {searchQuery.data.pages > 1 && (
             <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3">
               <p className="text-xs text-slate-500">
@@ -358,14 +394,36 @@ export default function DocumentSearchPage() {
         </>
       )}
 
-      {/* Existing document viewer */}
-      {selectedCaseId && user && (
-        <DocumentViewer
-          caseId={selectedCaseId}
-          currentUserId={user.id}
-          currentUserRole={user.role}
-          onClose={() => setSelectedCaseId(null)}
-        />
+      {/* Document viewer */}
+      {selectedCaseId && user && searchQuery.data && (
+        (() => {
+          const selectedDocument = searchQuery.data.items.find(
+            (item) => item.case.id === selectedCaseId,
+          );
+
+          if (!selectedDocument) {
+            return null;
+          }
+
+          return (
+            <DocumentViewer
+              caseId={selectedCaseId}
+              caseNumber={selectedDocument.case.case_number}
+              currentStatus={
+                selectedDocument.case.status_code as CaseStatus
+              }
+              onStatusChange={handleStatusChange}
+              isUpdatingStatus={
+                updateStatusMutation.isPending &&
+                updateStatusMutation.variables?.caseId ===
+                  selectedCaseId
+              }
+              currentUserId={user.id}
+              currentUserRole={user.role}
+              onClose={() => setSelectedCaseId(null)}
+            />
+          );
+        })()
       )}
     </section>
   );

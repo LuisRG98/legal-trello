@@ -1,6 +1,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
+
 import {
   ChevronLeft,
   ChevronRight,
@@ -15,12 +16,15 @@ import {
 
 import { useCaseDocuments } from "../hooks/useCases";
 import { caseService } from "../services/caseService";
+
+import type { CaseStatus } from "../types/case.types";
+
 import CommentSection from "./CommentSection";
 import ActivityTimeline from "./ActivityTimeline";
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   "pdfjs-dist/build/pdf.worker.min.mjs",
-  import.meta.url
+  import.meta.url,
 ).toString();
 
 type UserRole = "SALES" | "MANAGER" | "ADMIN";
@@ -28,13 +32,35 @@ type SidebarPanel = "comments" | "intake" | "activity";
 
 interface DocumentViewerProps {
   caseId: string;
+  caseNumber: string;
+  currentStatus: CaseStatus;
+  onStatusChange: (caseId: string, status: CaseStatus) => void;
+  isUpdatingStatus: boolean;
   currentUserId: string;
   currentUserRole: UserRole;
   onClose: () => void;
 }
 
+const STATUS_OPTIONS: {
+  value: CaseStatus;
+  label: string;
+}[] = [
+  { value: "PENDING", label: "Pending" },
+  { value: "IN_PROGRESS", label: "In Progress" },
+  { value: "IN_REVIEW", label: "In Review" },
+  { value: "COMPLETED", label: "Completed" },
+  { value: "DROP", label: "Drop" },
+  { value: "HIT_AND_RUN", label: "Hit & Run" },
+  { value: "VM", label: "VM" },
+  { value: "NOT_INTERESTED", label: "Not interested" },
+];
+
 export default function DocumentViewer({
   caseId,
+  caseNumber,
+  currentStatus,
+  onStatusChange,
+  isUpdatingStatus,
   currentUserId,
   currentUserRole,
   onClose,
@@ -71,7 +97,7 @@ export default function DocumentViewer({
   } = useCaseDocuments(caseId);
 
   const selectedDocument = documents?.find(
-    (document) => document.id === selectedDocumentId
+    (document) => document.id === selectedDocumentId,
   );
 
   // Measure PDF viewer width.
@@ -114,7 +140,7 @@ export default function DocumentViewer({
         setPageNumber(1);
 
         const blob = await caseService.viewDocument(
-          selectedDocumentId
+          selectedDocumentId,
         );
 
         if (cancelled) return;
@@ -158,7 +184,7 @@ export default function DocumentViewer({
 
   const handleNextPage = () => {
     setPageNumber((current) =>
-      Math.min(numPages, current + 1)
+      Math.min(numPages, current + 1),
     );
   };
 
@@ -178,6 +204,17 @@ export default function DocumentViewer({
     setActivePanel(panel);
   };
 
+  const handleStatusChange = (newStatus: CaseStatus) => {
+    if (
+      newStatus === currentStatus ||
+      isUpdatingStatus
+    ) {
+      return;
+    }
+
+    onStatusChange(caseId, newStatus);
+  };
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-2 sm:p-4"
@@ -194,15 +231,15 @@ export default function DocumentViewer({
         "
         onClick={(event) => event.stopPropagation()}
       >
-        {/* HEADER */}
+        {/* HEADER: CASE NUMBER */}
         <header className="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 py-3 sm:px-6">
           <div className="min-w-0">
-            <h2 className="truncate text-lg font-semibold text-slate-800">
-              Case documents
+            <h2 className="truncate text-lg font-bold text-slate-900">
+              {caseNumber}
             </h2>
 
-            <p className="text-sm text-slate-500">
-              Case ID: {caseId}
+            <p className="text-xs text-slate-500">
+              Case documents
             </p>
           </div>
 
@@ -218,7 +255,6 @@ export default function DocumentViewer({
 
         {/* MAIN LAYOUT */}
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
-
           {/* LEFT SIDEBAR */}
           <aside
             className="
@@ -306,7 +342,6 @@ export default function DocumentViewer({
 
             {/* SIDEBAR TABS AND CONTENT */}
             <section className="flex min-h-0 flex-1 flex-col overflow-hidden bg-white">
-
               {/* TABS */}
               <div className="flex shrink-0 border-b border-slate-200 bg-white">
                 <button
@@ -414,10 +449,64 @@ export default function DocumentViewer({
 
           {/* PDF VIEWER */}
           <main className="flex min-h-0 min-w-0 flex-1 flex-col bg-slate-100">
-
             {/* PDF TOOLBAR */}
             <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2">
-              <div className="flex items-center gap-1 sm:gap-2">
+              {/* Document name and case status */}
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                <div className="flex min-w-0 max-w-full items-center gap-1.5">
+                  <FileText
+                    size={15}
+                    className="shrink-0 text-slate-500"
+                  />
+
+                  <span
+                    className="max-w-[180px] truncate text-xs font-medium text-slate-700 sm:max-w-[260px]"
+                    title={selectedDocument?.original_filename ?? ""}
+                  >
+                    {selectedDocument?.original_filename ??
+                      "No document selected"}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <label
+                    htmlFor="document-viewer-status"
+                    className="whitespace-nowrap text-[11px] font-medium text-slate-500"
+                  >
+                    Status
+                  </label>
+
+                  <select
+                    id="document-viewer-status"
+                    value={currentStatus}
+                    disabled={isUpdatingStatus}
+                    onChange={(event) =>
+                      handleStatusChange(
+                        event.target.value as CaseStatus,
+                      )
+                    }
+                    className="max-w-[155px] rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-wait disabled:opacity-60"
+                  >
+                    {STATUS_OPTIONS.map((option) => (
+                      <option
+                        key={option.value}
+                        value={option.value}
+                      >
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+
+                  {isUpdatingStatus && (
+                    <span className="whitespace-nowrap text-[10px] text-blue-600">
+                      Saving...
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* PDF navigation */}
+              <div className="flex shrink-0 items-center gap-1 sm:gap-2">
                 <button
                   type="button"
                   onClick={handlePreviousPage}
@@ -428,10 +517,10 @@ export default function DocumentViewer({
                   <ChevronLeft size={18} />
                 </button>
 
-                <span className="min-w-20 text-center text-xs text-slate-600 sm:min-w-28 sm:text-sm">
+                <span className="min-w-16 text-center text-xs text-slate-600 sm:min-w-24">
                   {pdfUrl
-                    ? `Page ${pageNumber} of ${numPages || "..."}`
-                    : "No document"}
+                    ? `${pageNumber} / ${numPages || "..."}`
+                    : "— / —"}
                 </span>
 
                 <button
@@ -445,7 +534,8 @@ export default function DocumentViewer({
                 </button>
               </div>
 
-              <div className="flex items-center gap-1 sm:gap-2">
+              {/* Zoom and download */}
+              <div className="flex shrink-0 items-center gap-1 sm:gap-2">
                 <button
                   type="button"
                   onClick={handleZoomOut}
@@ -456,7 +546,7 @@ export default function DocumentViewer({
                   <Minus size={17} />
                 </button>
 
-                <span className="min-w-10 text-center text-xs text-slate-600 sm:min-w-12 sm:text-sm">
+                <span className="min-w-10 text-center text-xs text-slate-600 sm:min-w-12">
                   {Math.round(scale * 100)}%
                 </span>
 

@@ -30,12 +30,11 @@ import type {
   CaseFilters as CaseFiltersType,
   CaseStatus,
   CaseLocation,
+  CaseListItem,
 } from "../types/case.types";
-
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
 const MAX_SELECTION = 100;
-
 
 export default function CasesPage() {
   const { user } = useAuth();
@@ -54,7 +53,10 @@ export default function CasesPage() {
   const [pageSize, setPageSize] = useState(20);
 
   const [selectedCaseIds, setSelectedCaseIds] = useState<string[]>([]);
-  const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
+
+  // Keep the complete selected case for the PDF viewer.
+  const [selectedCase, setSelectedCase] =
+    useState<CaseListItem | null>(null);
 
   const [assignmentFilters, setAssignmentFilters] =
     useState<CaseFiltersType>({});
@@ -121,12 +123,29 @@ export default function CasesPage() {
     caseId: string,
     newStatus: CaseStatus,
   ) {
-    updateStatusMutation.mutate({
-      caseId,
-      payload: {
-        status_code: newStatus,
+    updateStatusMutation.mutate(
+      {
+        caseId,
+        payload: {
+          status_code: newStatus,
+        },
       },
-    });
+      {
+        onSuccess: () => {
+          // Keep the status displayed in the open PDF viewer synchronized.
+          setSelectedCase((current) => {
+            if (!current || current.id !== caseId) {
+              return current;
+            }
+
+            return {
+              ...current,
+              status_code: newStatus,
+            };
+          });
+        },
+      },
+    );
   }
 
   function handleToggleCase(caseId: string) {
@@ -202,15 +221,13 @@ export default function CasesPage() {
   const total = casesQuery.data?.total ?? 0;
   const pages = casesQuery.data?.pages ?? 0;
 
-  const firstItem = total === 0
-    ? 0
-    : (page - 1) * pageSize + 1;
+  const firstItem =
+    total === 0 ? 0 : (page - 1) * pageSize + 1;
 
   const lastItem = Math.min(page * pageSize, total);
 
   return (
     <div className="space-y-4">
-
       {/* Header */}
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -284,7 +301,10 @@ export default function CasesPage() {
       )}
 
       {/* Filters */}
-      <details className="group rounded-xl border border-slate-200 bg-white" open>
+      <details
+        className="group rounded-xl border border-slate-200 bg-white"
+        open
+      >
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50">
           <div className="flex items-center gap-3">
             <div className="rounded-lg bg-slate-100 p-2 text-slate-600">
@@ -496,7 +516,15 @@ export default function CasesPage() {
               deleteCaseMutation.isPending ||
               deleteCasesMutation.isPending
             }
-            onViewDocuments={setSelectedCaseId}
+            onViewDocuments={(caseId) => {
+              const caseItem = casesQuery.data.items.find(
+                (item) => item.id === caseId,
+              );
+
+              if (caseItem) {
+                setSelectedCase(caseItem);
+              }
+            }}
             onStatusChange={handleStatusChange}
             updatingCaseId={
               updateStatusMutation.isPending
@@ -544,12 +572,19 @@ export default function CasesPage() {
       )}
 
       {/* Document viewer */}
-      {selectedCaseId && user && (
+      {selectedCase && user && (
         <DocumentViewer
-          caseId={selectedCaseId}
+          caseId={selectedCase.id}
+          caseNumber={selectedCase.case_number}
+          currentStatus={selectedCase.status_code}
+          onStatusChange={handleStatusChange}
+          isUpdatingStatus={
+            updateStatusMutation.isPending &&
+            updateStatusMutation.variables?.caseId === selectedCase.id
+          }
           currentUserId={user.id}
           currentUserRole={user.role}
-          onClose={() => setSelectedCaseId(null)}
+          onClose={() => setSelectedCase(null)}
         />
       )}
     </div>
