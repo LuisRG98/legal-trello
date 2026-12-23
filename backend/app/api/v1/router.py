@@ -11,6 +11,7 @@ from app.api.v1.endpoints import (
     document_search,
     users,
     reports,
+    case_intake,
 )
 
 
@@ -25,3 +26,4 @@ api_router.include_router(document_search.router)
 api_router.include_router(comments.router)
 api_router.include_router(chat.router)
 api_router.include_router(reports.router)
+api_router.include_router(case_intake.router)

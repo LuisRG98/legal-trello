@@ -21,6 +21,7 @@ import type { CaseStatus } from "../types/case.types";
 
 import CommentSection from "./CommentSection";
 import ActivityTimeline from "./ActivityTimeline";
+import IntakeForm from "./IntakeForm";
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   "pdfjs-dist/build/pdf.worker.min.mjs",
@@ -412,29 +413,8 @@ export default function DocumentViewer({
                 )}
 
                 {activePanel === "intake" && canManageIntake && (
-                  <div className="flex h-full min-h-0 flex-col bg-slate-50">
-                    <div className="shrink-0 border-b border-slate-200 bg-white px-3 py-2">
-                      <h3 className="text-sm font-semibold text-slate-800">
-                        Client Intake
-                      </h3>
-
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        Client and accident information.
-                      </p>
-                    </div>
-
-                    <div className="min-h-0 flex-1 overflow-y-auto p-3">
-                      <div className="rounded-lg border border-dashed border-blue-300 bg-blue-50 p-3">
-                        <p className="text-sm font-semibold text-blue-900">
-                          Intake form
-                        </p>
-
-                        <p className="mt-1 text-xs leading-5 text-blue-800">
-                          The form will be connected to the database
-                          in the next implementation step.
-                        </p>
-                      </div>
-                    </div>
+                  <div className="h-full min-h-0 overflow-hidden">
+                    <IntakeForm caseId={caseId} />
                   </div>
                 )}
 

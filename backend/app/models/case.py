@@ -122,3 +122,11 @@ class Case(Base):
         back_populates="case",
         cascade="all, delete-orphan",
     )
+
+
+    intake: Mapped["CaseIntake | None"] = relationship(
+        back_populates="case",
+        cascade="all, delete-orphan",
+        uselist=False,
+    )
+
