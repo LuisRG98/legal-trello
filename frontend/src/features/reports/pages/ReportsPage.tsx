@@ -121,6 +121,9 @@ function SummaryCard({
   );
 }
 
+
+
+
 function DistributionSection({
   title,
   items,
@@ -128,43 +131,30 @@ function DistributionSection({
   title: string;
   items: CasesReportResponse["statuses"];
 }) {
-  const maxValue = Math.max(
-    ...items.map((item) => item.total),
-    1,
-  );
-
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <h3 className="font-semibold text-slate-900">
+    <div className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+      <h3 className="mb-2 text-sm font-semibold text-slate-800">
         {title}
       </h3>
 
       {items.length === 0 ? (
-        <p className="mt-4 text-sm text-slate-400">
+        <p className="text-xs text-slate-400">
           No data available.
         </p>
       ) : (
-        <div className="mt-4 space-y-4">
+        <div className="divide-y divide-slate-100">
           {items.map((item) => (
-            <div key={item.key}>
-              <div className="mb-1 flex items-center justify-between gap-3">
-                <span className="truncate text-sm text-slate-600">
-                  {item.label}
-                </span>
+            <div
+              key={item.key}
+              className="flex items-center justify-between gap-3 py-1.5"
+            >
+              <span className="text-xs text-slate-600">
+                {item.label}
+              </span>
 
-                <span className="text-sm font-semibold tabular-nums text-slate-900">
-                  {item.total.toLocaleString()}
-                </span>
-              </div>
-
-              <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-                <div
-                  className="h-full rounded-full bg-blue-600"
-                  style={{
-                    width: `${(item.total / maxValue) * 100}%`,
-                  }}
-                />
-              </div>
+              <span className="text-sm font-semibold tabular-nums text-slate-900">
+                {item.total.toLocaleString()}
+              </span>
             </div>
           ))}
         </div>
@@ -172,6 +162,8 @@ function DistributionSection({
     </div>
   );
 }
+
+
 
 function AssignmentLabel({
   type,
@@ -756,14 +748,17 @@ export default function ReportsPage() {
               items={report.locations}
             />
 
-            <DistributionSection
-              title={
-                isAgentReport
-                  ? "Agent assignment"
-                  : "Cases by agent"
-              }
-              items={report.agents}
-            />
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+              <DistributionSection
+                title="Cases by status"
+                items={report.statuses}
+              />
+
+              <DistributionSection
+                title="Cases by location"
+                items={report.locations}
+              />
+            </div>
           </div>
 
           {/* Detailed table */}
