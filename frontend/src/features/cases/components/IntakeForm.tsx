@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { caseService } from "../services/caseService";
+import api from "../../../lib/api";
 
 import type {
   CaseIntake,
@@ -23,6 +24,8 @@ import type {
 type FieldKey = keyof CaseIntakePayload;
 
 const EMPTY_INTAKE: CaseIntakePayload = {
+  clinic_id: null,
+  law_firm_id: null,
   client_ph: "",
   email: "",
   marital_status: "",
@@ -182,7 +185,13 @@ export default function IntakeForm({
   });
 
   const [hasLoaded, setHasLoaded] = useState(false);
+  const [organizations, setOrganizations] = useState<{ id: string; type: "CLINICA" | "FIRMA"; nombre: string }[]>([]);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
+
+  const organizationsQuery = useQuery({
+    queryKey: ["organizations-for-intake"],
+    queryFn: async () => (await api.get<{ id: string; type: "CLINICA" | "FIRMA"; nombre: string }[]>("/organizations")).data,
+  });
 
   const intakeQuery = useQuery({
     queryKey: ["case-intake", caseId],
@@ -191,6 +200,7 @@ export default function IntakeForm({
   });
 
   useEffect(() => {
+    if (organizationsQuery.data) setOrganizations(organizationsQuery.data);
     if (intakeQuery.data) {
       setForm(normalizeIntake(intakeQuery.data));
       setHasLoaded(true);
@@ -233,6 +243,8 @@ export default function IntakeForm({
       date_of_loss: form.date_of_loss || null,
       date_of_birth: form.date_of_birth || null,
       appointment_date: form.appointment_date || null,
+      clinic_id: form.clinic_id || null,
+      law_firm_id: form.law_firm_id || null,
     };
 
     saveMutation.mutate(payload);
@@ -351,6 +363,15 @@ export default function IntakeForm({
             </div>
           </section>
         ))}
+
+        <section className="rounded-lg border border-slate-200 bg-white p-3">
+          <h4 className="mb-3 border-b border-slate-100 pb-2 text-xs font-bold uppercase tracking-wide text-slate-700">Referral Organizations</h4>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {([['clinic_id', 'Clinic', 'CLINICA'], ['law_firm_id', 'Law Firm', 'FIRMA']] as const).map(([key, label, type]) => (
+              <label key={key} className="min-w-0"><span className="mb-1 block text-xs font-medium text-slate-600">{label}</span><select value={form[key] ?? ""} onChange={(event) => updateField(key, event.target.value || "")} className="w-full rounded-md border border-slate-300 px-2.5 py-2 text-sm text-slate-800"><option value="">No {label.toLowerCase()} selected</option>{organizations.filter((organization) => organization.type === type).map((organization) => <option key={organization.id} value={organization.id}>{organization.nombre}</option>)}</select></label>
+            ))}
+          </div>
+        </section>
       </div>
 
       <div className="flex shrink-0 items-center justify-between border-t border-slate-200 bg-white px-3 py-2">

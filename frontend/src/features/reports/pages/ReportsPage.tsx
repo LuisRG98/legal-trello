@@ -202,7 +202,6 @@ export default function ReportsPage() {
     useState<CasesReportFilters | null>(null);
 
   const [formError, setFormError] = useState("");
-
   // Load active users available for individual reports.
   const agentsQuery = useQuery({
     queryKey: ["report-agents"],

@@ -9,6 +9,7 @@ from app.models.case_comment_history import CaseCommentHistory
 from app.models.password_reset_token import PasswordResetToken
 from app.models.chat_message import ChatMessage
 from app.models.case_intake import CaseIntake
+from app.models.organization import Organization
 
 __all__ = [
     "User",
@@ -21,4 +22,5 @@ __all__ = [
     "PasswordResetToken",
     "ChatMessage",
     "CaseIntake",
+    "Organization",
 ]

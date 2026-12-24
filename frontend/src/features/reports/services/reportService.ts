@@ -4,9 +4,14 @@ import api from "../../../lib/api";
 import type {
   CasesReportFilters,
   CasesReportResponse,
+  ReferralReportResponse,
 } from "../types/report.types";
 
 export const reportService = {
+  async getReferralReport(filters: { start_date: string; end_date: string; clinic_id?: string[]; law_firm_id?: string[] }): Promise<ReferralReportResponse> {
+    const response = await api.get<ReferralReportResponse>("/reports/referrals", { params: filters, paramsSerializer: { indexes: null } });
+    return response.data;
+  },
   async getCasesReport(
     filters: CasesReportFilters,
   ): Promise<CasesReportResponse> {

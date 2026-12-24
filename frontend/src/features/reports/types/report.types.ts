@@ -45,6 +45,9 @@ export interface CasesReportResponse {
   total_pages: number;
 }
 
+export interface ReferralReportItem { case_id: string; case_number: string; client_name: string | null; clinic_name: string | null; law_firm_name: string | null; date: string; }
+export interface ReferralReportResponse { total: number; items: ReferralReportItem[]; }
+
 export interface CasesReportFilters {
   start_date: string;
   end_date: string;

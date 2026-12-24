@@ -1,6 +1,7 @@
 
 from datetime import date
 from uuid import UUID
+from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -8,12 +9,17 @@ from sqlalchemy.orm import Session
 from app.models.case import Case
 from app.models.case_intake import CaseIntake
 from app.models.case_activity import CaseActivity
+from app.models.organization import Organization
 from app.schemas.case_intake import CaseIntakeUpdate
 
 
 def serialize_values(values: dict) -> dict:
     return {
-        key: value.isoformat() if isinstance(value, date) else value
+        key: (
+            value.isoformat() if isinstance(value, date)
+            else str(value) if isinstance(value, UUID)
+            else value
+        )
         for key, value in values.items()
     }
 
@@ -37,6 +43,14 @@ def save_case_intake(
     payload: CaseIntakeUpdate,
 ) -> CaseIntake:
     values = payload.model_dump()
+    for field, expected_type in (("clinic_id", "CLINICA"), ("law_firm_id", "FIRMA")):
+        organization_id = values.get(field)
+        if organization_id is not None:
+            organization = db.scalar(
+                select(Organization).where(Organization.id == organization_id)
+            )
+            if organization is None or organization.type != expected_type:
+                raise ValueError(f"Invalid {field.replace('_', ' ')}.")
     serialized_values = serialize_values(values)
 
     intake = get_case_intake(db, case.id)

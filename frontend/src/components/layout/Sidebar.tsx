@@ -1,4 +1,6 @@
 import { NavLink } from "react-router-dom";
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
 
 import {
   LayoutDashboard,
@@ -8,6 +10,7 @@ import {
   ChartNoAxesCombined,
   BriefcaseBusiness,
   FileSearch,
+  Building2,
   X,
 } from "lucide-react";
 
@@ -25,6 +28,7 @@ interface NavigationItem {
   path: string;
   icon: LucideIcon;
   allowedRoles: UserRole[];
+  children?: { label: string; path: string }[];
 }
 
 const navigationItems: NavigationItem[] = [
@@ -53,6 +57,12 @@ const navigationItems: NavigationItem[] = [
     allowedRoles: ["SALES", "MANAGER", "ADMIN"],
   },
   {
+    label: "Clinics and Law Firms",
+    path: "/organizations",
+    icon: Building2,
+    allowedRoles: ["ADMIN"],
+  },
+  {
     label: "Users",
     path: "/users",
     icon: Users,
@@ -63,6 +73,10 @@ const navigationItems: NavigationItem[] = [
     path: "/reports",
     icon: ChartNoAxesCombined,
     allowedRoles: ["MANAGER", "ADMIN"],
+    children: [
+      { label: "Cases by User", path: "/reports" },
+      { label: "Clinics and Law Firms", path: "/reports/referrals" },
+    ],
   },
 ];
 
@@ -71,6 +85,7 @@ export default function Sidebar({
   isOpen,
   onClose,
 }: SidebarProps) {
+  const [expanded, setExpanded] = useState<string | null>(null);
   const visibleItems = navigationItems.filter((item) =>
     item.allowedRoles.includes(role)
   );
@@ -119,24 +134,18 @@ export default function Sidebar({
 
           {visibleItems.map((item) => {
             const Icon = item.icon;
-
+            const hasChildren = Boolean(item.children?.length);
+            const isExpanded = expanded === item.path;
             return (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                end={item.path === "/"}
-                onClick={onClose}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
-                    isActive
-                      ? "bg-blue-600 text-white"
-                      : "text-slate-400 hover:bg-white/10 hover:text-white"
-                  }`
-                }
-              >
-                <Icon size={19} />
-                {item.label}
-              </NavLink>
+              <div key={item.path} onMouseEnter={() => hasChildren && setExpanded(item.path)} onMouseLeave={() => hasChildren && setExpanded(null)}>
+                <div className="flex items-center">
+                  <NavLink to={item.path} end={item.path === "/"} onClick={onClose} className={({ isActive }) => `flex flex-1 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${isActive ? "bg-blue-600 text-white" : "text-slate-400 hover:bg-white/10 hover:text-white"}`}>
+                    <Icon size={19} />{item.label}
+                  </NavLink>
+                  {hasChildren && <button type="button" aria-label={`Toggle ${item.label} submenu`} aria-expanded={isExpanded} onClick={() => setExpanded(isExpanded ? null : item.path)} className={`rounded p-2 text-slate-400 transition-transform duration-200 hover:bg-white/10 hover:text-white ${isExpanded ? "rotate-180" : ""}`}><ChevronDown size={16} /></button>}
+                </div>
+                {hasChildren && <div className={`ml-8 grid overflow-hidden border-l border-white/10 pl-2 transition-all duration-300 ease-out ${isExpanded ? "mt-1 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}><div className="min-h-0 space-y-1">{item.children!.map((child) => <NavLink key={child.path} to={child.path} onClick={onClose} className={({ isActive }) => `block translate-x-0 rounded-md px-3 py-2 text-xs transition-colors duration-200 ${isActive ? "bg-blue-600/80 text-white" : "text-slate-400 hover:bg-white/10 hover:text-white"}`}>{child.label}</NavLink>)}</div></div>}
+              </div>
             );
           })}
         </nav>

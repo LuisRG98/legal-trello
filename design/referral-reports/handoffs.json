@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "chosen": "01-referral-dashboard.html",
+  "handoffs": {
+    "01-referral-dashboard.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-24T22:00:44.978Z",
+      "startedAt": "2026-12-24T22:00:49.029Z",
+      "implementedAt": "2026-12-24T22:01:18.231Z",
+      "note": "The referral dashboard is implemented using the existing React/Tailwind report page: focused filters, multi-select organization controls, active filter chips, empty state, and referral results table.",
+      "previewUrl": "http://127.0.0.1:5173/reports/referrals"
+    }
+  }
+}

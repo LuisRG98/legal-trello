@@ -6,6 +6,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class CaseIntakeBase(BaseModel):
+    clinic_id: UUID | None = None
+    law_firm_id: UUID | None = None
     client_ph: str | None = Field(default=None, max_length=255)
     email: str | None = Field(default=None, max_length=255)
     marital_status: str | None = Field(default=None, max_length=100)
