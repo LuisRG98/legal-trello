@@ -41,14 +41,14 @@ export default function CaseLocationSelect({
   return (
     <div className="min-w-36">
       <div className="flex items-center gap-2">
-        <MapPin size={14} className="shrink-0 text-slate-400" />
+        <MapPin size={14} className="shrink-0 text-[var(--mc-muted)]" />
 
         <select
           value={caseItem.location ?? ""}
           onChange={(event) => handleChange(event.target.value)}
           disabled={mutation.isPending}
           aria-label={`Change location for ${caseItem.case_number}`}
-          className="w-full rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs font-medium text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-wait disabled:opacity-60"
+          className="w-full rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel)] px-2 py-2 text-xs font-medium text-[var(--mc-muted)] outline-none transition focus:border-[var(--mc-accent)] focus:ring-2 focus:ring-[var(--mc-accent)]/30 disabled:cursor-wait disabled:opacity-60"
         >
           <option value="">No location</option>
 
@@ -61,13 +61,13 @@ export default function CaseLocationSelect({
       </div>
 
       {mutation.isPending && (
-        <p className="mt-1 text-xs text-blue-600">
+        <p className="mt-1 text-xs text-[var(--mc-accent)]">
           Saving...
         </p>
       )}
 
       {mutation.isError && (
-        <p role="alert" className="mt-1 text-xs text-red-600">
+        <p role="alert" className="mt-1 text-xs text-[var(--mc-action)]">
           Could not update location.
         </p>
       )}

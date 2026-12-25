@@ -49,18 +49,18 @@ export default function BulkCaseLocation({
   }
 
   return (
-    <section className="rounded-xl border border-blue-200 bg-blue-50 p-4">
+    <section className="rounded-xl border border-[var(--mc-line)] bg-[var(--mc-active)] p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <MapPin size={17} className="text-blue-700" />
+            <MapPin size={17} className="text-[var(--mc-accent)]" />
 
-            <h3 className="text-sm font-semibold text-slate-900">
+            <h3 className="text-sm font-semibold text-[var(--mc-text)]">
               Bulk location update
             </h3>
           </div>
 
-          <p className="mt-1 text-xs text-slate-600">
+          <p className="mt-1 text-xs text-[var(--mc-muted)]">
             {caseIds.length} case(s) selected.
           </p>
         </div>
@@ -69,7 +69,7 @@ export default function BulkCaseLocation({
           type="button"
           onClick={onComplete}
           disabled={mutation.isPending}
-          className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900 disabled:opacity-50"
+          className="inline-flex items-center gap-1 text-xs font-medium text-[var(--mc-muted)] hover:text-[var(--mc-text)] disabled:opacity-50"
         >
           <X size={14} />
           Clear selection
@@ -83,7 +83,7 @@ export default function BulkCaseLocation({
             setLocation(event.target.value as CaseLocation | "")
           }
           disabled={mutation.isPending}
-          className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"
+          className="min-w-0 flex-1 rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel)] px-3 py-2.5 text-sm"
         >
           <option value="">No location</option>
 
@@ -98,7 +98,7 @@ export default function BulkCaseLocation({
           type="button"
           onClick={handleSubmit}
           disabled={mutation.isPending}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-wait disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--mc-action)] px-4 py-2.5 text-sm font-semibold text-[var(--mc-action-ink)] hover:brightness-105 disabled:cursor-wait disabled:opacity-50"
         >
           <Check size={16} />
 
@@ -109,7 +109,7 @@ export default function BulkCaseLocation({
       </div>
 
       {mutation.isError && (
-        <p role="alert" className="mt-2 text-xs text-red-700">
+        <p role="alert" className="mt-2 text-xs text-[var(--mc-action)]">
           Could not update the selected cases. Please try again.
         </p>
       )}

@@ -114,11 +114,11 @@ export default function CommentItem({
     editedContent.trim() !== comment.content;
 
   return (
-    <article className="rounded-xl border border-slate-200 bg-white p-4">
+    <article className="rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] p-4">
       {/* Author information */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-semibold text-blue-700">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--mc-active)] text-sm font-semibold text-[var(--mc-accent)]">
             {comment.author.full_name
               .split(" ")
               .slice(0, 2)
@@ -128,11 +128,11 @@ export default function CommentItem({
           </div>
 
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-slate-800">
+            <p className="truncate text-sm font-semibold text-[var(--mc-text)]">
               {comment.author.full_name}
             </p>
 
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--mc-muted)]">
               <span>
                 {roleLabels[comment.author.role]}
               </span>
@@ -151,7 +151,7 @@ export default function CommentItem({
               title="Edit comment"
               aria-label="Edit comment"
               onClick={() => setIsEditing(true)}
-              className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-blue-600"
+              className="rounded-lg p-2 text-[var(--mc-muted)] hover:bg-[var(--mc-panel-2)] hover:text-[var(--mc-accent)]"
             >
               <Pencil size={16} />
             </button>
@@ -162,7 +162,7 @@ export default function CommentItem({
               aria-label="Delete comment"
               onClick={handleDelete}
               disabled={deleteMutation.isPending}
-              className="rounded-lg p-2 text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+              className="rounded-lg p-2 text-[var(--mc-muted)] hover:bg-[var(--mc-action)]/10 hover:text-[var(--mc-action)] disabled:opacity-50"
             >
               <Trash2 size={16} />
             </button>
@@ -181,11 +181,11 @@ export default function CommentItem({
               }
               rows={4}
               maxLength={5000}
-              className="w-full resize-y rounded-lg border border-slate-300 p-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full resize-y rounded-lg border border-[var(--mc-line)] p-3 text-sm outline-none focus:border-[var(--mc-accent)] focus:ring-2 focus:ring-[var(--mc-accent)]/30"
             />
 
             <div className="flex items-center justify-between gap-3">
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-[var(--mc-muted)]">
                 {editedContent.length}/5000
               </span>
 
@@ -193,7 +193,7 @@ export default function CommentItem({
                 <button
                   type="button"
                   onClick={handleCancelEdit}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--mc-line)] px-3 py-2 text-sm text-[var(--mc-muted)] hover:bg-[var(--mc-panel-2)]"
                 >
                   <X size={15} />
                   Cancel
@@ -206,7 +206,7 @@ export default function CommentItem({
                     !hasChanges ||
                     updateMutation.isPending
                   }
-                  className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+                  className="inline-flex items-center gap-1 rounded-lg bg-[var(--mc-action)] px-3 py-2 text-sm text-[var(--mc-action-ink)] hover:brightness-105 disabled:opacity-50"
                 >
                   <Save size={15} />
 
@@ -218,30 +218,30 @@ export default function CommentItem({
             </div>
 
             {updateMutation.isError && (
-              <p role="alert" className="text-sm text-red-600">
+              <p role="alert" className="text-sm text-[var(--mc-action)]">
                 Could not update this comment.
               </p>
             )}
           </div>
         ) : (
-          <p className="whitespace-pre-wrap break-words text-sm leading-6 text-slate-700">
+          <p className="whitespace-pre-wrap break-words text-sm leading-6 text-[var(--mc-muted)]">
             {comment.content}
           </p>
         )}
       </div>
 
       {deleteMutation.isError && (
-        <p role="alert" className="mt-3 text-sm text-red-600">
+        <p role="alert" className="mt-3 text-sm text-[var(--mc-action)]">
           Could not delete this comment.
         </p>
       )}
 
       {/* History */}
-      <div className="mt-4 border-t border-slate-100 pt-3">
+      <div className="mt-4 border-t border-[var(--mc-line)] pt-3">
         <button
           type="button"
           onClick={() => setShowHistory((current) => !current)}
-          className="inline-flex items-center gap-2 text-xs font-medium text-slate-500 hover:text-blue-600"
+          className="inline-flex items-center gap-2 text-xs font-medium text-[var(--mc-muted)] hover:text-[var(--mc-accent)]"
         >
           <History size={15} />
 
@@ -249,15 +249,15 @@ export default function CommentItem({
         </button>
 
         {showHistory && (
-          <div className="mt-3 space-y-3">
+          <div className="mt-3 space-y-3 mc-fade-in">
             {historyQuery.isLoading && (
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[var(--mc-muted)]">
                 Loading history...
               </p>
             )}
 
             {historyQuery.isError && (
-              <p role="alert" className="text-xs text-red-600">
+              <p role="alert" className="text-xs text-[var(--mc-action)]">
                 Could not load comment history.
               </p>
             )}
@@ -265,31 +265,31 @@ export default function CommentItem({
             {historyQuery.data?.map((entry) => (
               <div
                 key={entry.id}
-                className="rounded-lg bg-slate-50 p-3"
+                className="rounded-lg bg-[var(--mc-panel-2)] p-3"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-700">
+                  <span className="text-xs font-semibold text-[var(--mc-muted)]">
                     {entry.action} · Version {entry.version}
                   </span>
 
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-[var(--mc-muted)]">
                     {formatDate(entry.created_at)}
                   </span>
                 </div>
 
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-[var(--mc-muted)]">
                   By {entry.author.full_name} (
                   {roleLabels[entry.author.role]})
                 </p>
 
-                <p className="mt-2 whitespace-pre-wrap break-words text-sm text-slate-600">
+                <p className="mt-2 whitespace-pre-wrap break-words text-sm text-[var(--mc-muted)]">
                   {entry.content}
                 </p>
               </div>
             ))}
 
             {historyQuery.data?.length === 0 && (
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[var(--mc-muted)]">
                 No history available.
               </p>
             )}
@@ -298,7 +298,7 @@ export default function CommentItem({
       </div>
 
       {comment.updated_at !== comment.created_at && (
-        <p className="mt-3 flex items-center gap-1 text-xs text-slate-400">
+        <p className="mt-3 flex items-center gap-1 text-xs text-[var(--mc-muted)]">
           <Clock size={12} />
           Last updated: {formatDate(comment.updated_at)}
         </p>

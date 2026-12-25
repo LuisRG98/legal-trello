@@ -97,18 +97,18 @@ export default function Sidebar({
           type="button"
           aria-label="Close navigation"
           onClick={onClose}
-          className="fixed inset-0 z-40 bg-slate-950/50 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/60 lg:hidden"
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-slate-950 text-white transition-transform duration-200 lg:static lg:z-auto lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[var(--mc-line)] bg-[var(--mc-panel)] text-[var(--mc-text)] transition-transform duration-200 lg:static lg:z-auto lg:translate-x-0 ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
+        <div className="flex h-16 items-center justify-between border-b border-[var(--mc-line)] px-5">
           <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-blue-600 p-2">
+            <div className="rounded-lg bg-[var(--mc-active)] p-2 text-[var(--mc-accent)]">
               <BriefcaseBusiness size={20} />
             </div>
 
@@ -121,14 +121,14 @@ export default function Sidebar({
             type="button"
             onClick={onClose}
             aria-label="Close sidebar"
-            className="rounded-md p-2 text-slate-400 hover:bg-white/10 hover:text-white lg:hidden"
+            className="rounded-md p-2 text-[var(--mc-muted)] hover:bg-[var(--mc-panel-2)] hover:text-[var(--mc-text)] lg:hidden"
           >
             <X size={20} />
           </button>
         </div>
 
         <nav className="flex-1 space-y-1 px-3 py-6">
-          <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-[var(--mc-muted)]">
             Workspace
           </p>
 
@@ -139,23 +139,23 @@ export default function Sidebar({
             return (
               <div key={item.path} onMouseEnter={() => hasChildren && setExpanded(item.path)} onMouseLeave={() => hasChildren && setExpanded(null)}>
                 <div className="flex items-center">
-                  <NavLink to={item.path} end={item.path === "/"} onClick={onClose} className={({ isActive }) => `flex flex-1 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${isActive ? "bg-blue-600 text-white" : "text-slate-400 hover:bg-white/10 hover:text-white"}`}>
+                  <NavLink to={item.path} end={item.path === "/"} onClick={onClose} className={({ isActive }) => `flex flex-1 items-center gap-3 rounded-lg border-l-2 px-3 py-2.5 text-sm font-medium transition ${isActive ? "border-[var(--mc-accent)] bg-[var(--mc-active)] text-[var(--mc-accent)]" : "border-transparent text-[var(--mc-muted)] hover:bg-[var(--mc-panel-2)] hover:text-[var(--mc-text)]"}`}>
                     <Icon size={19} />{item.label}
                   </NavLink>
-                  {hasChildren && <button type="button" aria-label={`Toggle ${item.label} submenu`} aria-expanded={isExpanded} onClick={() => setExpanded(isExpanded ? null : item.path)} className={`rounded p-2 text-slate-400 transition-transform duration-200 hover:bg-white/10 hover:text-white ${isExpanded ? "rotate-180" : ""}`}><ChevronDown size={16} /></button>}
+                  {hasChildren && <button type="button" aria-label={`Toggle ${item.label} submenu`} aria-expanded={isExpanded} onClick={() => setExpanded(isExpanded ? null : item.path)} className={`rounded p-2 text-[var(--mc-muted)] transition-transform duration-200 hover:bg-[var(--mc-panel-2)] hover:text-[var(--mc-text)] ${isExpanded ? "rotate-180" : ""}`}><ChevronDown size={16} /></button>}
                 </div>
-                {hasChildren && <div className={`ml-8 grid overflow-hidden border-l border-white/10 pl-2 transition-all duration-300 ease-out ${isExpanded ? "mt-1 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}><div className="min-h-0 space-y-1">{item.children!.map((child) => <NavLink key={child.path} to={child.path} onClick={onClose} className={({ isActive }) => `block translate-x-0 rounded-md px-3 py-2 text-xs transition-colors duration-200 ${isActive ? "bg-blue-600/80 text-white" : "text-slate-400 hover:bg-white/10 hover:text-white"}`}>{child.label}</NavLink>)}</div></div>}
+                {hasChildren && <div className={`ml-8 grid overflow-hidden border-l border-[var(--mc-line)] pl-2 transition-all duration-300 ease-out ${isExpanded ? "mt-1 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}><div className="min-h-0 space-y-1">{item.children!.map((child) => <NavLink key={child.path} to={child.path} onClick={onClose} className={({ isActive }) => `block translate-x-0 rounded-md px-3 py-2 text-xs transition-colors duration-200 ${isActive ? "bg-[var(--mc-active)] text-[var(--mc-accent)]" : "text-[var(--mc-muted)] hover:bg-[var(--mc-panel-2)] hover:text-[var(--mc-text)]"}`}>{child.label}</NavLink>)}</div></div>}
               </div>
             );
           })}
         </nav>
 
         <div className="border-t border-white/10 p-4">
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-[var(--mc-muted)]">
             Case Management Platform
           </p>
 
-          <p className="mt-1 text-xs text-slate-600">
+          <p className="mt-1 text-xs text-[var(--mc-muted)] opacity-70">
             Internal workspace
           </p>
         </div>

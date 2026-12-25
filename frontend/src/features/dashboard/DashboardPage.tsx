@@ -21,26 +21,26 @@ export default function DashboardPage() {
   const firstName = user.full_name.split(" ")[0];
 
   return (
-    <section className="space-y-8">
+    <section className="mc-fade-in space-y-8">
       {/* Page heading */}
       <div>
-        <p className="text-sm font-medium text-blue-600">
+        <p className="text-sm font-medium text-[var(--mc-accent)]">
           Overview
         </p>
 
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--mc-text)]">
           Welcome back, {firstName}!
         </h1>
 
-        <p className="mt-2 text-sm text-slate-500">
+        <p className="mt-2 text-sm text-[var(--mc-muted)]">
           Here is your workspace for managing cases and daily activities.
         </p>
       </div>
 
       {/* Welcome card */}
-      <div className="overflow-hidden rounded-2xl bg-gradient-to-r from-blue-700 to-indigo-700 p-6 text-white shadow-sm sm:p-8">
+      <div className="overflow-hidden rounded-xl border border-[var(--mc-line)] bg-[var(--mc-hero)] p-6 shadow-sm sm:p-8">
         <div className="max-w-2xl">
-          <p className="text-sm font-medium text-blue-100">
+          <p className="text-sm font-medium text-[var(--mc-muted)]">
             CASE MANAGEMENT PLATFORM
           </p>
 
@@ -48,14 +48,14 @@ export default function DashboardPage() {
             Manage your work in one place.
           </h2>
 
-          <p className="mt-3 text-sm leading-6 text-blue-100">
+          <p className="mt-3 text-sm leading-6 text-[var(--mc-muted)]">
             Access your cases, follow their progress and collaborate
             with your team.
           </p>
 
           <Link
             to="/cases"
-            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:bg-blue-50"
+            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[var(--mc-action)] px-4 py-2.5 text-sm font-semibold text-[var(--mc-action-ink)] transition hover:brightness-105"
           >
             Go to cases
             <ArrowRight size={17} />
@@ -65,11 +65,11 @@ export default function DashboardPage() {
 
       {/* Workspace information */}
       <div>
-        <h2 className="text-lg font-semibold text-slate-900">
+        <h2 className="text-lg font-semibold text-[var(--mc-text)]">
           Your workspace
         </h2>
 
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-[var(--mc-muted)]">
           Available sections based on your account permissions.
         </p>
 
@@ -102,8 +102,8 @@ export default function DashboardPage() {
       </div>
 
       {/* Account information */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="font-semibold text-slate-900">
+      <div className="rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] p-5 shadow-sm">
+        <h2 className="font-semibold text-[var(--mc-text)]">
           Account information
         </h2>
 
@@ -134,24 +134,24 @@ function WorkspaceCard({
   return (
     <Link
       to={href}
-      className="group rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md"
+      className="group rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--mc-accent)] hover:shadow-md"
     >
       <div className="flex items-center justify-between">
-        <div className="rounded-lg bg-blue-50 p-3 text-blue-700">
+        <div className="rounded-lg bg-[var(--mc-active)] p-3 text-[var(--mc-accent)]">
           <Icon size={22} />
         </div>
 
         <ArrowRight
           size={18}
-          className="text-slate-400 transition group-hover:translate-x-1 group-hover:text-blue-600"
+          className="text-[var(--mc-muted)] transition group-hover:translate-x-1 group-hover:text-[var(--mc-accent)]"
         />
       </div>
 
-      <h3 className="mt-5 font-semibold text-slate-900">
+      <h3 className="mt-5 font-semibold text-[var(--mc-text)]">
         {title}
       </h3>
 
-      <p className="mt-2 text-sm leading-5 text-slate-500">
+      <p className="mt-2 text-sm leading-5 text-[var(--mc-muted)]">
         {description}
       </p>
     </Link>
@@ -166,11 +166,11 @@ interface InfoItemProps {
 function InfoItem({ label, value }: InfoItemProps) {
   return (
     <div>
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+      <p className="text-xs font-medium uppercase tracking-wide text-[var(--mc-muted)]">
         {label}
       </p>
 
-      <p className="mt-1 break-words text-sm font-medium text-slate-800">
+      <p className="mt-1 break-words text-sm font-medium text-[var(--mc-text)]">
         {value}
       </p>
     </div>

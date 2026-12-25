@@ -55,18 +55,18 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10">
-      <section className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-xl">
+    <main className="flex min-h-screen items-center justify-center bg-[var(--mc-bg)] px-4 py-10">
+      <section className="mc-fade-in w-full max-w-md rounded-2xl border border-[var(--mc-line)] bg-[var(--mc-panel)] p-8 shadow-xl">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 text-white">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--mc-active)] text-[var(--mc-accent)]">
             <Mail size={27} />
           </div>
 
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="text-2xl font-bold text-[var(--mc-text)]">
             Forgot password?
           </h1>
 
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-2 text-sm text-[var(--mc-muted)]">
             Enter your email address and we will send you
             instructions to reset your password.
           </p>
@@ -75,7 +75,7 @@ export default function ForgotPasswordPage() {
         {successMessage ? (
           <div
             role="status"
-            className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800"
+            className="rounded-lg border border-[var(--mc-line)] bg-[var(--mc-active)] p-4 text-sm text-[var(--mc-accent)]"
           >
             {successMessage}
           </div>
@@ -87,7 +87,7 @@ export default function ForgotPasswordPage() {
             <div>
               <label
                 htmlFor="email"
-                className="mb-2 block text-sm font-medium text-slate-700"
+                className="mb-2 block text-sm font-medium text-[var(--mc-muted)]"
               >
                 Email address
               </label>
@@ -98,11 +98,11 @@ export default function ForgotPasswordPage() {
                 autoComplete="email"
                 placeholder="user@company.com"
                 {...register("email")}
-                className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="w-full rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel-2)] px-4 py-3 text-sm text-[var(--mc-text)] outline-none transition placeholder:text-[var(--mc-muted)]/60 focus:border-[var(--mc-accent)] focus:ring-2 focus:ring-[var(--mc-accent)]/20"
               />
 
               {errors.email && (
-                <p className="mt-1 text-xs text-red-600">
+                <p className="mt-1 text-xs text-[#ffb4a9]">
                   {errors.email.message}
                 </p>
               )}
@@ -111,7 +111,7 @@ export default function ForgotPasswordPage() {
             {serverError && (
               <div
                 role="alert"
-                className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                className="rounded-lg border border-[#7a3b34] bg-[#33211e] p-3 text-sm text-[#ffc2b8]"
               >
                 {serverError}
               </div>
@@ -120,7 +120,7 @@ export default function ForgotPasswordPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--mc-action)] py-3 text-sm font-semibold text-[var(--mc-action-ink)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Send size={16} />
 
@@ -134,7 +134,7 @@ export default function ForgotPasswordPage() {
         <div className="mt-8 text-center">
           <Link
             to="/login"
-            className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[var(--mc-accent)] hover:underline"
           >
             <ArrowLeft size={16} />
             Back to login

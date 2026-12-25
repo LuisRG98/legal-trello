@@ -42,11 +42,11 @@ export default function CommentForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-lg border border-slate-200 bg-white p-2.5"
+      className="rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel)] p-2.5"
     >
       <label
         htmlFor="new-comment"
-        className="mb-1.5 block text-xs font-semibold text-slate-700"
+        className="mb-1.5 block text-xs font-semibold text-[var(--mc-muted)]"
       >
         Write a comment
       </label>
@@ -61,18 +61,18 @@ export default function CommentForm({
         disabled={createMutation.isPending}
         className="
           block w-full resize-y rounded-lg
-          border border-slate-300 bg-white
-          p-2.5 text-sm text-slate-700
+          border border-[var(--mc-line)] bg-[var(--mc-panel)]
+          p-2.5 text-sm text-[var(--mc-muted)]
           outline-none transition
-          placeholder:text-slate-400
-          focus:border-blue-500
-          focus:ring-2 focus:ring-blue-100
-          disabled:bg-slate-50
+          placeholder:text-[var(--mc-muted)]
+          focus:border-[var(--mc-accent)]
+          focus:ring-2 focus:ring-[var(--mc-accent)]/30
+          disabled:bg-[var(--mc-panel-2)]
         "
       />
 
       <div className="mt-2 flex items-center justify-between gap-2">
-        <span className="text-[11px] text-slate-400">
+        <span className="text-[11px] text-[var(--mc-muted)]">
           {content.length}/5000
         </span>
 
@@ -82,12 +82,12 @@ export default function CommentForm({
           className="
             inline-flex min-h-9 items-center
             justify-center gap-2 rounded-lg
-            bg-blue-600 px-3.5 py-2
-            text-xs font-medium text-white
+            bg-[var(--mc-action)] px-3.5 py-2
+            text-xs font-medium text-[var(--mc-action-ink)]
             shadow-sm transition
-            hover:bg-blue-700
+            hover:brightness-105
             focus:outline-none focus:ring-2
-            focus:ring-blue-500 focus:ring-offset-2
+            focus:ring-[var(--mc-accent)]/40 focus:ring-offset-2 focus:ring-offset-[var(--mc-panel)]
             disabled:cursor-not-allowed
             disabled:opacity-50
           "
@@ -101,7 +101,7 @@ export default function CommentForm({
       </div>
 
       {createMutation.isError && (
-        <p role="alert" className="mt-2 text-xs text-red-600">
+        <p role="alert" className="mt-2 text-xs text-[var(--mc-action)]">
           Could not publish your comment. Please try again.
         </p>
       )}

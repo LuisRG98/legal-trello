@@ -69,25 +69,25 @@ export default function ChatPage() {
   const messages = messagesQuery.data ?? [];
 
   return (
-    <section className="space-y-5">
+    <section className="mc-fade-in space-y-5">
       <header>
-        <p className="text-sm font-medium text-blue-600">Workspace</p>
-        <h1 className="mt-1 text-2xl font-bold text-slate-900">Chat</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="text-sm font-medium text-[var(--mc-accent)]">Workspace</p>
+        <h1 className="mt-1 text-2xl font-bold text-[var(--mc-text)]">Chat</h1>
+        <p className="mt-1 text-sm text-[var(--mc-muted)]">
           Los mensajes se ocultan al cumplir 24 horas y luego se eliminan automáticamente.
         </p>
       </header>
 
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-wrap gap-2 border-b border-slate-200 p-3">
+      <div className="overflow-hidden rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] shadow-sm">
+        <div className="flex flex-wrap gap-2 border-b border-[var(--mc-line)] p-3">
           <button
             type="button"
             onClick={() => setRoom("general")}
             aria-pressed={room === "general"}
             className={
               room === "general"
-                ? "rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white"
-                : "rounded-lg px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100"
+                ? "rounded-lg bg-[var(--mc-active)] px-4 py-2 text-sm font-medium text-[var(--mc-accent)]"
+                : "rounded-lg px-4 py-2 text-sm font-medium text-[var(--mc-muted)] hover:bg-[var(--mc-panel-2)] hover:text-[var(--mc-text)]"
             }
           >
             General
@@ -99,8 +99,8 @@ export default function ChatPage() {
               aria-pressed={room === "management"}
               className={
                 room === "management"
-                  ? "rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white"
-                  : "rounded-lg px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100"
+                  ? "rounded-lg bg-[var(--mc-active)] px-4 py-2 text-sm font-medium text-[var(--mc-accent)]"
+                  : "rounded-lg px-4 py-2 text-sm font-medium text-[var(--mc-muted)] hover:bg-[var(--mc-panel-2)] hover:text-[var(--mc-text)]"
               }
             >
               Managers y admins
@@ -114,22 +114,37 @@ export default function ChatPage() {
           aria-label="Mensajes del chat"
         >
           {messagesQuery.isLoading && (
-            <p className="py-8 text-center text-sm text-slate-500">
-              Cargando mensajes…
-            </p>
+            <div className="space-y-4" aria-label="Loading messages" role="status">
+              {[0, 1, 2, 3].map((index) => (
+                <article
+                  key={index}
+                  className={index % 2 === 0 ? "mr-auto max-w-[88%]" : "ml-auto max-w-[88%]"}
+                >
+                  <div className="rounded-2xl bg-[var(--mc-panel-2)] p-4">
+                    <div
+                      className={`mc-skeleton h-3 rounded-full bg-[var(--mc-line)] ${index % 2 === 0 ? "w-32" : "ml-auto w-28"}`}
+                    />
+                    <div
+                      className={`mc-skeleton mt-3 h-4 rounded-full ${index % 2 === 0 ? "w-3/4" : "w-2/3"}`}
+                    />
+                    <div className="mc-skeleton mt-2 h-4 w-1/2 rounded-full" />
+                  </div>
+                </article>
+              ))}
+            </div>
           )}
 
           {messagesQuery.isError && (
-            <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+            <p role="alert" className="rounded-lg bg-red-500/10 p-3 text-sm text-red-300">
               No se pudieron cargar los mensajes. Intenta actualizar el chat.
             </p>
           )}
 
           {!messagesQuery.isLoading && !messagesQuery.isError && messages.length === 0 && (
             <div className="flex h-full flex-col items-center justify-center text-center">
-              <MessageCircle size={32} className="text-slate-300" />
-              <p className="mt-3 font-medium text-slate-700">Aún no hay mensajes</p>
-              <p className="mt-1 text-sm text-slate-500">Inicia la conversación.</p>
+              <MessageCircle size={32} className="text-[var(--mc-line)]" />
+              <p className="mt-3 font-medium text-[var(--mc-text)]">No messages yet</p>
+              <p className="mt-1 text-sm text-[var(--mc-muted)]">Start the conversation.</p>
             </div>
           )}
 
@@ -142,21 +157,21 @@ export default function ChatPage() {
               >
                 <div className={
                   isOwnMessage
-                    ? "rounded-2xl rounded-br-md bg-blue-600 px-4 py-3 text-white"
-                    : "rounded-2xl rounded-bl-md bg-slate-100 px-4 py-3 text-slate-800"
+                    ? "rounded-2xl rounded-br-md bg-[var(--mc-action)] px-4 py-3 text-[var(--mc-action-ink)]"
+                    : "rounded-2xl rounded-bl-md bg-[var(--mc-panel-2)] px-4 py-3 text-[var(--mc-text)]"
                 }>
                   <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="text-sm font-semibold">{message.author_name}</span>
                     <span className={
                       isOwnMessage
-                        ? "rounded-full bg-white/15 px-2 py-0.5 text-xs text-blue-50"
-                        : "rounded-full bg-white px-2 py-0.5 text-xs text-slate-600"
+                        ? "rounded-full bg-black/15 px-2 py-0.5 text-xs text-[var(--mc-action-ink)]"
+                        : "rounded-full bg-[var(--mc-panel)] px-2 py-0.5 text-xs text-[var(--mc-muted)]"
                     }>
                       {roleLabel(message.author_role)}
                     </span>
                     <time
                       dateTime={message.created_at}
-                      className={isOwnMessage ? "ml-auto text-xs text-blue-100" : "ml-auto text-xs text-slate-500"}
+                      className={isOwnMessage ? "ml-auto text-xs text-[var(--mc-action-ink)]/80" : "ml-auto text-xs text-[var(--mc-muted)]"}
                     >
                       {formatTime(message.created_at)}
                     </time>
@@ -171,7 +186,7 @@ export default function ChatPage() {
           <div ref={messagesEndRef} />
         </div>
 
-        <form onSubmit={handleSubmit} className="flex items-end gap-3 border-t border-slate-200 p-3 sm:p-4">
+        <form onSubmit={handleSubmit} className="flex items-end gap-3 border-t border-[var(--mc-line)] p-3 sm:p-4">
           <label className="sr-only" htmlFor="chat-message">
             Escribe un mensaje
           </label>
@@ -182,20 +197,20 @@ export default function ChatPage() {
             maxLength={2000}
             rows={2}
             placeholder="Escribe un mensaje…"
-            className="max-h-32 min-h-12 flex-1 resize-y rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            className="max-h-32 min-h-12 flex-1 resize-y rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel-2)] px-4 py-3 text-sm text-[var(--mc-text)] outline-none placeholder:text-[var(--mc-muted)] focus:border-[var(--mc-accent)] focus:ring-2 focus:ring-[var(--mc-accent)]/20"
           />
           <button
             type="submit"
             disabled={!draft.trim() || sendMessage.isPending}
-            className="inline-flex h-12 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-12 items-center gap-2 rounded-xl bg-[var(--mc-action)] px-4 text-sm font-semibold text-[var(--mc-action-ink)] hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Send size={16} />
             <span className="hidden sm:inline">Enviar</span>
           </button>
         </form>
         {sendMessage.isError && (
-          <p role="alert" className="px-4 pb-4 text-sm text-red-600">
-            No se pudo enviar el mensaje. Vuelve a intentarlo.
+          <p role="alert" className="px-4 pb-4 text-sm text-red-300">
+            Could not send the message. Please try again.
           </p>
         )}
       </div>

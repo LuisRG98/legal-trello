@@ -36,21 +36,21 @@ export default function CommentSection({
   }, [comments]);
 
   return (
-    <section className="flex h-full min-h-0 flex-col bg-slate-50">
+    <section className="flex h-full min-h-0 flex-col bg-[var(--mc-panel-2)]">
 
       {/* COMPACT HEADER */}
-      <div className="shrink-0 border-b border-slate-200 bg-white px-3 py-2">
+      <div className="shrink-0 border-b border-[var(--mc-line)] bg-[var(--mc-panel)] px-3 py-2">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-slate-800">
+          <h3 className="text-sm font-semibold text-[var(--mc-text)]">
             Case comments
           </h3>
 
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+          <span className="rounded-full bg-[var(--mc-panel-2)] px-2 py-0.5 text-xs font-medium text-[var(--mc-muted)]">
             {sortedComments.length}
           </span>
         </div>
 
-        <p className="mt-0.5 text-xs text-slate-500">
+        <p className="mt-0.5 text-xs text-[var(--mc-muted)]">
           Newest comments appear first.
         </p>
       </div>
@@ -58,20 +58,20 @@ export default function CommentSection({
       {/* COMMENTS LIST */}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-2">
         {isLoading && (
-          <div className="flex justify-center py-6">
-            <p className="text-sm text-slate-500">
-              Loading comments...
-            </p>
+          <div className="space-y-2 py-2">
+            {[0, 1, 2].map((row) => (
+              <div key={row} className="mc-skeleton h-24 rounded-xl" />
+            ))}
           </div>
         )}
 
         {isError && (
-          <div className="rounded-lg border border-red-200 bg-red-50 p-3">
-            <p className="text-sm font-medium text-red-700">
+          <div className="rounded-lg border border-[var(--mc-action)]/30 bg-[var(--mc-action)]/10 p-3">
+            <p className="text-sm font-medium text-[var(--mc-action)]">
               Could not load comments.
             </p>
 
-            <p className="mt-1 text-xs text-red-600">
+            <p className="mt-1 text-xs text-[var(--mc-action)]">
               {error instanceof Error
                 ? error.message
                 : "An unexpected error occurred."}
@@ -82,12 +82,12 @@ export default function CommentSection({
         {!isLoading &&
           !isError &&
           sortedComments.length === 0 && (
-            <div className="rounded-lg border border-dashed border-slate-300 bg-white p-5 text-center">
-              <p className="text-sm font-medium text-slate-600">
+            <div className="rounded-lg border border-dashed border-[var(--mc-line)] bg-[var(--mc-panel)] p-5 text-center">
+              <p className="text-sm font-medium text-[var(--mc-muted)]">
                 No comments yet
               </p>
 
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-[var(--mc-muted)]">
                 Be the first person to add a comment.
               </p>
             </div>
@@ -109,7 +109,7 @@ export default function CommentSection({
       </div>
 
       {/* FIXED COMMENT FORM */}
-      <div className="shrink-0 border-t border-slate-200 bg-white p-2">
+      <div className="shrink-0 border-t border-[var(--mc-line)] bg-[var(--mc-panel)] p-2">
         <CommentForm caseId={caseId} />
       </div>
     </section>

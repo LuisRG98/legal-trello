@@ -253,7 +253,7 @@ export default function IntakeForm({
   if (intakeQuery.isError) {
     return (
       <div className="flex h-full items-center justify-center p-4">
-        <div className="flex items-center gap-2 text-sm text-red-600">
+        <div className="flex items-center gap-2 text-sm text-[var(--mc-action)]">
           <AlertCircle size={18} />
           Could not load Intake information.
         </div>
@@ -263,7 +263,7 @@ export default function IntakeForm({
 
   if (intakeQuery.isLoading || !hasLoaded) {
     return (
-      <div className="flex h-full items-center justify-center gap-2 text-sm text-slate-500">
+      <div className="flex h-full items-center justify-center gap-2 text-sm text-[var(--mc-muted)]">
         <Loader2 size={18} className="animate-spin" />
         Loading Intake...
       </div>
@@ -273,14 +273,14 @@ export default function IntakeForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex h-full min-h-0 flex-col bg-slate-50"
+      className="flex h-full min-h-0 flex-col bg-[var(--mc-panel-2)]"
     >
-      <div className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-white px-3 py-2">
+      <div className="flex shrink-0 items-center justify-between border-b border-[var(--mc-line)] bg-[var(--mc-panel)] px-3 py-2">
         <div>
-          <h3 className="text-sm font-semibold text-slate-800">
+          <h3 className="text-sm font-semibold text-[var(--mc-text)]">
             Client Intake
           </h3>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-[var(--mc-muted)]">
             Complete the available client information.
           </p>
         </div>
@@ -288,7 +288,7 @@ export default function IntakeForm({
         <button
           type="submit"
           disabled={saveMutation.isPending}
-          className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 rounded-md bg-[var(--mc-action)] px-3 py-2 text-xs font-semibold text-[var(--mc-action-ink)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {saveMutation.isPending ? (
             <Loader2 size={14} className="animate-spin" />
@@ -301,14 +301,14 @@ export default function IntakeForm({
 
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
         {saveMessage && (
-          <div className="flex items-center gap-2 rounded-md border border-green-200 bg-green-50 px-3 py-2 text-xs text-green-700">
+          <div className="flex items-center gap-2 rounded-md border border-[var(--mc-accent)]/30 bg-[var(--mc-accent)]/10 px-3 py-2 text-xs text-[var(--mc-accent)]">
             <CheckCircle2 size={15} />
             {saveMessage}
           </div>
         )}
 
         {saveMutation.isError && (
-          <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+          <div className="flex items-center gap-2 rounded-md border border-[var(--mc-action)]/30 bg-[var(--mc-action)]/10 px-3 py-2 text-xs text-[var(--mc-action)]">
             <AlertCircle size={15} />
             Could not save Intake information. Please try again.
           </div>
@@ -317,9 +317,9 @@ export default function IntakeForm({
         {SECTIONS.map((section) => (
           <section
             key={section.title}
-            className="rounded-lg border border-slate-200 bg-white p-3"
+            className="rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel)] p-3"
           >
-            <h4 className="mb-3 border-b border-slate-100 pb-2 text-xs font-bold uppercase tracking-wide text-slate-700">
+            <h4 className="mb-3 border-b border-[var(--mc-line)] pb-2 text-xs font-bold uppercase tracking-wide text-[var(--mc-muted)]">
               {section.title}
             </h4>
 
@@ -333,7 +333,7 @@ export default function IntakeForm({
                       : "min-w-0"
                   }
                 >
-                  <span className="mb-1 block text-xs font-medium text-slate-600">
+                  <span className="mb-1 block text-xs font-medium text-[var(--mc-muted)]">
                     {field.label}
                   </span>
 
@@ -345,7 +345,7 @@ export default function IntakeForm({
                       }
                       rows={3}
                       placeholder={field.placeholder ?? ""}
-                      className="w-full resize-y rounded-md border border-slate-300 px-2.5 py-2 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                      className="w-full resize-y rounded-md border border-[var(--mc-line)] px-2.5 py-2 text-sm text-[var(--mc-text)] outline-none transition placeholder:text-[var(--mc-muted)] focus:border-[var(--mc-accent)] focus:ring-2 focus:ring-[var(--mc-accent)]/30"
                     />
                   ) : (
                     <input
@@ -355,7 +355,7 @@ export default function IntakeForm({
                         updateField(field.key, event.target.value)
                       }
                       placeholder={field.placeholder ?? ""}
-                      className="w-full rounded-md border border-slate-300 px-2.5 py-2 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                      className="w-full rounded-md border border-[var(--mc-line)] px-2.5 py-2 text-sm text-[var(--mc-text)] outline-none transition placeholder:text-[var(--mc-muted)] focus:border-[var(--mc-accent)] focus:ring-2 focus:ring-[var(--mc-accent)]/30"
                     />
                   )}
                 </label>
@@ -364,25 +364,25 @@ export default function IntakeForm({
           </section>
         ))}
 
-        <section className="rounded-lg border border-slate-200 bg-white p-3">
-          <h4 className="mb-3 border-b border-slate-100 pb-2 text-xs font-bold uppercase tracking-wide text-slate-700">Referral Organizations</h4>
+        <section className="rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel)] p-3">
+          <h4 className="mb-3 border-b border-[var(--mc-line)] pb-2 text-xs font-bold uppercase tracking-wide text-[var(--mc-muted)]">Referral Organizations</h4>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {([['clinic_id', 'Clinic', 'CLINICA'], ['law_firm_id', 'Law Firm', 'FIRMA']] as const).map(([key, label, type]) => (
-              <label key={key} className="min-w-0"><span className="mb-1 block text-xs font-medium text-slate-600">{label}</span><select value={form[key] ?? ""} onChange={(event) => updateField(key, event.target.value || "")} className="w-full rounded-md border border-slate-300 px-2.5 py-2 text-sm text-slate-800"><option value="">No {label.toLowerCase()} selected</option>{organizations.filter((organization) => organization.type === type).map((organization) => <option key={organization.id} value={organization.id}>{organization.nombre}</option>)}</select></label>
+              <label key={key} className="min-w-0"><span className="mb-1 block text-xs font-medium text-[var(--mc-muted)]">{label}</span><select value={form[key] ?? ""} onChange={(event) => updateField(key, event.target.value || "")} className="w-full rounded-md border border-[var(--mc-line)] px-2.5 py-2 text-sm text-[var(--mc-text)]"><option value="">No {label.toLowerCase()} selected</option>{organizations.filter((organization) => organization.type === type).map((organization) => <option key={organization.id} value={organization.id}>{organization.nombre}</option>)}</select></label>
             ))}
           </div>
         </section>
       </div>
 
-      <div className="flex shrink-0 items-center justify-between border-t border-slate-200 bg-white px-3 py-2">
-        <span className="text-[11px] text-slate-400">
+      <div className="flex shrink-0 items-center justify-between border-t border-[var(--mc-line)] bg-[var(--mc-panel)] px-3 py-2">
+        <span className="text-[11px] text-[var(--mc-muted)]">
           All fields are optional.
         </span>
 
         <button
           type="submit"
           disabled={saveMutation.isPending}
-          className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 rounded-md bg-[var(--mc-action)] px-4 py-2 text-xs font-semibold text-[var(--mc-action-ink)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {saveMutation.isPending ? (
             <Loader2 size={14} className="animate-spin" />

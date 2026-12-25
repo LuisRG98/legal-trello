@@ -8,10 +8,14 @@ export default function LoginPage() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <p className="text-sm text-slate-500">
-          Verificando sesión...
-        </p>
+      <div className="flex min-h-screen items-center justify-center bg-[var(--mc-bg)]">
+        <div className="mc-fade-in w-full max-w-md space-y-4 rounded-2xl border border-[var(--mc-line)] bg-[var(--mc-panel)] p-8">
+          <div className="mc-skeleton mx-auto h-14 w-14 rounded-2xl" />
+          <div className="mc-skeleton mx-auto h-6 w-44" />
+          <div className="mc-skeleton h-12 w-full" />
+          <div className="mc-skeleton h-12 w-full" />
+          <div className="mc-skeleton h-12 w-full" />
+        </div>
       </div>
     );
   }
@@ -21,7 +25,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10">
+    <main className="flex min-h-screen items-center justify-center bg-[var(--mc-bg)] px-4 py-10">
       <LoginForm />
     </main>
   );

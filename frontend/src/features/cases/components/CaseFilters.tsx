@@ -21,7 +21,7 @@ export default function CaseFilters({
   onLocationChange,
 }: CaseFiltersProps) {
   return (
-    <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] p-4 md:grid-cols-3">
       <input
         type="search"
         value={caseNumber}
@@ -29,7 +29,7 @@ export default function CaseFilters({
           onCaseNumberChange(event.target.value)
         }
         placeholder="Search by case number..."
-        className="min-w-0 rounded-lg border border-slate-300 px-4 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+        className="min-w-0 rounded-lg border border-[var(--mc-line)] px-4 py-2 text-sm outline-none focus:border-[var(--mc-accent)] focus:ring-2 focus:ring-[var(--mc-accent)]/30"
       />
 
       <select
@@ -37,7 +37,7 @@ export default function CaseFilters({
         onChange={(event) =>
           onStatusChange(event.target.value as CaseStatus | "")
         }
-        className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm outline-none focus:border-blue-500"
+        className="rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel)] px-4 py-2 text-sm outline-none focus:border-[var(--mc-accent)]"
       >
         <option value="">All statuses</option>
         <option value="PENDING">Pending</option>
@@ -55,7 +55,7 @@ export default function CaseFilters({
         onChange={(event) =>
           onLocationChange(event.target.value as CaseLocation | "")
         }
-        className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm outline-none focus:border-blue-500"
+        className="rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel)] px-4 py-2 text-sm outline-none focus:border-[var(--mc-accent)]"
       >
         <option value="">All locations</option>
         <option value="Indianapolis">Indianapolis</option>

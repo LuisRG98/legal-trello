@@ -30,14 +30,14 @@ interface CaseTableProps {
 }
 
 const statusStyles: Record<CaseStatus, string> = {
-  PENDING: "bg-amber-50 text-amber-700 ring-amber-200",
-  IN_PROGRESS: "bg-blue-50 text-blue-700 ring-blue-200",
-  IN_REVIEW: "bg-purple-50 text-purple-700 ring-purple-200",
-  COMPLETED: "bg-emerald-50 text-emerald-700 ring-emerald-200",
-  DROP: "bg-rose-50 text-rose-700 ring-rose-200",
-  HIT_AND_RUN: "bg-orange-50 text-orange-700 ring-orange-200",
-  VM: "bg-cyan-50 text-cyan-700 ring-cyan-200",
-  NOT_INTERESTED: "bg-slate-100 text-slate-600 ring-slate-200",
+  PENDING: "bg-[var(--mc-muted)]/10 text-[var(--mc-muted)] ring-[var(--mc-line)]",
+  IN_PROGRESS: "bg-amber-400/15 text-amber-300 ring-amber-300/30",
+  IN_REVIEW: "bg-[var(--mc-action)]/15 text-[var(--mc-action)] ring-[var(--mc-action)]/30",
+  COMPLETED: "bg-[var(--mc-accent)]/15 text-[var(--mc-accent)] ring-[var(--mc-accent)]/30",
+  DROP: "bg-rose-400/15 text-rose-300 ring-rose-300/30",
+  HIT_AND_RUN: "bg-orange-400/15 text-orange-300 ring-orange-300/30",
+  VM: "bg-cyan-400/15 text-cyan-300 ring-cyan-300/30",
+  NOT_INTERESTED: "bg-[var(--mc-panel-2)] text-[var(--mc-muted)] ring-[var(--mc-line)]",
 };
 
 const statusLabels: Record<CaseStatus, string> = {
@@ -81,17 +81,17 @@ export default function CaseTable({
 }: CaseTableProps) {
   if (cases.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+      <div className="rounded-xl border border-dashed border-[var(--mc-line)] bg-[var(--mc-panel)] px-6 py-14 text-center">
         <FileText
           size={30}
-          className="mx-auto text-slate-300"
+          className="mx-auto text-[var(--mc-muted)]"
         />
 
-        <h3 className="mt-3 text-sm font-semibold text-slate-800">
+        <h3 className="mt-3 text-sm font-semibold text-[var(--mc-text)]">
           No cases found
         </h3>
 
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-[var(--mc-muted)]">
           Try adjusting your filters.
         </p>
       </div>
@@ -99,11 +99,11 @@ export default function CaseTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div className="overflow-hidden rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] shadow-sm">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[1050px] text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50">
-            <tr className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <thead className="border-b border-[var(--mc-line)] bg-[var(--mc-panel-2)]">
+            <tr className="text-[11px] font-semibold uppercase tracking-wider text-[var(--mc-muted)]">
               {canSelectCases && (
                 <th className="w-10 px-4 py-3">
                   <input
@@ -118,7 +118,7 @@ export default function CaseTable({
                     onChange={(event) =>
                       onToggleAllCases(event.target.checked)
                     }
-                    className="h-4 w-4 rounded border-slate-300"
+                    className="h-4 w-4 rounded border-[var(--mc-line)] accent-[var(--mc-accent)]"
                   />
                 </th>
               )}
@@ -132,13 +132,13 @@ export default function CaseTable({
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-[var(--mc-line)]">
             {cases.map((item) => (
               <tr
                 key={item.id}
-                className={`transition-colors hover:bg-slate-50 ${
+                className={`transition-colors hover:bg-[var(--mc-panel-2)] ${
                   selectedCaseIds.includes(item.id)
-                    ? "bg-blue-50/60"
+                    ? "bg-[var(--mc-active)]/60"
                     : ""
                 }`}
               >
@@ -149,13 +149,13 @@ export default function CaseTable({
                       aria-label={`Select case ${item.case_number}`}
                       checked={selectedCaseIds.includes(item.id)}
                       onChange={() => onToggleCase(item.id)}
-                      className="h-4 w-4 rounded border-slate-300"
+                      className="h-4 w-4 rounded border-[var(--mc-line)] accent-[var(--mc-accent)]"
                     />
                   </td>
                 )}
 
                 <td className="px-4 py-3">
-                  <span className="font-semibold text-slate-800">
+                  <span className="font-semibold text-[var(--mc-text)]">
                     {item.case_number}
                   </span>
                 </td>
@@ -164,7 +164,7 @@ export default function CaseTable({
                   {canChangeLocation ? (
                     <CaseLocationSelect caseItem={item} />
                   ) : (
-                    <span className="text-xs text-slate-600">
+                    <span className="text-xs text-[var(--mc-muted)]">
                       {item.location ?? "No location"}
                     </span>
                   )}
@@ -209,28 +209,28 @@ export default function CaseTable({
                   {canManageAssignments ? (
                     <AssigneePicker caseItem={item} />
                   ) : item.visible_to_all_sales ? (
-                    <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
+                    <span className="rounded-full bg-[var(--mc-active)] px-2.5 py-1 text-xs font-semibold text-[var(--mc-accent)]">
                       ALL SALES
                     </span>
                   ) : item.assigned_to ? (
                     <div>
-                      <p className="text-xs font-medium text-slate-800">
+                      <p className="text-xs font-medium text-[var(--mc-text)]">
                         {item.assigned_to.full_name}
                       </p>
 
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-[var(--mc-muted)]">
                         {roleLabels[item.assigned_to.role] ??
                           item.assigned_to.role}
                       </p>
                     </div>
                   ) : (
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-[var(--mc-muted)]">
                       Unassigned
                     </span>
                   )}
                 </td>
 
-                <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">
+                <td className="whitespace-nowrap px-4 py-3 text-xs text-[var(--mc-muted)]">
                   {formatDate(item.created_at)}
                 </td>
 
@@ -239,7 +239,7 @@ export default function CaseTable({
                     <button
                       type="button"
                       onClick={() => onViewDocuments(item.id)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--mc-line)] px-3 py-2 text-xs font-medium text-[var(--mc-muted)] transition hover:border-[var(--mc-accent)]/40 hover:bg-[var(--mc-panel-2)] hover:text-[var(--mc-text)]"
                     >
                       <FileText size={14} />
                       Documents
@@ -254,7 +254,7 @@ export default function CaseTable({
                         disabled={isDeleting}
                         aria-label={`Delete case ${item.case_number}`}
                         title="Delete case"
-                        className="rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                        className="rounded-lg p-2 text-[var(--mc-muted)] transition hover:bg-[var(--mc-action)]/10 hover:text-[var(--mc-action)] disabled:opacity-50"
                       >
                         <Trash2 size={16} />
                       </button>

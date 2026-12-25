@@ -96,12 +96,12 @@ function ReportMetric({
   value: number;
 }) {
   return (
-    <div className="flex min-w-0 items-center justify-between gap-3 border-b border-slate-200 px-3 py-2 sm:border-b-0 sm:border-r last:border-r-0">
-      <span className="truncate text-xs font-medium text-slate-500">
+    <div className="flex min-w-0 items-center justify-between gap-3 border-b border-[var(--mc-line)] px-3 py-2 sm:border-b-0 sm:border-r last:border-r-0">
+      <span className="truncate text-xs font-medium text-[var(--mc-muted)] print:text-[#374151]">
         {label}
       </span>
 
-      <span className="shrink-0 text-lg font-bold tabular-nums text-slate-900">
+      <span className="shrink-0 text-lg font-bold tabular-nums text-[var(--mc-text)] print:text-[#111827]">
         {value.toLocaleString()}
       </span>
     </div>
@@ -121,13 +121,13 @@ function DistributionSection({
   items: CasesReportResponse["statuses"];
 }) {
   return (
-    <section className="min-w-0 rounded-md border border-slate-200 bg-white px-3 py-2">
-      <h3 className="mb-2 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+    <section className="min-w-0 rounded-md border border-[var(--mc-line)] bg-[var(--mc-panel)] px-3 py-2">
+      <h3 className="mb-2 text-[10px] font-bold uppercase tracking-wide text-[var(--mc-muted)]">
         {title}
       </h3>
 
       {items.length === 0 ? (
-        <span className="text-xs text-slate-400">
+        <span className="text-xs text-[var(--mc-muted)] print:text-[#374151]">
           No data available.
         </span>
       ) : (
@@ -137,11 +137,11 @@ function DistributionSection({
               key={item.key}
               className="inline-flex items-center gap-1.5"
             >
-              <span className="text-xs text-slate-600">
+              <span className="text-xs text-[var(--mc-muted)] print:text-[#374151]">
                 {item.label}
               </span>
 
-              <span className="text-xs font-bold tabular-nums text-slate-900">
+              <span className="text-xs font-bold tabular-nums text-[var(--mc-text)] print:text-[#111827]">
                 {item.total.toLocaleString()}
               </span>
             </div>
@@ -161,7 +161,7 @@ function AssignmentLabel({
 }) {
   if (type === "ALL_SALES") {
     return (
-      <span className="inline-flex rounded bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
+      <span className="inline-flex rounded bg-indigo-400/15 px-2 py-0.5 text-xs font-semibold text-indigo-300 print:bg-indigo-50 print:text-indigo-700">
         ALL SALES
       </span>
     );
@@ -169,14 +169,14 @@ function AssignmentLabel({
 
   if (type === "UNASSIGNED") {
     return (
-      <span className="inline-flex rounded bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">
+      <span className="inline-flex rounded bg-amber-400/15 px-2 py-0.5 text-xs font-semibold text-amber-300 print:bg-amber-50 print:text-amber-700">
         Unassigned
       </span>
     );
   }
 
   return (
-    <span className="text-xs text-slate-700">
+    <span className="text-xs text-[var(--mc-text)] print:text-[#374151]">
       {name || "Unknown agent"}
     </span>
   );
@@ -336,16 +336,16 @@ export default function ReportsPage() {
       {/* Page header */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center print:hidden">
         <div>
-          <div className="flex items-center gap-2 text-sm font-medium text-blue-600">
+          <div className="flex items-center gap-2 text-sm font-medium text-[var(--mc-accent)]">
             <BarChart3 size={17} />
             Analytics
           </div>
 
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--mc-text)]">
             Reports
           </h1>
 
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[var(--mc-muted)]">
             Analyze uploaded cases and their current status.
           </p>
         </div>
@@ -355,7 +355,7 @@ export default function ReportsPage() {
             type="button"
             onClick={() => reportQuery.refetch()}
             disabled={!appliedFilters || reportQuery.isFetching}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel)] px-3 py-2 text-sm font-medium text-[var(--mc-text)] hover:bg-[var(--mc-panel-2)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <RefreshCw
               size={16}
@@ -370,7 +370,7 @@ export default function ReportsPage() {
             type="button"
             onClick={handlePrint}
             disabled={!report}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-[var(--mc-action)] px-3 py-2 text-sm font-semibold text-[var(--mc-action-ink)] hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Download size={16} />
             Print / PDF
@@ -379,11 +379,11 @@ export default function ReportsPage() {
       </div>
 
       {/* Filters */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm print:hidden">
+      <div className="rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] p-4 shadow-sm print:hidden">
         <div className="mb-3 flex items-center gap-2">
-          <Filter size={18} className="text-slate-500" />
+          <Filter size={18} className="text-[var(--mc-muted)]" />
 
-          <h2 className="text-sm font-semibold text-slate-900">
+          <h2 className="text-sm font-semibold text-[var(--mc-text)]">
             Report filters
           </h2>
         </div>
@@ -394,7 +394,7 @@ export default function ReportsPage() {
             <div>
               <label
                 htmlFor="report-start-date"
-                className="mb-1 block text-xs font-semibold text-slate-600"
+                className="mb-1 block text-xs font-semibold text-[var(--mc-muted)]"
               >
                 Start date
               </label>
@@ -402,7 +402,7 @@ export default function ReportsPage() {
               <div className="relative">
                 <CalendarDays
                   size={16}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--mc-muted)]"
                 />
 
                 <input
@@ -414,7 +414,7 @@ export default function ReportsPage() {
                     setStartDate(event.target.value)
                   }
                   required
-                  className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className="w-full rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel-2)] py-2 pl-9 pr-3 text-sm text-[var(--mc-text)] outline-none focus:border-[var(--mc-accent)] focus:ring-2 focus:ring-[var(--mc-accent)]/20"
                 />
               </div>
             </div>
@@ -423,7 +423,7 @@ export default function ReportsPage() {
             <div>
               <label
                 htmlFor="report-end-date"
-                className="mb-1 block text-xs font-semibold text-slate-600"
+                className="mb-1 block text-xs font-semibold text-[var(--mc-muted)]"
               >
                 End date
               </label>
@@ -431,7 +431,7 @@ export default function ReportsPage() {
               <div className="relative">
                 <CalendarDays
                   size={16}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--mc-muted)]"
                 />
 
                 <input
@@ -443,7 +443,7 @@ export default function ReportsPage() {
                     setEndDate(event.target.value)
                   }
                   required
-                  className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className="w-full rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel-2)] py-2 pl-9 pr-3 text-sm text-[var(--mc-text)] outline-none focus:border-[var(--mc-accent)] focus:ring-2 focus:ring-[var(--mc-accent)]/20"
                 />
               </div>
             </div>
@@ -452,7 +452,7 @@ export default function ReportsPage() {
             <div>
               <label
                 htmlFor="report-agent"
-                className="mb-1 block text-xs font-semibold text-slate-600"
+                className="mb-1 block text-xs font-semibold text-[var(--mc-muted)]"
               >
                 Report type / Agent
               </label>
@@ -466,7 +466,7 @@ export default function ReportsPage() {
                 disabled={
                   agentsQuery.isLoading || unassignedOnly
                 }
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 disabled:opacity-50"
+                className="w-full rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel-2)] px-3 py-2 text-sm text-[var(--mc-text)] outline-none focus:border-[var(--mc-accent)] disabled:opacity-50"
               >
                 <option value="">
                   General report (all agents)
@@ -480,13 +480,20 @@ export default function ReportsPage() {
               </select>
 
               {agentsQuery.isLoading && (
-                <p className="mt-1 text-xs text-slate-400">
-                  Loading users...
+                <p
+                  role="status"
+                  className="mt-1 text-xs text-[var(--mc-muted)]"
+                >
+                  <span className="sr-only">Loading users...</span>
+                  <span
+                    aria-hidden="true"
+                    className="mc-skeleton block h-3 w-28"
+                  />
                 </p>
               )}
 
               {agentsQuery.isError && (
-                <p className="mt-1 text-xs text-red-600">
+                <p className="mt-1 text-xs text-red-300">
                   Unable to load agents. Please refresh the page.
                 </p>
               )}
@@ -499,7 +506,7 @@ export default function ReportsPage() {
                 disabled={
                   reportQuery.isFetching || agentsQuery.isError
                 }
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--mc-action)] px-4 py-2 text-sm font-semibold text-[var(--mc-action-ink)] hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <BarChart3 size={17} />
                 Generate report
@@ -508,37 +515,37 @@ export default function ReportsPage() {
           </div>
 
           {/* Unassigned filter */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-slate-100 pt-3">
-            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[var(--mc-line)] pt-3">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--mc-text)]">
               <input
                 type="checkbox"
                 checked={unassignedOnly}
                 onChange={(event) =>
                   handleUnassignedChange(event.target.checked)
                 }
-                className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                className="h-4 w-4 rounded border-[var(--mc-line)] accent-[var(--mc-accent)] focus:ring-[var(--mc-accent)]"
               />
 
               Show only unassigned cases
             </label>
 
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-[var(--mc-muted)]">
               Excludes cases assigned to an agent and cases visible
               to ALL SALES.
             </span>
           </div>
 
           {/* Locations */}
-          <div className="border-t border-slate-100 pt-3">
+          <div className="border-t border-[var(--mc-line)] pt-3">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-semibold text-slate-600">
+              <p className="text-xs font-semibold text-[var(--mc-muted)]">
                 Locations
               </p>
 
               <button
                 type="button"
                 onClick={handleSelectAllLocations}
-                className="text-xs font-semibold text-blue-600 hover:text-blue-700"
+                className="text-xs font-semibold text-[var(--mc-accent)] hover:brightness-110"
               >
                 {selectedLocations.length === LOCATIONS.length
                   ? "Clear selection (all locations)"
@@ -550,7 +557,7 @@ export default function ReportsPage() {
               {LOCATIONS.map((location) => (
                 <label
                   key={location}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-slate-200 px-2.5 py-1.5 text-xs text-slate-700 hover:bg-slate-50"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-[var(--mc-line)] px-2.5 py-1.5 text-xs text-[var(--mc-text)] hover:bg-[var(--mc-panel-2)]"
                 >
                   <input
                     type="checkbox"
@@ -561,7 +568,7 @@ export default function ReportsPage() {
                         event.target.checked,
                       )
                     }
-                    className="h-3.5 w-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                    className="h-3.5 w-3.5 rounded border-[var(--mc-line)] accent-[var(--mc-accent)] focus:ring-[var(--mc-accent)]"
                   />
 
                   {location}
@@ -569,7 +576,7 @@ export default function ReportsPage() {
               ))}
 
               {selectedLocations.length === 0 && (
-                <span className="self-center text-xs text-slate-400">
+                <span className="self-center text-xs text-[var(--mc-muted)]">
                   No location filter: all locations are included.
                 </span>
               )}
@@ -579,7 +586,7 @@ export default function ReportsPage() {
           {formError && (
             <div
               role="alert"
-              className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+              className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300"
             >
               {formError}
             </div>
@@ -589,15 +596,36 @@ export default function ReportsPage() {
 
       {/* Loading */}
       {reportQuery.isFetching && (
-        <div className="rounded-lg border border-slate-200 bg-white p-6 text-center print:hidden">
-          <RefreshCw
-            size={22}
-            className="mx-auto animate-spin text-blue-600"
-          />
+        <div
+          role="status"
+          aria-label="Generating report"
+          className="space-y-3 rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel)] p-6 print:hidden"
+        >
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[0, 1, 2, 3].map((index) => (
+              <div
+                key={index}
+                className="mc-skeleton h-10 rounded-lg"
+              />
+            ))}
+          </div>
 
-          <p className="mt-2 text-sm text-slate-500">
-            Generating report...
-          </p>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="mc-skeleton h-16 rounded-lg" />
+
+            <div className="mc-skeleton h-16 rounded-lg" />
+          </div>
+
+          <div className="space-y-2">
+            {[0, 1, 2, 3, 4].map((index) => (
+              <div
+                key={index}
+                className="mc-skeleton h-8 rounded-md"
+              />
+            ))}
+          </div>
+
+          <p className="sr-only">Generating report...</p>
         </div>
       )}
 
@@ -605,7 +633,7 @@ export default function ReportsPage() {
       {reportQuery.isError && (
         <div
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 print:hidden"
+          className="rounded-lg border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-300 print:hidden"
         >
           <p className="font-semibold">
             Unable to generate report
@@ -621,17 +649,17 @@ export default function ReportsPage() {
       {!report &&
         !reportQuery.isFetching &&
         !reportQuery.isError && (
-          <div className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center">
+          <div className="rounded-lg border border-dashed border-[var(--mc-line)] bg-[var(--mc-panel)] p-8 text-center">
             <FileText
               size={32}
-              className="mx-auto text-slate-300"
+              className="mx-auto text-[var(--mc-line)]"
             />
 
-            <h2 className="mt-3 text-sm font-semibold text-slate-800">
+            <h2 className="mt-3 text-sm font-semibold text-[var(--mc-text)]">
               No report generated
             </h2>
 
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-[var(--mc-muted)]">
               Select your filters and click Generate report.
             </p>
           </div>
@@ -639,7 +667,7 @@ export default function ReportsPage() {
 
       {/* Report */}
       {report && (
-        <div id="printable-report" className="space-y-3">
+        <div id="printable-report" className="mc-fade-in space-y-3">
           {/* Print header */}
           <div className="mb-3 hidden border-b border-slate-400 pb-3 print:block">
             <div className="flex items-start justify-between">
@@ -668,16 +696,16 @@ export default function ReportsPage() {
           {/* Report title and period */}
           <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-start">
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-[var(--mc-text)]">
                 {reportTitle}
               </h2>
 
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[var(--mc-muted)]">
                 {formatDate(report.start_date)} –{" "}
                 {formatDate(report.end_date)}
               </p>
 
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[var(--mc-muted)]">
                 Locations:{" "}
                 {report.selected_locations.length > 0
                   ? report.selected_locations.join(", ")
@@ -685,19 +713,19 @@ export default function ReportsPage() {
               </p>
 
               {isUnassignedReport && (
-                <p className="text-xs font-semibold text-amber-700">
+                <p className="text-xs font-semibold text-amber-300">
                   Filter: Unassigned cases only
                 </p>
               )}
             </div>
 
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[var(--mc-muted)]">
               Current case status and assignment
             </p>
           </div>
 
           {/* Compact summary numbers */}
-          <div className="grid grid-cols-2 overflow-hidden rounded-lg border border-slate-200 bg-white sm:grid-cols-4">
+          <div className="grid grid-cols-2 overflow-hidden rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel)] sm:grid-cols-4">
             <ReportMetric
               label="Total cases"
               value={report.total_cases}
@@ -733,32 +761,32 @@ export default function ReportsPage() {
           </div>
 
           {/* Case details */}
-          <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-            <div className="flex flex-col justify-between gap-1 border-b border-slate-200 px-3 py-2 sm:flex-row sm:items-center">
+          <div className="overflow-hidden rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel)]">
+            <div className="flex flex-col justify-between gap-1 border-b border-[var(--mc-line)] px-3 py-2 sm:flex-row sm:items-center">
               <div>
-                <h3 className="text-sm font-semibold text-slate-900">
+                <h3 className="text-sm font-semibold text-[var(--mc-text)]">
                   Case details
                 </h3>
 
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[var(--mc-muted)]">
                   {report.total_cases.toLocaleString()} cases found
                 </p>
               </div>
 
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[var(--mc-muted)]">
                 Page {report.page} of{" "}
                 {Math.max(report.total_pages, 1)}
               </p>
             </div>
 
             {report.cases.length === 0 ? (
-              <div className="p-6 text-center text-sm text-slate-500">
+              <div className="p-6 text-center text-sm text-[var(--mc-muted)]">
                 No cases match the selected filters.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
-                  <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                  <thead className="bg-[var(--mc-panel-2)] text-xs uppercase tracking-wide text-[var(--mc-muted)] print:bg-transparent print:text-[#374151]">
                     <tr>
                       <th className="whitespace-nowrap px-3 py-2 font-semibold">
                         Case
@@ -782,27 +810,27 @@ export default function ReportsPage() {
                     </tr>
                   </thead>
 
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[var(--mc-line)]">
                     {report.cases.map((item) => (
                       <tr
                         key={item.id}
-                        className="hover:bg-slate-50/70"
+                        className="hover:bg-[var(--mc-panel-2)]"
                       >
-                        <td className="whitespace-nowrap px-3 py-2 text-xs font-semibold text-blue-700">
+                        <td className="whitespace-nowrap px-3 py-2 text-xs font-semibold text-[var(--mc-accent)] print:text-[#111827]">
                           {item.case_number}
                         </td>
 
-                        <td className="whitespace-nowrap px-3 py-2 text-xs text-slate-600">
+                        <td className="whitespace-nowrap px-3 py-2 text-xs text-[var(--mc-muted)] print:text-[#374151]">
                           {formatDate(item.created_at)}
                         </td>
 
                         <td className="whitespace-nowrap px-3 py-2">
-                          <span className="inline-flex rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
+                          <span className="inline-flex rounded bg-[var(--mc-panel-2)] px-2 py-0.5 text-xs font-semibold text-[var(--mc-text)] print:bg-transparent print:text-[#374151]">
                             {item.status_name}
                           </span>
                         </td>
 
-                        <td className="whitespace-nowrap px-3 py-2 text-xs text-slate-600">
+                        <td className="whitespace-nowrap px-3 py-2 text-xs text-[var(--mc-muted)] print:text-[#374151]">
                           {item.location || "No location"}
                         </td>
 
@@ -820,8 +848,8 @@ export default function ReportsPage() {
             )}
 
             {/* Pagination */}
-            <div className="flex flex-col justify-between gap-2 border-t border-slate-200 px-3 py-2 sm:flex-row sm:items-center print:hidden">
-              <p className="text-xs text-slate-500">
+            <div className="flex flex-col justify-between gap-2 border-t border-[var(--mc-line)] px-3 py-2 sm:flex-row sm:items-center print:hidden">
+              <p className="text-xs text-[var(--mc-muted)]">
                 Showing {report.cases.length} cases on this page.
               </p>
 
@@ -834,12 +862,12 @@ export default function ReportsPage() {
                   onClick={() =>
                     handlePageChange(report.page - 1)
                   }
-                  className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="rounded-md border border-[var(--mc-line)] px-3 py-1.5 text-xs font-semibold text-[var(--mc-text)] hover:bg-[var(--mc-panel-2)] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Previous
                 </button>
 
-                <span className="px-1 text-xs font-medium text-slate-600">
+                <span className="px-1 text-xs font-medium text-[var(--mc-muted)]">
                   {report.page} /{" "}
                   {Math.max(report.total_pages, 1)}
                 </span>
@@ -853,7 +881,7 @@ export default function ReportsPage() {
                   onClick={() =>
                     handlePageChange(report.page + 1)
                   }
-                  className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="rounded-md border border-[var(--mc-line)] px-3 py-1.5 text-xs font-semibold text-[var(--mc-text)] hover:bg-[var(--mc-panel-2)] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Next
                 </button>
@@ -861,7 +889,7 @@ export default function ReportsPage() {
             </div>
           </div>
 
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[var(--mc-muted)]">
             Report generated from cases uploaded during the selected
             period. Status, location and assignment represent their
             current values, not historical values.

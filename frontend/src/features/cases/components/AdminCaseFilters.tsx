@@ -90,14 +90,14 @@ export function AdminCaseFilters({
     Boolean(filters.unassigned_only);
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-4">
+    <div className="rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] p-4">
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <h3 className="font-semibold text-gray-900">
+          <h3 className="font-semibold text-[var(--mc-text)]">
             Assignment filters
           </h3>
 
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-[var(--mc-muted)]">
             Filter cases by assigned user or role.
           </p>
         </div>
@@ -106,7 +106,7 @@ export function AdminCaseFilters({
           <button
             type="button"
             onClick={clearFilters}
-            className="text-sm text-blue-600 hover:text-blue-800"
+            className="text-sm text-[var(--mc-accent)] hover:text-[var(--mc-text)]"
           >
             Clear filters
           </button>
@@ -118,7 +118,7 @@ export function AdminCaseFilters({
         <div>
           <label
             htmlFor="assigned-role"
-            className="mb-1 block text-sm font-medium text-gray-700"
+            className="mb-1 block text-sm font-medium text-[var(--mc-muted)]"
           >
             Assigned user role
           </label>
@@ -133,7 +133,7 @@ export function AdminCaseFilters({
               filters.assigned_to_id ||
               filters.unassigned_only,
             )}
-            className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm disabled:bg-gray-100"
+            className="w-full rounded-lg border border-[var(--mc-line)] px-3 py-2 text-sm disabled:bg-[var(--mc-panel-2)]"
           >
             <option value="">All roles</option>
 
@@ -152,19 +152,19 @@ export function AdminCaseFilters({
         <div className="relative">
           <label
             htmlFor="assigned-user-search"
-            className="mb-1 block text-sm font-medium text-gray-700"
+            className="mb-1 block text-sm font-medium text-[var(--mc-muted)]"
           >
             Assigned user
           </label>
 
           {selectedUser && filters.assigned_to_id ? (
-            <div className="flex items-center justify-between rounded-lg border border-gray-200 px-3 py-2">
+            <div className="flex items-center justify-between rounded-lg border border-[var(--mc-line)] px-3 py-2">
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium">
                   {selectedUser.full_name}
                 </p>
 
-                <p className="truncate text-xs text-gray-500">
+                <p className="truncate text-xs text-[var(--mc-muted)]">
                   {selectedUser.email}
                 </p>
               </div>
@@ -179,7 +179,7 @@ export function AdminCaseFilters({
 
                   setSelectedUser(null);
                 }}
-                className="ml-2 rounded p-1 text-gray-500 hover:bg-gray-100"
+                className="ml-2 rounded p-1 text-[var(--mc-muted)] hover:bg-[var(--mc-panel-2)]"
                 aria-label="Remove selected user"
               >
                 <X size={16} />
@@ -190,7 +190,7 @@ export function AdminCaseFilters({
               <div className="relative">
                 <Search
                   size={16}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--mc-muted)]"
                 />
 
                 <input
@@ -205,14 +205,14 @@ export function AdminCaseFilters({
                     setSearch(event.target.value)
                   }
                   placeholder="Search user..."
-                  className="w-full rounded-lg border border-gray-200 py-2 pl-9 pr-3 text-sm disabled:bg-gray-100"
+                  className="w-full rounded-lg border border-[var(--mc-line)] py-2 pl-9 pr-3 text-sm disabled:bg-[var(--mc-panel-2)]"
                 />
               </div>
 
               {debouncedSearch.trim().length >= 2 && (
-                <div className="absolute z-40 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg">
+                <div className="absolute z-40 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel)] shadow-lg mc-fade-in">
                   {assigneesQuery.isFetching ? (
-                    <div className="flex items-center justify-center gap-2 p-3 text-sm text-gray-500">
+                    <div className="flex items-center justify-center gap-2 p-3 text-sm text-[var(--mc-muted)]">
                       <LoaderCircle
                         size={15}
                         className="animate-spin"
@@ -220,11 +220,11 @@ export function AdminCaseFilters({
                       Searching...
                     </div>
                   ) : assigneesQuery.isError ? (
-                    <p className="p-3 text-sm text-red-600">
+                    <p className="p-3 text-sm text-[var(--mc-action)]">
                       Could not search users.
                     </p>
                   ) : assigneesQuery.data?.length === 0 ? (
-                    <p className="p-3 text-sm text-gray-500">
+                    <p className="p-3 text-sm text-[var(--mc-muted)]">
                       No users found.
                     </p>
                   ) : (
@@ -235,13 +235,13 @@ export function AdminCaseFilters({
                         onClick={() =>
                           handleUserSelection(user)
                         }
-                        className="w-full border-b border-gray-100 px-3 py-2 text-left hover:bg-gray-50"
+                        className="w-full border-b border-[var(--mc-line)] px-3 py-2 text-left hover:bg-[var(--mc-panel-2)]"
                       >
                         <span className="block text-sm font-medium">
                           {user.full_name}
                         </span>
 
-                        <span className="block text-xs text-gray-500">
+                        <span className="block text-xs text-[var(--mc-muted)]">
                           {user.email} · {user.role}
                         </span>
                       </button>
@@ -255,7 +255,7 @@ export function AdminCaseFilters({
 
         {/* Unassigned cases */}
         <div className="flex items-end">
-          <label className="flex items-center gap-2 pb-2 text-sm text-gray-700">
+          <label className="flex items-center gap-2 pb-2 text-sm text-[var(--mc-muted)]">
             <input
               type="checkbox"
               checked={filters.unassigned_only ?? false}
@@ -266,7 +266,7 @@ export function AdminCaseFilters({
                 filters.assigned_to_id ||
                 filters.assigned_to_role,
               )}
-              className="h-4 w-4 rounded border-gray-300"
+              className="h-4 w-4 rounded border-[var(--mc-line)] accent-[var(--mc-accent)]"
             />
 
             Only unassigned cases

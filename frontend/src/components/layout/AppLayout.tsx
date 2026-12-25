@@ -15,7 +15,7 @@ export default function AppLayout() {
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
+    <div className="flex min-h-screen bg-[var(--mc-bg)]">
       <Sidebar
         role={user.role}
         isOpen={isSidebarOpen}
@@ -27,7 +27,7 @@ export default function AppLayout() {
           onMenuClick={() => setIsSidebarOpen(true)}
         />
 
-        <main className="flex-1 overflow-x-hidden p-4 sm:p-6 lg:p-8">
+        <main className="mc-fade-in flex-1 overflow-x-hidden p-4 sm:p-6 lg:p-8">
           <div className="mx-auto w-full max-w-7xl">
             <Outlet />
           </div>

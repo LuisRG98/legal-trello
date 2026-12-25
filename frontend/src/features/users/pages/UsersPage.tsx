@@ -63,9 +63,9 @@ function getErrorMessage(error: unknown): string {
 
 function RoleBadge({ role }: { role: UserRole }) {
   const styles: Record<UserRole, string> = {
-    ADMIN: "bg-purple-100 text-purple-700",
-    MANAGER: "bg-blue-100 text-blue-700",
-    SALES: "bg-slate-100 text-slate-700",
+    ADMIN: "bg-purple-400/15 text-purple-300",
+    MANAGER: "bg-sky-400/15 text-sky-300",
+    SALES: "bg-[var(--mc-muted)]/15 text-[var(--mc-line)]",
   };
 
   return (
@@ -113,14 +113,14 @@ function CreateUserModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4">
-      <div className="my-auto w-full max-w-xl rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-5">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/60 p-4">
+      <div className="my-auto w-full max-w-xl mc-fade-in rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[var(--mc-line)] px-6 py-5">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">
+            <h2 className="text-lg font-bold text-[var(--mc-text)]">
               Create new user
             </h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-[var(--mc-muted)]">
               Add a new account to your workspace.
             </p>
           </div>
@@ -130,7 +130,7 @@ function CreateUserModal({
             onClick={onClose}
             disabled={isCreating}
             aria-label="Close modal"
-            className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="rounded-lg p-2 text-[var(--mc-muted)] hover:bg-[var(--mc-panel-2)] hover:text-[var(--mc-text)]"
           >
             <X size={20} />
           </button>
@@ -140,7 +140,7 @@ function CreateUserModal({
           <div>
             <label
               htmlFor="full_name"
-              className="mb-2 block text-sm font-medium text-slate-700"
+              className="mb-2 block text-sm font-medium text-[var(--mc-text)]"
             >
               Full name
             </label>
@@ -156,14 +156,14 @@ function CreateUserModal({
                 updateField("full_name", event.target.value)
               }
               placeholder="John Smith"
-              className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel-2)] px-4 py-3 text-sm text-[var(--mc-text)] outline-none focus:border-[var(--mc-accent)] focus:ring-2 focus:ring-[var(--mc-accent)]/20"
             />
           </div>
 
           <div>
             <label
               htmlFor="email"
-              className="mb-2 block text-sm font-medium text-slate-700"
+              className="mb-2 block text-sm font-medium text-[var(--mc-text)]"
             >
               Email address
             </label>
@@ -178,14 +178,14 @@ function CreateUserModal({
                 updateField("email", event.target.value)
               }
               placeholder="john@company.com"
-              className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel-2)] px-4 py-3 text-sm text-[var(--mc-text)] outline-none focus:border-[var(--mc-accent)] focus:ring-2 focus:ring-[var(--mc-accent)]/20"
             />
           </div>
 
           <div>
             <label
               htmlFor="nickname"
-              className="mb-2 block text-sm font-medium text-slate-700"
+              className="mb-2 block text-sm font-medium text-[var(--mc-text)]"
             >
               Nickname
             </label>
@@ -201,10 +201,10 @@ function CreateUserModal({
                 updateField("nickname", event.target.value)
               }
               placeholder="john.smith"
-              className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel-2)] px-4 py-3 text-sm text-[var(--mc-text)] outline-none focus:border-[var(--mc-accent)] focus:ring-2 focus:ring-[var(--mc-accent)]/20"
             />
 
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-[var(--mc-muted)]">
               This is the user's display nickname.
             </p>
           </div>
@@ -212,7 +212,7 @@ function CreateUserModal({
           <div>
             <label
               htmlFor="role"
-              className="mb-2 block text-sm font-medium text-slate-700"
+              className="mb-2 block text-sm font-medium text-[var(--mc-text)]"
             >
               User role
             </label>
@@ -223,14 +223,14 @@ function CreateUserModal({
               onChange={(event) =>
                 updateField("role", event.target.value as UserRole)
               }
-              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel-2)] px-4 py-3 text-sm text-[var(--mc-text)] outline-none focus:border-[var(--mc-accent)] focus:ring-2 focus:ring-[var(--mc-accent)]/20"
             >
               <option value="SALES">Sales</option>
               <option value="MANAGER">Manager</option>
               <option value="ADMIN">Administrator</option>
             </select>
 
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-[var(--mc-muted)]">
               Administrators have access to all platform management features.
             </p>
           </div>
@@ -238,7 +238,7 @@ function CreateUserModal({
           <div>
             <label
               htmlFor="password"
-              className="mb-2 block text-sm font-medium text-slate-700"
+              className="mb-2 block text-sm font-medium text-[var(--mc-text)]"
             >
               Initial password
             </label>
@@ -256,19 +256,19 @@ function CreateUserModal({
                   updateField("password", event.target.value)
                 }
                 placeholder="At least 12 characters"
-                className="min-w-0 flex-1 rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="min-w-0 flex-1 rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel-2)] px-4 py-3 text-sm text-[var(--mc-text)] outline-none focus:border-[var(--mc-accent)] focus:ring-2 focus:ring-[var(--mc-accent)]/20"
               />
 
               <button
                 type="button"
                 onClick={() => setShowPassword((value) => !value)}
-                className="rounded-lg border border-slate-300 px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                className="rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel-2)] px-3 text-xs font-medium text-[var(--mc-text)] hover:bg-[var(--mc-panel)]"
               >
                 {showPassword ? "Hide" : "Show"}
               </button>
             </div>
 
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-[var(--mc-muted)]">
               Use at least 12 characters. Share this password with the user
               through a separate, secure channel.
             </p>
@@ -277,24 +277,24 @@ function CreateUserModal({
           {error && (
             <div
               role="alert"
-              className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+              className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300"
             >
               {error}
             </div>
           )}
 
-          <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+          <div className="rounded-lg border border-amber-500/40 bg-amber-400/10 p-3 text-sm text-amber-300">
             Email invitations are not enabled yet. The account will be
             created immediately, but you must communicate the initial
             password to the user separately.
           </div>
 
-          <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
+          <div className="flex flex-col-reverse gap-3 border-t border-[var(--mc-line)] pt-5 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={onClose}
               disabled={isCreating}
-              className="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              className="rounded-lg border border-[var(--mc-line)] px-5 py-2.5 text-sm font-semibold text-[var(--mc-text)] hover:bg-[var(--mc-panel-2)] disabled:opacity-50"
             >
               Cancel
             </button>
@@ -302,7 +302,7 @@ function CreateUserModal({
             <button
               type="submit"
               disabled={isCreating}
-              className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-lg bg-[var(--mc-action)] px-5 py-2.5 text-sm font-semibold text-[var(--mc-action-ink)] hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isCreating ? "Creating..." : "Create user"}
             </button>
@@ -342,12 +342,12 @@ function EditUserModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4">
-      <div className="my-auto w-full max-w-xl rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-5">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/60 p-4">
+      <div className="my-auto w-full max-w-xl mc-fade-in rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[var(--mc-line)] px-6 py-5">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">Edit user</h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <h2 className="text-lg font-bold text-[var(--mc-text)]">Edit user</h2>
+            <p className="mt-1 text-sm text-[var(--mc-muted)]">
               Update {user.full_name}'s name, email, and nickname.
             </p>
           </div>
@@ -356,7 +356,7 @@ function EditUserModal({
             onClick={onClose}
             disabled={isSaving}
             aria-label="Close modal"
-            className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="rounded-lg p-2 text-[var(--mc-muted)] hover:bg-[var(--mc-panel-2)] hover:text-[var(--mc-text)]"
           >
             <X size={20} />
           </button>
@@ -364,7 +364,7 @@ function EditUserModal({
 
         <form onSubmit={handleSubmit} className="space-y-5 p-6">
           <div>
-            <label htmlFor="edit-full-name" className="mb-2 block text-sm font-medium text-slate-700">
+            <label htmlFor="edit-full-name" className="mb-2 block text-sm font-medium text-[var(--mc-text)]">
               Full name
             </label>
             <input
@@ -375,12 +375,12 @@ function EditUserModal({
               maxLength={150}
               value={form.full_name}
               onChange={(event) => setForm((current) => ({ ...current, full_name: event.target.value }))}
-              className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel-2)] px-4 py-3 text-sm text-[var(--mc-text)] outline-none focus:border-[var(--mc-accent)] focus:ring-2 focus:ring-[var(--mc-accent)]/20"
             />
           </div>
 
           <div>
-            <label htmlFor="edit-email" className="mb-2 block text-sm font-medium text-slate-700">
+            <label htmlFor="edit-email" className="mb-2 block text-sm font-medium text-[var(--mc-text)]">
               Email address
             </label>
             <input
@@ -390,12 +390,12 @@ function EditUserModal({
               maxLength={255}
               value={form.email}
               onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))}
-              className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel-2)] px-4 py-3 text-sm text-[var(--mc-text)] outline-none focus:border-[var(--mc-accent)] focus:ring-2 focus:ring-[var(--mc-accent)]/20"
             />
           </div>
 
           <div>
-            <label htmlFor="edit-nickname" className="mb-2 block text-sm font-medium text-slate-700">
+            <label htmlFor="edit-nickname" className="mb-2 block text-sm font-medium text-[var(--mc-text)]">
               Nickname
             </label>
             <input
@@ -406,29 +406,29 @@ function EditUserModal({
               maxLength={255}
               value={form.nickname}
               onChange={(event) => setForm((current) => ({ ...current, nickname: event.target.value }))}
-              className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel-2)] px-4 py-3 text-sm text-[var(--mc-text)] outline-none focus:border-[var(--mc-accent)] focus:ring-2 focus:ring-[var(--mc-accent)]/20"
             />
           </div>
 
           {error && (
-            <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <div role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300">
               {error}
             </div>
           )}
 
-          <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
+          <div className="flex flex-col-reverse gap-3 border-t border-[var(--mc-line)] pt-5 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={onClose}
               disabled={isSaving}
-              className="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              className="rounded-lg border border-[var(--mc-line)] px-5 py-2.5 text-sm font-semibold text-[var(--mc-text)] hover:bg-[var(--mc-panel-2)] disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-lg bg-[var(--mc-action)] px-5 py-2.5 text-sm font-semibold text-[var(--mc-action-ink)] hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSaving ? "Saving..." : "Save changes"}
             </button>
@@ -460,51 +460,51 @@ function TemporaryPasswordModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4">
-      <div className="my-auto w-full max-w-lg rounded-2xl bg-white shadow-2xl">
-        <div className="border-b border-slate-200 px-6 py-5">
-          <h2 className="text-lg font-bold text-slate-900">
+    <div className="fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto bg-black/60 p-4">
+      <div className="my-auto w-full max-w-lg mc-fade-in rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] shadow-2xl">
+        <div className="border-b border-[var(--mc-line)] px-6 py-5">
+          <h2 className="text-lg font-bold text-[var(--mc-text)]">
             Temporary password generated
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[var(--mc-muted)]">
             Give this password to the user through a secure channel. They must change it after signing in.
           </p>
         </div>
 
         <div className="space-y-4 p-6">
-          <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-            <code className="block break-all font-mono text-sm text-slate-900">
+          <div className="rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel-2)] p-4">
+            <code className="block break-all font-mono text-sm text-[var(--mc-text)]">
               {password}
             </code>
           </div>
 
-          <p className="text-sm text-amber-700">
+          <p className="text-sm text-amber-300">
             This password expires in {expiresInMinutes} minutes.
           </p>
 
           {copyState === "copied" && (
-            <p role="status" className="text-sm text-emerald-700">
+            <p role="status" className="text-sm text-emerald-300">
               Password copied.
             </p>
           )}
           {copyState === "error" && (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-sm text-red-300">
               Could not copy automatically. Select and copy the password above.
             </p>
           )}
 
-          <div className="flex justify-end gap-3 border-t border-slate-100 pt-5">
+          <div className="flex justify-end gap-3 border-t border-[var(--mc-line)] pt-5">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="rounded-lg border border-[var(--mc-line)] px-5 py-2.5 text-sm font-semibold text-[var(--mc-text)] hover:bg-[var(--mc-panel-2)]"
             >
               Close
             </button>
             <button
               type="button"
               onClick={copyPassword}
-              className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+              className="rounded-lg bg-[var(--mc-action)] px-5 py-2.5 text-sm font-semibold text-[var(--mc-action-ink)] hover:brightness-105"
             >
               Copy password
             </button>
@@ -744,17 +744,17 @@ export default function UsersPage() {
   };
 
   return (
-    <section className="space-y-6">
+    <section className="mc-fade-in space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <Users className="text-blue-600" size={25} />
-            <h1 className="text-2xl font-bold text-slate-900">
+            <Users className="text-[var(--mc-accent)]" size={25} />
+            <h1 className="text-2xl font-bold text-[var(--mc-text)]">
               User Management
             </h1>
           </div>
 
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[var(--mc-muted)]">
             Create accounts and manage platform access.
           </p>
         </div>
@@ -765,7 +765,7 @@ export default function UsersPage() {
             setCreateError("");
             setShowCreateModal(true);
           }}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--mc-action)] px-4 py-2.5 text-sm font-semibold text-[var(--mc-action-ink)] shadow-sm hover:brightness-105"
         >
           <Plus size={18} />
           Create user
@@ -773,32 +773,32 @@ export default function UsersPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
+        <div className="rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] p-5">
           <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-500">Total users</p>
-            <Users className="text-blue-600" size={20} />
+            <p className="text-sm text-[var(--mc-muted)]">Total users</p>
+            <Users className="text-[var(--mc-accent)]" size={20} />
           </div>
-          <p className="mt-3 text-3xl font-bold text-slate-900">
+          <p className="mt-3 text-3xl font-bold text-[var(--mc-text)]">
             {users.length}
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
+        <div className="rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] p-5">
           <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-500">Active users</p>
-            <UserCheck className="text-emerald-600" size={20} />
+            <p className="text-sm text-[var(--mc-muted)]">Active users</p>
+            <UserCheck className="text-emerald-400" size={20} />
           </div>
-          <p className="mt-3 text-3xl font-bold text-slate-900">
+          <p className="mt-3 text-3xl font-bold text-[var(--mc-text)]">
             {activeUsers}
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
+        <div className="rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] p-5">
           <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-500">Inactive users</p>
-            <UserX className="text-amber-600" size={20} />
+            <p className="text-sm text-[var(--mc-muted)]">Inactive users</p>
+            <UserX className="text-amber-400" size={20} />
           </div>
-          <p className="mt-3 text-3xl font-bold text-slate-900">
+          <p className="mt-3 text-3xl font-bold text-[var(--mc-text)]">
             {inactiveUsers}
           </p>
         </div>
@@ -809,8 +809,8 @@ export default function UsersPage() {
           role={actionError ? "alert" : "status"}
           className={`flex items-center justify-between rounded-lg border p-3 text-sm ${
             actionError
-              ? "border-red-200 bg-red-50 text-red-700"
-              : "border-emerald-200 bg-emerald-50 text-emerald-700"
+              ? "border-red-500/40 bg-red-500/10 text-red-300"
+              : "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
           }`}
         >
           <span>{actionError || successMessage}</span>
@@ -827,12 +827,12 @@ export default function UsersPage() {
         </div>
       )}
 
-      <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row">
+      <div className="rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] shadow-sm">
+        <div className="flex flex-col gap-3 border-b border-[var(--mc-line)] p-4 sm:flex-row">
           <div className="relative flex-1">
             <Search
               size={18}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--mc-muted)]"
             />
 
             <input
@@ -840,14 +840,14 @@ export default function UsersPage() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search by name, email or nickname..."
-              className="w-full rounded-lg border border-slate-300 py-2.5 pl-10 pr-4 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel-2)] py-2.5 pl-10 pr-4 text-sm text-[var(--mc-text)] outline-none focus:border-[var(--mc-accent)] focus:ring-2 focus:ring-[var(--mc-accent)]/20"
             />
           </div>
 
           <select
             value={roleFilter}
             onChange={(event) => setRoleFilter(event.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500"
+            className="rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel-2)] px-3 py-2.5 text-sm text-[var(--mc-text)] outline-none focus:border-[var(--mc-accent)]"
           >
             <option value="ALL">All roles</option>
             <option value="ADMIN">Administrators</option>
@@ -862,7 +862,7 @@ export default function UsersPage() {
             }
             disabled={usersQuery.isFetching}
             aria-label="Refresh users"
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--mc-line)] px-3 py-2.5 text-sm text-[var(--mc-text)] hover:bg-[var(--mc-panel-2)] disabled:opacity-50"
           >
             <RefreshCw
               size={16}
@@ -873,34 +873,52 @@ export default function UsersPage() {
         </div>
 
         {usersQuery.isLoading ? (
-          <div className="flex min-h-64 items-center justify-center">
-            <p className="text-sm text-slate-500">
-              Loading users...
-            </p>
+          <div
+            role="status"
+            aria-label="Loading users"
+            className="min-h-64 space-y-4 p-4 sm:p-5"
+          >
+            <p className="sr-only">Loading users...</p>
+
+            {[0, 1, 2, 3, 4, 5].map((index) => (
+              <div key={index} className="flex items-center gap-4">
+                <div className="mc-skeleton h-10 w-10 shrink-0 rounded-full" />
+
+                <div className="flex-1 space-y-2">
+                  <div className="mc-skeleton h-4 w-1/3 rounded-full" />
+
+                  <div className="mc-skeleton h-3 w-1/2 rounded-full" />
+                </div>
+
+                <div className="mc-skeleton h-8 w-24 rounded-lg" />
+
+                <div className="mc-skeleton hidden h-8 w-40 rounded-lg sm:block" />
+              </div>
+            ))}
           </div>
         ) : usersQuery.isError ? (
           <div className="p-8 text-center">
-            <p className="text-sm text-red-600">
+            <p className="text-sm text-red-300">
               {getErrorMessage(usersQuery.error)}
             </p>
 
             <button
               type="button"
               onClick={() => usersQuery.refetch()}
-              className="mt-4 text-sm font-semibold text-blue-600 hover:text-blue-700"
+              className="mt-4 text-sm font-semibold text-[var(--mc-accent)] hover:brightness-110"
             >
               Try again
             </button>
           </div>
         ) : filteredUsers.length === 0 ? (
           <div className="flex min-h-64 flex-col items-center justify-center p-8 text-center">
-            <Users size={32} className="text-slate-300" />
+            <Users size={32} className="text-[var(--mc-line)]" />
 
-            <p className="mt-3 font-medium text-slate-700">
+            <p className="mt-3 font-medium text-[var(--mc-text)]">
               No users found
             </p>
 
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-[var(--mc-muted)]">
               Try another search or create a new user.
             </p>
           </div>
@@ -908,7 +926,7 @@ export default function UsersPage() {
           <>
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-left">
-                <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                <thead className="bg-[var(--mc-panel-2)] text-xs uppercase tracking-wide text-[var(--mc-muted)]">
                   <tr>
                     <th className="px-5 py-4 font-semibold">User</th>
                     <th className="px-5 py-4 font-semibold">Nickname</th>
@@ -918,19 +936,19 @@ export default function UsersPage() {
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[var(--mc-line)]">
                   {filteredUsers.map((user) => (
-                    <tr key={user.id} className="hover:bg-slate-50/70">
+                    <tr key={user.id} className="hover:bg-[var(--mc-panel-2)]">
                       <td className="px-5 py-4">
-                        <p className="font-medium text-slate-900">
+                        <p className="font-medium text-[var(--mc-text)]">
                           {user.full_name}
                         </p>
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-1 text-xs text-[var(--mc-muted)]">
                           {user.email}
                         </p>
                       </td>
 
-                      <td className="px-5 py-4 text-sm text-slate-600">
+                      <td className="px-5 py-4 text-sm text-[var(--mc-text)]">
                         {user.nickname}
                       </td>
 
@@ -945,7 +963,7 @@ export default function UsersPage() {
                               event.target.value as UserRole
                             )
                           }
-                          className="rounded-lg border border-slate-200 bg-white px-2 py-2 text-sm outline-none focus:border-blue-500 disabled:opacity-50"
+                          className="rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel-2)] px-2 py-2 text-sm text-[var(--mc-text)] outline-none focus:border-[var(--mc-accent)] disabled:opacity-50"
                         >
                           <option value="SALES">Sales</option>
                           <option value="MANAGER">Manager</option>
@@ -957,15 +975,15 @@ export default function UsersPage() {
                         <span
                           className={`inline-flex items-center gap-2 text-xs font-semibold ${
                             user.is_active
-                              ? "text-emerald-700"
-                              : "text-slate-500"
+                              ? "text-emerald-300"
+                              : "text-[var(--mc-muted)]"
                           }`}
                         >
                           <span
                             className={`h-2 w-2 rounded-full ${
                               user.is_active
-                                ? "bg-emerald-500"
-                                : "bg-slate-400"
+                                ? "bg-emerald-400"
+                                : "bg-[var(--mc-muted)]"
                             }`}
                           />
                           {user.is_active ? "Active" : "Inactive"}
@@ -984,7 +1002,7 @@ export default function UsersPage() {
                                 ? "Generate and show a temporary password"
                                 : "Reactivate the account before resetting its password"
                             }
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-2.5 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400/15 px-2.5 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-400/25 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             <KeyRound size={15} />
                             {passwordResetMutation.isPending &&
@@ -998,7 +1016,7 @@ export default function UsersPage() {
                               onClick={() => handleEditProfile(user)}
                               aria-label={`Edit details for ${user.full_name}`}
                               title="Edit user details"
-                              className="rounded-lg p-2 text-slate-500 hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              className="rounded-lg p-2 text-[var(--mc-muted)] hover:bg-[var(--mc-active)] hover:text-[var(--mc-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--mc-accent)]"
                             >
                               <Pencil size={16} />
                             </button>
@@ -1009,8 +1027,8 @@ export default function UsersPage() {
                             onClick={() => handleStatusChange(user)}
                           className={`rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-50 ${
                             user.is_active
-                              ? "bg-red-50 text-red-700 hover:bg-red-100"
-                              : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                              ? "bg-red-500/10 text-red-300 hover:bg-red-500/20"
+                              : "bg-emerald-500/10 text-emerald-300 hover:bg-emerald-400/20"
                           }`}
                         >
                           {user.is_active ? "Deactivate" : "Activate"}
@@ -1023,18 +1041,18 @@ export default function UsersPage() {
               </table>
             </div>
 
-            <div className="divide-y divide-slate-100 md:hidden">
+            <div className="divide-y divide-[var(--mc-line)] md:hidden">
               {filteredUsers.map((user) => (
                 <div key={user.id} className="space-y-3 p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="truncate font-semibold text-slate-900">
+                      <p className="truncate font-semibold text-[var(--mc-text)]">
                         {user.full_name}
                       </p>
-                      <p className="break-all text-xs text-slate-500">
+                      <p className="break-all text-xs text-[var(--mc-muted)]">
                         {user.email}
                       </p>
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-[var(--mc-muted)]">
                         @{user.nickname}
                       </p>
                     </div>
@@ -1057,7 +1075,7 @@ export default function UsersPage() {
                           event.target.value as UserRole
                         )
                       }
-                      className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+                      className="min-w-0 flex-1 rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel-2)] px-3 py-2 text-sm text-[var(--mc-text)]"
                     >
                       <option value="SALES">Sales</option>
                       <option value="MANAGER">Manager</option>
@@ -1074,7 +1092,7 @@ export default function UsersPage() {
                           ? "Send a temporary password by email"
                           : "Reactivate the account before resetting its password"
                       }
-                      className="rounded-lg bg-amber-50 p-2 text-amber-800 hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="rounded-lg bg-amber-400/15 p-2 text-amber-300 hover:bg-amber-400/25 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <KeyRound size={16} />
                     </button>
@@ -1084,7 +1102,7 @@ export default function UsersPage() {
                         onClick={() => handleEditProfile(user)}
                         aria-label={`Edit details for ${user.full_name}`}
                         title="Edit user details"
-                        className="rounded-lg p-2 text-slate-500 hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="rounded-lg p-2 text-[var(--mc-muted)] hover:bg-[var(--mc-active)] hover:text-[var(--mc-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--mc-accent)]"
                       >
                         <Pencil size={16} />
                       </button>
@@ -1095,8 +1113,8 @@ export default function UsersPage() {
                       onClick={() => handleStatusChange(user)}
                       className={`rounded-lg px-3 py-2 text-xs font-semibold ${
                         user.is_active
-                          ? "bg-red-50 text-red-700"
-                          : "bg-emerald-50 text-emerald-700"
+                          ? "bg-red-500/10 text-red-300"
+                          : "bg-emerald-500/10 text-emerald-300"
                       }`}
                     >
                       {user.is_active ? "Deactivate" : "Activate"}
@@ -1108,7 +1126,7 @@ export default function UsersPage() {
           </>
         )}
 
-        <div className="border-t border-slate-200 px-5 py-3 text-xs text-slate-500">
+        <div className="border-t border-[var(--mc-line)] px-5 py-3 text-xs text-[var(--mc-muted)]">
           Showing {filteredUsers.length} of {users.length} users
         </div>
       </div>
