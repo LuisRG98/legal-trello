@@ -42,14 +42,14 @@ const statusLabels: Record<string, string> = {
 };
 
 const statusStyles: Record<string, string> = {
-  PENDING: "bg-amber-100 text-amber-800",
-  IN_PROGRESS: "bg-blue-100 text-blue-800",
-  IN_REVIEW: "bg-purple-100 text-purple-800",
-  COMPLETED: "bg-emerald-100 text-emerald-800",
-  DROP: "bg-rose-100 text-rose-800",
-  HIT_AND_RUN: "bg-orange-100 text-orange-800",
-  VM: "bg-cyan-100 text-cyan-800",
-  NOT_INTERESTED: "bg-slate-200 text-slate-700",
+  PENDING: "bg-amber-400/15 text-amber-300",
+  IN_PROGRESS: "bg-sky-400/15 text-sky-300",
+  IN_REVIEW: "bg-purple-400/15 text-purple-300",
+  COMPLETED: "bg-emerald-400/15 text-emerald-300",
+  DROP: "bg-rose-400/15 text-rose-300",
+  HIT_AND_RUN: "bg-orange-400/15 text-orange-300",
+  VM: "bg-cyan-400/15 text-cyan-300",
+  NOT_INTERESTED: "bg-slate-400/15 text-slate-300",
 };
 
 function formatDate(value: string) {
@@ -72,33 +72,33 @@ function DocumentResult({
 
   const statusStyle =
     statusStyles[item.case.status_code] ??
-    "bg-slate-100 text-slate-700";
+    "bg-slate-400/15 text-slate-300";
 
   return (
-    <article className="rounded-xl border border-slate-200 bg-white p-4 transition hover:border-blue-300 hover:shadow-sm">
+    <article className="mc-fade-in rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] p-4 transition hover:border-[var(--mc-accent)] hover:shadow-sm">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
-          <div className="rounded-lg bg-red-50 p-2 text-red-600">
+          <div className="rounded-lg bg-red-400/15 p-2 text-red-300">
             <FileText size={21} />
           </div>
 
           <div className="min-w-0">
             <h3
-              className="break-words text-sm font-semibold text-slate-900"
+              className="break-words text-sm font-semibold text-[var(--mc-text)]"
               title={item.original_filename}
             >
               {item.original_filename}
             </h3>
 
-            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--mc-muted)]">
               <span>
                 Case:{" "}
-                <strong className="text-slate-700">
+                <strong className="text-[var(--mc-text)]">
                   {item.case.case_number}
                 </strong>
               </span>
 
-              <span className="text-slate-300">•</span>
+              <span className="text-[var(--mc-line)]">•</span>
 
               <span
                 className={`rounded-full px-2 py-1 font-medium ${statusStyle}`}
@@ -112,14 +112,14 @@ function DocumentResult({
         <button
           type="button"
           onClick={() => onOpen(item.case.id)}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-blue-200 px-3 py-2 text-sm font-medium text-blue-700 transition hover:bg-blue-50"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-[var(--mc-line)] px-3 py-2 text-sm font-medium text-[var(--mc-accent)] transition hover:bg-[var(--mc-active)]"
         >
           <FolderOpen size={16} />
           Open case
         </button>
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
+      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 border-t border-[var(--mc-line)] pt-3 text-xs text-[var(--mc-muted)]">
         <span className="inline-flex items-center gap-1.5">
           <MapPin size={14} />
           {item.case.location ?? "No location"}
@@ -218,30 +218,30 @@ export default function DocumentSearchPage() {
 
   if (!canSearch) {
     return (
-      <div className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
+      <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-5 text-sm text-red-300">
         You are not allowed to search documents.
       </div>
     );
   }
 
   return (
-    <section className="space-y-4">
+    <section className="mc-fade-in space-y-4">
       <header>
-        <h1 className="text-2xl font-bold text-slate-900">
+        <h1 className="text-2xl font-bold text-[var(--mc-text)]">
           Document Search
         </h1>
 
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-[var(--mc-muted)]">
           Find a PDF and identify the case where it was uploaded.
         </p>
       </header>
 
       {/* Search bar */}
-      <div className="rounded-xl border border-slate-200 bg-white p-3">
+      <div className="rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] p-3">
         <div className="flex items-center gap-2">
           <Search
             size={19}
-            className="shrink-0 text-slate-400"
+            className="shrink-0 text-[var(--mc-muted)]"
           />
 
           <input
@@ -249,7 +249,7 @@ export default function DocumentSearchPage() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Enter document name, number or part of the filename..."
-            className="min-w-0 flex-1 border-0 bg-transparent py-2 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:ring-0"
+            className="min-w-0 flex-1 border-0 bg-transparent py-2 text-sm text-[var(--mc-text)] outline-none placeholder:text-[var(--mc-muted)] focus:ring-0"
           />
 
           {search && (
@@ -257,41 +257,70 @@ export default function DocumentSearchPage() {
               type="button"
               onClick={clearSearch}
               aria-label="Clear search"
-              className="rounded-md p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              className="rounded-md p-2 text-[var(--mc-muted)] hover:bg-[var(--mc-panel-2)] hover:text-[var(--mc-text)]"
             >
               <X size={17} />
             </button>
           )}
         </div>
 
-        <p className="mt-1 pl-7 text-xs text-slate-400">
+        <p className="mt-1 pl-7 text-xs text-[var(--mc-muted)]">
           Search by full or partial filename. Enter at least 2 characters.
         </p>
       </div>
 
       {/* Initial state */}
       {debouncedSearch.length < 2 && (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white px-5 py-10 text-center">
+        <div className="rounded-xl border border-dashed border-[var(--mc-line)] bg-[var(--mc-panel)] px-5 py-10 text-center">
           <Search
             size={28}
-            className="mx-auto text-slate-300"
+            className="mx-auto text-[var(--mc-line)]"
           />
 
-          <p className="mt-3 text-sm font-medium text-slate-700">
+          <p className="mt-3 text-sm font-medium text-[var(--mc-text)]">
             Search for a document
           </p>
 
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-[var(--mc-muted)]">
             For example: 1914, 711242464 or 2026-0092724.
           </p>
         </div>
       )}
 
-      {/* Loading */}
       {debouncedSearch.length >= 2 && searchQuery.isLoading && (
-        <div className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white p-8 text-sm text-slate-500">
-          <LoaderCircle size={18} className="animate-spin" />
-          Searching documents...
+        <div className="space-y-3" role="status" aria-label="Searching documents">
+          {[0, 1, 2].map((index) => (
+            <div
+              key={index}
+              className="rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] p-4"
+            >
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="flex min-w-0 items-start gap-3">
+                  <div className="mc-skeleton h-10 w-10 rounded-lg" />
+
+                  <div className="min-w-0 flex-1">
+                    <div className="mc-skeleton h-4 w-2/3 rounded-full" />
+
+                    <div className="mt-2 flex items-center gap-2">
+                      <div className="mc-skeleton h-3 w-40 rounded-full" />
+
+                      <div className="mc-skeleton h-6 w-24 rounded-full" />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mc-skeleton h-9 w-28 rounded-lg" />
+              </div>
+
+              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 border-t border-[var(--mc-line)] pt-3">
+                <div className="mc-skeleton h-3 w-32 rounded-full" />
+
+                <div className="mc-skeleton h-3 w-36 rounded-full" />
+
+                <div className="mc-skeleton h-3 w-28 rounded-full" />
+              </div>
+            </div>
+          ))}
         </div>
       )}
 
@@ -299,7 +328,7 @@ export default function DocumentSearchPage() {
       {searchQuery.isError && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+          className="rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-300"
         >
           The documents could not be searched. Please try again.
         </div>
@@ -309,8 +338,8 @@ export default function DocumentSearchPage() {
       {searchQuery.data && (
         <>
           <div className="flex items-center justify-between gap-3">
-            <p className="text-sm text-slate-600">
-              <strong className="text-slate-900">
+            <p className="text-sm text-[var(--mc-muted)]">
+              <strong className="text-[var(--mc-text)]">
                 {searchQuery.data.total}
               </strong>{" "}
               {searchQuery.data.total === 1
@@ -321,28 +350,28 @@ export default function DocumentSearchPage() {
             {searchQuery.isFetching && (
               <LoaderCircle
                 size={16}
-                className="animate-spin text-slate-400"
+                className="animate-spin text-[var(--mc-muted)]"
               />
             )}
           </div>
 
           {searchQuery.data.items.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center">
+            <div className="rounded-xl border border-dashed border-[var(--mc-line)] bg-[var(--mc-panel)] p-8 text-center">
               <FileText
                 size={27}
-                className="mx-auto text-slate-300"
+                className="mx-auto text-[var(--mc-line)]"
               />
 
-              <p className="mt-3 text-sm font-medium text-slate-700">
+              <p className="mt-3 text-sm font-medium text-[var(--mc-text)]">
                 No documents found
               </p>
 
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-[var(--mc-muted)]">
                 Try another document number or filename.
               </p>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="mc-fade-in space-y-3">
               {searchQuery.data.items.map((item) => (
                 <DocumentResult
                   key={item.id}
@@ -355,8 +384,8 @@ export default function DocumentSearchPage() {
 
           {/* Pagination */}
           {searchQuery.data.pages > 1 && (
-            <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3">
-              <p className="text-xs text-slate-500">
+            <div className="flex items-center justify-between rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] px-4 py-3">
+              <p className="text-xs text-[var(--mc-muted)]">
                 Page {searchQuery.data.page} of{" "}
                 {searchQuery.data.pages}
               </p>
@@ -370,7 +399,7 @@ export default function DocumentSearchPage() {
                   onClick={() =>
                     setPage((current) => current - 1)
                   }
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-40"
+                  className="rounded-lg border border-[var(--mc-line)] px-3 py-2 text-xs font-medium text-[var(--mc-text)] hover:bg-[var(--mc-panel-2)] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Previous
                 </button>
@@ -384,7 +413,7 @@ export default function DocumentSearchPage() {
                   onClick={() =>
                     setPage((current) => current + 1)
                   }
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-40"
+                  className="rounded-lg border border-[var(--mc-line)] px-3 py-2 text-xs font-medium text-[var(--mc-text)] hover:bg-[var(--mc-panel-2)] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Next
                 </button>
@@ -407,6 +436,7 @@ export default function DocumentSearchPage() {
 
           return (
             <DocumentViewer
+              key={selectedCaseId}
               caseId={selectedCaseId}
               caseNumber={selectedDocument.case.case_number}
               currentStatus={
