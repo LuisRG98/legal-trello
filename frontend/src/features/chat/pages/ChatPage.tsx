@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { MessageCircle, Send } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { Hash, MessageCircle, Send, ShieldCheck } from "lucide-react";
 
 import { useAuth } from "../../auth/hooks/useAuth";
 import {
@@ -8,6 +9,8 @@ import {
   useSendChatMessage,
 } from "../hooks/useChat";
 import type { ChatRoom } from "../services/chatService";
+
+import "./chat-workspace.css";
 
 
 function roleLabel(role: string): string {
@@ -31,23 +34,40 @@ function formatTime(value: string): string {
 }
 
 
+const ROOM_META: Record<ChatRoom, { label: string; description: string; icon: LucideIcon }> = {
+  general: {
+    label: "General",
+    description: "Conversación abierta para todo el equipo.",
+    icon: Hash,
+  },
+  management: {
+    label: "Managers y admins",
+    description: "Espacio de coordinación solo para managers y admins.",
+    icon: ShieldCheck,
+  },
+};
+
+const ROOM_ORDER: ChatRoom[] = ["general", "management"];
+
+
 export default function ChatPage() {
   const { user } = useAuth();
   const canAccessManagement =
     user?.role === "MANAGER" || user?.role === "ADMIN";
 
-  const [room, setRoom] = useState<ChatRoom>("general");
+  const [selectedRoom, setSelectedRoom] = useState<ChatRoom>("general");
   const [draft, setDraft] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
+  // The management control is role-gated below, so a user without access can
+  // never select it. Deriving the active room from the role gate replaces the
+  // previous state-correction effect (baseline set-state-in-effect lint
+  // error) with the same observable behavior: restricted roles always
+  // operate on "general".
+  const room: ChatRoom = canAccessManagement ? selectedRoom : "general";
+
   const messagesQuery = useChatMessages(room);
   const sendMessage = useSendChatMessage();
-
-  useEffect(() => {
-    if (!canAccessManagement && room === "management") {
-      setRoom("general");
-    }
-  }, [canAccessManagement, room]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -67,152 +87,167 @@ export default function ChatPage() {
   }
 
   const messages = messagesQuery.data ?? [];
+  const visibleRooms: ChatRoom[] = canAccessManagement
+    ? ROOM_ORDER
+    : ["general"];
+  const activeRoomMeta = ROOM_META[room];
+  const ActiveRoomIcon = activeRoomMeta.icon;
 
   return (
-    <section className="mc-fade-in space-y-5">
-      <header>
-        <p className="text-sm font-medium text-[var(--mc-accent)]">Workspace</p>
-        <h1 className="mt-1 text-2xl font-bold text-[var(--mc-text)]">Chat</h1>
-        <p className="mt-1 text-sm text-[var(--mc-muted)]">
+    <section className="chat mc-fade-in">
+      <header className="chat-heading">
+        <p className="chat-eyebrow">Workspace</p>
+        <h1 className="chat-title">Chat</h1>
+        <p className="chat-subtitle">
           Los mensajes se ocultan al cumplir 24 horas y luego se eliminan automáticamente.
         </p>
       </header>
 
-      <div className="overflow-hidden rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] shadow-sm">
-        <div className="flex flex-wrap gap-2 border-b border-[var(--mc-line)] p-3">
-          <button
-            type="button"
-            onClick={() => setRoom("general")}
-            aria-pressed={room === "general"}
-            className={
-              room === "general"
-                ? "rounded-lg bg-[var(--mc-active)] px-4 py-2 text-sm font-medium text-[var(--mc-accent)]"
-                : "rounded-lg px-4 py-2 text-sm font-medium text-[var(--mc-muted)] hover:bg-[var(--mc-panel-2)] hover:text-[var(--mc-text)]"
-            }
-          >
-            General
-          </button>
-          {canAccessManagement && (
-            <button
-              type="button"
-              onClick={() => setRoom("management")}
-              aria-pressed={room === "management"}
-              className={
-                room === "management"
-                  ? "rounded-lg bg-[var(--mc-active)] px-4 py-2 text-sm font-medium text-[var(--mc-accent)]"
-                  : "rounded-lg px-4 py-2 text-sm font-medium text-[var(--mc-muted)] hover:bg-[var(--mc-panel-2)] hover:text-[var(--mc-text)]"
-              }
-            >
-              Managers y admins
-            </button>
-          )}
-        </div>
+      <div className="chat-layout">
+        <nav className="chat-rail" aria-label="Canales de chat">
+          <h2 className="chat-rail-title">Canales</h2>
+          <ul className="chat-room-list">
+            {visibleRooms.map((roomOption) => {
+              const roomMeta = ROOM_META[roomOption];
+              const RoomIcon = roomMeta.icon;
+              const isActive = room === roomOption;
+              return (
+                <li key={roomOption}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedRoom(roomOption)}
+                    aria-pressed={isActive}
+                    className={isActive ? "chat-room chat-room-active" : "chat-room"}
+                  >
+                    <span className="chat-room-icon" aria-hidden="true">
+                      <RoomIcon size={18} />
+                    </span>
+                    <span className="chat-room-body">
+                      <span className="chat-room-name">{roomMeta.label}</span>
+                      <span className="chat-room-desc">{roomMeta.description}</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
 
-        <div
-          className="h-[min(62vh,640px)] min-h-80 space-y-4 overflow-y-auto p-4 sm:p-6"
-          aria-live="polite"
-          aria-label="Mensajes del chat"
+        <section
+          className="chat-conversation"
+          aria-label={`Conversación: ${activeRoomMeta.label}`}
         >
-          {messagesQuery.isLoading && (
-            <div className="space-y-4" aria-label="Loading messages" role="status">
-              {[0, 1, 2, 3].map((index) => (
+          <header className="chat-pane-head">
+            <span className="chat-pane-icon" aria-hidden="true">
+              <ActiveRoomIcon size={18} />
+            </span>
+            <div className="chat-pane-heading">
+              <h2 className="chat-pane-title">{activeRoomMeta.label}</h2>
+              <p className="chat-pane-desc">{activeRoomMeta.description}</p>
+            </div>
+          </header>
+
+          <div
+            className="chat-history"
+            aria-live="polite"
+            aria-label="Mensajes del chat"
+          >
+            {messagesQuery.isLoading && (
+              <div className="chat-skel-group" aria-label="Loading messages" role="status">
+                {[0, 1, 2, 3].map((index) => (
+                  <article
+                    key={index}
+                    className={index % 2 === 0 ? "chat-skel chat-skel-other" : "chat-skel chat-skel-own"}
+                  >
+                    <div className="chat-skel-bubble">
+                      <div
+                        className={`chat-skel-line mc-skeleton ${index % 2 === 0 ? "chat-skel-meta" : "chat-skel-meta chat-skel-meta-own"}`}
+                      />
+                      <div
+                        className={`chat-skel-line mc-skeleton chat-skel-main ${index % 2 === 0 ? "" : "chat-skel-main-own"}`}
+                      />
+                      <div className="chat-skel-line mc-skeleton chat-skel-extra" />
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+
+            {messagesQuery.isError && (
+              <p role="alert" className="chat-load-error">
+                No se pudieron cargar los mensajes. Intenta actualizar el chat.
+              </p>
+            )}
+
+            {!messagesQuery.isLoading && !messagesQuery.isError && messages.length === 0 && (
+              <div className="chat-empty">
+                <MessageCircle size={32} className="chat-empty-icon" aria-hidden="true" />
+                <p className="chat-empty-title">No messages yet</p>
+                <p className="chat-empty-note">Start the conversation.</p>
+              </div>
+            )}
+
+            {messages.map((message) => {
+              const isOwnMessage = message.author_id === user?.id;
+              return (
                 <article
-                  key={index}
-                  className={index % 2 === 0 ? "mr-auto max-w-[88%]" : "ml-auto max-w-[88%]"}
+                  key={message.id}
+                  className={isOwnMessage ? "chat-msg chat-msg-own" : "chat-msg chat-msg-other"}
                 >
-                  <div className="rounded-2xl bg-[var(--mc-panel-2)] p-4">
-                    <div
-                      className={`mc-skeleton h-3 rounded-full bg-[var(--mc-line)] ${index % 2 === 0 ? "w-32" : "ml-auto w-28"}`}
-                    />
-                    <div
-                      className={`mc-skeleton mt-3 h-4 rounded-full ${index % 2 === 0 ? "w-3/4" : "w-2/3"}`}
-                    />
-                    <div className="mc-skeleton mt-2 h-4 w-1/2 rounded-full" />
+                  <div className={isOwnMessage ? "chat-bubble chat-bubble-own" : "chat-bubble"}>
+                    <div className="chat-msg-head">
+                      <span className="chat-author">{message.author_name}</span>
+                      <span className={isOwnMessage ? "chat-role-chip chat-role-chip-own" : "chat-role-chip"}>
+                        {roleLabel(message.author_role)}
+                      </span>
+                      <time
+                        dateTime={message.created_at}
+                        className={isOwnMessage ? "chat-time chat-time-own" : "chat-time"}
+                      >
+                        {formatTime(message.created_at)}
+                      </time>
+                    </div>
+                    <p className="chat-msg-content">
+                      {message.content}
+                    </p>
                   </div>
                 </article>
-              ))}
-            </div>
-          )}
+              );
+            })}
+            <div ref={messagesEndRef} />
+          </div>
 
-          {messagesQuery.isError && (
-            <p role="alert" className="rounded-lg bg-red-500/10 p-3 text-sm text-red-300">
-              No se pudieron cargar los mensajes. Intenta actualizar el chat.
-            </p>
-          )}
-
-          {!messagesQuery.isLoading && !messagesQuery.isError && messages.length === 0 && (
-            <div className="flex h-full flex-col items-center justify-center text-center">
-              <MessageCircle size={32} className="text-[var(--mc-line)]" />
-              <p className="mt-3 font-medium text-[var(--mc-text)]">No messages yet</p>
-              <p className="mt-1 text-sm text-[var(--mc-muted)]">Start the conversation.</p>
-            </div>
-          )}
-
-          {messages.map((message) => {
-            const isOwnMessage = message.author_id === user?.id;
-            return (
-              <article
-                key={message.id}
-                className={isOwnMessage ? "ml-auto max-w-[88%]" : "mr-auto max-w-[88%]"}
+          <form onSubmit={handleSubmit} className="chat-composer">
+            <label className="sr-only" htmlFor="chat-message">
+              Escribe un mensaje
+            </label>
+            <textarea
+              id="chat-message"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              maxLength={2000}
+              rows={2}
+              placeholder="Escribe un mensaje…"
+              className="chat-input"
+            />
+            <div className="chat-composer-bar">
+              <span className="chat-composer-count">{draft.length} / 2000</span>
+              <button
+                type="submit"
+                disabled={!draft.trim() || sendMessage.isPending}
+                className="chat-send"
               >
-                <div className={
-                  isOwnMessage
-                    ? "rounded-2xl rounded-br-md bg-[var(--mc-action)] px-4 py-3 text-[var(--mc-action-ink)]"
-                    : "rounded-2xl rounded-bl-md bg-[var(--mc-panel-2)] px-4 py-3 text-[var(--mc-text)]"
-                }>
-                  <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="text-sm font-semibold">{message.author_name}</span>
-                    <span className={
-                      isOwnMessage
-                        ? "rounded-full bg-black/15 px-2 py-0.5 text-xs text-[var(--mc-action-ink)]"
-                        : "rounded-full bg-[var(--mc-panel)] px-2 py-0.5 text-xs text-[var(--mc-muted)]"
-                    }>
-                      {roleLabel(message.author_role)}
-                    </span>
-                    <time
-                      dateTime={message.created_at}
-                      className={isOwnMessage ? "ml-auto text-xs text-[var(--mc-action-ink)]/80" : "ml-auto text-xs text-[var(--mc-muted)]"}
-                    >
-                      {formatTime(message.created_at)}
-                    </time>
-                  </div>
-                  <p className="whitespace-pre-wrap break-words text-sm leading-6">
-                    {message.content}
-                  </p>
-                </div>
-              </article>
-            );
-          })}
-          <div ref={messagesEndRef} />
-        </div>
-
-        <form onSubmit={handleSubmit} className="flex items-end gap-3 border-t border-[var(--mc-line)] p-3 sm:p-4">
-          <label className="sr-only" htmlFor="chat-message">
-            Escribe un mensaje
-          </label>
-          <textarea
-            id="chat-message"
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            maxLength={2000}
-            rows={2}
-            placeholder="Escribe un mensaje…"
-            className="max-h-32 min-h-12 flex-1 resize-y rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel-2)] px-4 py-3 text-sm text-[var(--mc-text)] outline-none placeholder:text-[var(--mc-muted)] focus:border-[var(--mc-accent)] focus:ring-2 focus:ring-[var(--mc-accent)]/20"
-          />
-          <button
-            type="submit"
-            disabled={!draft.trim() || sendMessage.isPending}
-            className="inline-flex h-12 items-center gap-2 rounded-xl bg-[var(--mc-action)] px-4 text-sm font-semibold text-[var(--mc-action-ink)] hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Send size={16} />
-            <span className="hidden sm:inline">Enviar</span>
-          </button>
-        </form>
-        {sendMessage.isError && (
-          <p role="alert" className="px-4 pb-4 text-sm text-red-300">
-            Could not send the message. Please try again.
-          </p>
-        )}
+                <Send size={16} aria-hidden="true" />
+                <span className="chat-send-label">Enviar</span>
+              </button>
+            </div>
+            {sendMessage.isError && (
+              <p role="alert" className="chat-send-error">
+                Could not send the message. Please try again.
+              </p>
+            )}
+          </form>
+        </section>
       </div>
     </section>
   );
