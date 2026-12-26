@@ -1,18 +1,30 @@
-
 import {
   Menu,
+  X,
   LogOut,
   UserRound,
+  BriefcaseBusiness,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+
+import type { RefObject } from "react";
 
 import { useAuth } from "../../features/auth/hooks/useAuth";
 
 interface HeaderProps {
   onMenuClick: () => void;
+  isMenuOpen: boolean;
+  menuButtonRef: RefObject<HTMLButtonElement | null>;
 }
 
-export default function Header({ onMenuClick }: HeaderProps) {
+// Workspace masthead: brand, account identity and sign-out. The compact
+// navigation toggle lives here on phones; the horizontal navigation band is
+// rendered by AppLayout below this masthead.
+export default function Header({
+  onMenuClick,
+  isMenuOpen,
+  menuButtonRef,
+}: HeaderProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -26,39 +38,46 @@ export default function Header({ onMenuClick }: HeaderProps) {
   }
 
   return (
-    <header className="flex h-16 items-center justify-between border-b border-[var(--mc-line)] bg-[var(--mc-panel)] px-4 sm:px-6">
-      <div className="flex items-center gap-3">
+    <div className="ws-masthead">
+      <div className="ws-masthead-left">
         <button
           type="button"
+          ref={menuButtonRef}
           onClick={onMenuClick}
-          aria-label="Open navigation"
-          className="rounded-lg p-2 text-[var(--mc-muted)] hover:bg-[var(--mc-panel-2)] hover:text-[var(--mc-text)] lg:hidden"
+          aria-expanded={isMenuOpen}
+          aria-controls="ws-compact-menu"
+          aria-label={isMenuOpen ? "Close navigation" : "Open navigation"}
+          className="ws-menu-button"
         >
-          <Menu size={21} />
+          {isMenuOpen ? (
+            <X size={20} aria-hidden="true" />
+          ) : (
+            <Menu size={20} aria-hidden="true" />
+          )}
         </button>
 
-        <div>
-          <p className="text-sm font-semibold text-[var(--mc-text)]">
-            Workspace
-          </p>
-          <p className="hidden text-xs text-[var(--mc-muted)] sm:block">
-            Case Management Platform
-          </p>
+        <div className="ws-brand">
+          <span className="ws-brand-mark" aria-hidden="true">
+            <BriefcaseBusiness size={18} />
+          </span>
+
+          <span className="ws-brand-text">
+            <span className="ws-brand-title">Case Management</span>
+            <span className="ws-brand-sub">Case Management Platform</span>
+          </span>
         </div>
       </div>
 
-      <div className="flex items-center gap-3 sm:gap-5">
-        <div className="hidden text-right sm:block">
-          <p className="text-sm font-medium text-[var(--mc-text)]">
-            {user.full_name}
-          </p>
-          <p className="text-xs text-[var(--mc-muted)]">
-            {user.role}
-          </p>
-        </div>
+      <div className="ws-masthead-right">
+        <div className="ws-identity">
+          <span className="ws-identity-avatar" aria-hidden="true">
+            <UserRound size={18} />
+          </span>
 
-        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--mc-active)] text-[var(--mc-accent)]">
-          <UserRound size={19} />
+          <span className="ws-identity-text">
+            <span className="ws-identity-name">{user.full_name}</span>
+            <span className="ws-identity-role">{user.role}</span>
+          </span>
         </div>
 
         <button
@@ -66,11 +85,11 @@ export default function Header({ onMenuClick }: HeaderProps) {
           onClick={handleLogout}
           title="Sign out"
           aria-label="Sign out"
-          className="rounded-lg p-2 text-[var(--mc-muted)] transition hover:bg-[#33211e] hover:text-[#ffc2b8]"
+          className="ws-signout"
         >
-          <LogOut size={19} />
+          <LogOut size={18} aria-hidden="true" />
         </button>
       </div>
-    </header>
+    </div>
   );
 }

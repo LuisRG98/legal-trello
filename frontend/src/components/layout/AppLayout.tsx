@@ -1,38 +1,291 @@
+import { useEffect, useRef, useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
+import {
+  LayoutDashboard,
+  FolderKanban,
+  MessageCircle,
+  Users,
+  ChartNoAxesCombined,
+  FileSearch,
+  Building2,
+  ChevronDown,
+} from "lucide-react";
 
-import { useState } from "react";
-import { Outlet } from "react-router-dom";
+import type { LucideIcon } from "lucide-react";
 
-import Sidebar from "./Sidebar";
 import Header from "./Header";
 import { useAuth } from "../../features/auth/hooks/useAuth";
+import type { UserRole } from "../../features/auth/types/auth.types";
+import "./workspace-shell.css";
+
+interface NavigationChild {
+  label: string;
+  path: string;
+  end?: boolean;
+}
+
+interface NavigationItem {
+  label: string;
+  path: string;
+  icon: LucideIcon;
+  allowedRoles: UserRole[];
+  end?: boolean;
+  children?: NavigationChild[];
+}
+
+// Same destinations, role gates and product copy as the previous sidebar.
+const navigationItems: NavigationItem[] = [
+  {
+    label: "Dashboard",
+    path: "/",
+    icon: LayoutDashboard,
+    allowedRoles: ["SALES", "MANAGER", "ADMIN"],
+    end: true,
+  },
+  {
+    label: "Cases",
+    path: "/cases",
+    icon: FolderKanban,
+    allowedRoles: ["SALES", "MANAGER", "ADMIN"],
+  },
+  {
+    label: "Document Search",
+    path: "/document-search",
+    icon: FileSearch,
+    allowedRoles: ["MANAGER", "ADMIN"],
+  },
+  {
+    label: "Chat",
+    path: "/chat",
+    icon: MessageCircle,
+    allowedRoles: ["SALES", "MANAGER", "ADMIN"],
+  },
+  {
+    label: "Clinics and Law Firms",
+    path: "/organizations",
+    icon: Building2,
+    allowedRoles: ["ADMIN"],
+  },
+  {
+    label: "Users",
+    path: "/users",
+    icon: Users,
+    allowedRoles: ["ADMIN"],
+  },
+  {
+    label: "Reports",
+    path: "/reports",
+    icon: ChartNoAxesCombined,
+    allowedRoles: ["MANAGER", "ADMIN"],
+    children: [
+      { label: "Cases by User", path: "/reports", end: true },
+      { label: "Clinics and Law Firms", path: "/reports/referrals", end: true },
+    ],
+  },
+];
+
+type NavVariant = "band" | "compact";
+
+interface NavItemProps {
+  item: NavigationItem;
+  variant: NavVariant;
+  onNavigate: () => void;
+}
+
+function PlainNavItem({ item, variant, onNavigate }: NavItemProps) {
+  const Icon = item.icon;
+  const modifier =
+    variant === "compact" ? " ws-nav-link--compact" : "";
+
+  return (
+    <NavLink
+      to={item.path}
+      end={item.end}
+      onClick={onNavigate}
+      className={({ isActive }) =>
+        `ws-nav-link${modifier}${isActive ? " is-active" : ""}`
+      }
+    >
+      <Icon size={18} aria-hidden="true" />
+      <span>{item.label}</span>
+    </NavLink>
+  );
+}
+
+function ReportsNavItem({ item, variant, onNavigate }: NavItemProps) {
+  const [openBy, setOpenBy] = useState<"hover" | "activation" | null>(null);
+  const isOpen = openBy !== null;
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const location = useLocation();
+
+  const children = item.children ?? [];
+  const isHierarchyActive =
+    location.pathname === item.path ||
+    location.pathname.startsWith(`${item.path}/`);
+
+  const close = () => {
+    setOpenBy(null);
+    onNavigate();
+  };
+
+  const Icon = item.icon;
+  const isBand = variant === "band";
+  const itemModifier = isBand ? "" : " ws-nav-item--compact";
+  const triggerModifier = isBand ? "" : " ws-nav-trigger--compact";
+
+  return (
+    <div
+      className={`ws-nav-item${itemModifier}`}
+      onMouseEnter={isBand ? () => setOpenBy((current) => current ?? "hover") : undefined}
+      onMouseLeave={isBand ? () => setOpenBy((current) => current === "hover" ? null : current) : undefined}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpenBy(null);
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !isOpen) return;
+        event.stopPropagation();
+        setOpenBy(null);
+        triggerRef.current?.focus();
+      }}
+    >
+      <button
+        type="button"
+        ref={triggerRef}
+        onClick={() => setOpenBy((current) => current === "activation" ? null : "activation")}
+        aria-expanded={isOpen}
+        className={`ws-nav-trigger${triggerModifier}${
+          isHierarchyActive ? " is-active" : ""
+        }`}
+      >
+        <Icon size={18} aria-hidden="true" />
+        <span>{item.label}</span>
+        <ChevronDown
+          size={15}
+          aria-hidden="true"
+          className={`ws-chevron${isOpen ? " ws-chevron--open" : ""}`}
+        />
+      </button>
+
+      {isOpen && (
+        <div
+          className={`mc-fade-in ${isBand ? "ws-nav-panel" : "ws-submenu"}`}
+        >
+          {children.map((child) => (
+            <NavLink
+              key={child.path}
+              to={child.path}
+              end={child.end}
+              onClick={close}
+              className={({ isActive }) =>
+                `ws-nav-sublink${isActive ? " is-active" : ""}`
+              }
+            >
+              {child.label}
+            </NavLink>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function NavItem({ item, variant, onNavigate }: NavItemProps) {
+  if (item.children?.length) {
+    return (
+      <ReportsNavItem
+        item={item}
+        variant={variant}
+        onNavigate={onNavigate}
+      />
+    );
+  }
+
+  return (
+    <PlainNavItem item={item} variant={variant} onNavigate={onNavigate} />
+  );
+}
 
 export default function AppLayout() {
   const { user } = useAuth();
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+
+  // Escape closes the compact menu and returns focus to its toggle.
+  useEffect(() => {
+    if (!isMenuOpen) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isMenuOpen]);
 
   if (!user) {
     return null;
   }
 
-  return (
-    <div className="flex min-h-screen bg-[var(--mc-bg)]">
-      <Sidebar
-        role={user.role}
-        isOpen={isSidebarOpen}
-        onClose={() => setIsSidebarOpen(false)}
-      />
+  const visibleItems = navigationItems.filter((item) =>
+    item.allowedRoles.includes(user.role),
+  );
 
-      <div className="flex min-w-0 flex-1 flex-col">
+  const closeMenu = () => setIsMenuOpen(false);
+
+  return (
+    <div className="ws-shell">
+      <header className="ws-header">
         <Header
-          onMenuClick={() => setIsSidebarOpen(true)}
+          onMenuClick={() => setIsMenuOpen((open) => !open)}
+          isMenuOpen={isMenuOpen}
+          menuButtonRef={menuButtonRef}
         />
 
-        <main className="mc-fade-in flex-1 overflow-x-hidden p-4 sm:p-6 lg:p-8">
-          <div className="mx-auto w-full max-w-7xl">
-            <Outlet />
-          </div>
-        </main>
-      </div>
+        {isMenuOpen && (
+          <nav
+            id="ws-compact-menu"
+            aria-label="Workspace"
+            className="ws-compact-menu mc-fade-in"
+          >
+            {visibleItems.map((item) => (
+              <NavItem
+                key={item.path}
+                item={item}
+                variant="compact"
+                onNavigate={closeMenu}
+              />
+            ))}
+
+            <p className="ws-compact-footnote">Internal workspace</p>
+          </nav>
+        )}
+      </header>
+
+      <nav aria-label="Workspace" className="ws-nav">
+        <span className="ws-nav-label">Workspace</span>
+
+        <div className="ws-nav-list">
+          {visibleItems.map((item) => (
+            <NavItem
+              key={item.path}
+              item={item}
+              variant="band"
+              onNavigate={closeMenu}
+            />
+          ))}
+        </div>
+      </nav>
+
+      <main className="ws-main mc-fade-in">
+        <div className="ws-main-inner">
+          <Outlet />
+        </div>
+      </main>
     </div>
   );
 }

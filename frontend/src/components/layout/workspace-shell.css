@@ -1,0 +1,431 @@
+/* Workspace shell — full-width masthead + horizontal role-aware navigation band.
+   Tokens come from design/system.md (declared as --mc-* custom properties in
+   frontend/src/index.css). No new hues; motion reuses the .mc-fade-in primitive
+   and the global prefers-reduced-motion block declared in index.css. */
+
+/* ============ shell ============ */
+
+.ws-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--mc-bg);
+}
+
+/* ============ masthead ============ */
+
+.ws-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--mc-panel);
+  border-bottom: 1px solid var(--mc-line);
+}
+
+.ws-masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 16px;
+}
+
+.ws-masthead-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ws-masthead-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Compact menu toggle: mobile only; the horizontal band takes over at >=640px. */
+.ws-menu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mc-muted);
+  cursor: pointer;
+}
+
+.ws-menu-button:hover {
+  background: var(--mc-panel-2);
+  color: var(--mc-text);
+}
+
+/* The band owns navigation at >=640px, so the toggle would be a dead control
+   there: hide it instead of leaving it clickable with a hidden menu. */
+@media (min-width: 640px) {
+  .ws-menu-button {
+    display: none;
+  }
+}
+
+.ws-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ws-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--mc-active);
+  color: var(--mc-accent);
+}
+
+.ws-brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ws-brand-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--mc-text);
+  white-space: nowrap;
+}
+
+.ws-brand-sub {
+  font-size: 11px;
+  color: var(--mc-muted);
+  white-space: nowrap;
+}
+
+/* ============ account identity ============ */
+
+.ws-identity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ws-identity-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--mc-active);
+  color: var(--mc-accent);
+}
+
+.ws-identity-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.ws-identity-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mc-text);
+  white-space: nowrap;
+}
+
+.ws-identity-role {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mc-muted);
+  white-space: nowrap;
+}
+
+/* Only the identity text compresses on phones; the sign-out control stays. */
+@media (max-width: 639px) {
+  .ws-identity-text {
+    display: none;
+  }
+
+  .ws-brand-title,
+  .ws-brand-sub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 360px) {
+  .ws-masthead {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+
+  .ws-masthead-right {
+    gap: 2px;
+  }
+}
+
+
+.ws-signout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mc-muted);
+  cursor: pointer;
+}
+
+.ws-signout:hover {
+  background: var(--mc-panel-2);
+  color: var(--mc-action);
+}
+
+/* ============ navigation band (>=640px) ============ */
+
+.ws-nav {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  padding: 0 12px;
+  background: var(--mc-panel);
+  border-bottom: 1px solid var(--mc-line);
+}
+
+/* Below 640px the compact menu replaces the band; nothing is hidden at
+   intermediate widths: the band wraps to extra rows instead of scrolling
+   horizontally, because a scroll container would clip the Reports dropdown. */
+@media (max-width: 639px) {
+  .ws-nav {
+    display: none;
+  }
+}
+
+.ws-nav-label {
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mc-muted);
+  white-space: nowrap;
+}
+
+/* No overflow-x here on purpose: overflow-x: auto forces overflow-y to auto
+   too, which would clip the absolutely positioned .ws-nav-panel. The list
+   wraps instead, keeping every destination visible and the dropdown overlaying
+   the page. */
+.ws-nav-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 2px 4px;
+  min-width: 0;
+}
+
+.ws-nav-item {
+  position: relative;
+  display: flex;
+}
+
+.ws-nav-link,
+.ws-nav-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mc-muted);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ws-nav-link:hover,
+.ws-nav-trigger:hover {
+  background: var(--mc-panel-2);
+  color: var(--mc-text);
+}
+
+/* Active route and current route hierarchy: the Reports trigger stays marked
+   while any of its subroutes is open. */
+.ws-nav-link.is-active,
+.ws-nav-trigger.is-active {
+  color: var(--mc-accent);
+  border-bottom-color: var(--mc-accent);
+}
+
+.ws-chevron {
+  transition: transform 0.2s ease;
+}
+
+.ws-chevron--open {
+  transform: rotate(180deg);
+}
+
+/* Reports dropdown panel: pointer (hover/click) and keyboard reachable. */
+.ws-nav-panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 40;
+  min-width: 224px;
+  padding: 6px;
+  background: var(--mc-panel);
+  border: 1px solid var(--mc-line);
+  border-radius: 10px;
+}
+
+.ws-nav-sublink {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--mc-muted);
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.ws-nav-sublink:hover {
+  background: var(--mc-panel-2);
+  color: var(--mc-text);
+}
+
+.ws-nav-sublink.is-active {
+  background: var(--mc-active);
+  color: var(--mc-accent);
+}
+
+/* ============ compact menu (<640px) ============ */
+
+.ws-compact-menu {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 56px);
+  max-height: calc(100dvh - 56px);
+  overflow-y: auto;
+  padding: 8px 12px 12px;
+  border-top: 1px solid var(--mc-line);
+  background: var(--mc-panel);
+}
+
+@media (min-width: 640px) {
+  .ws-compact-menu {
+    display: none;
+  }
+}
+
+.ws-nav-item--compact {
+  position: static;
+}
+
+.ws-nav-link--compact,
+.ws-nav-trigger--compact {
+  width: 100%;
+  min-height: 44px;
+  border-bottom-color: transparent;
+  border-radius: 8px;
+  justify-content: flex-start;
+}
+
+.ws-nav-link--compact.is-active,
+.ws-nav-trigger--compact.is-active {
+  background: var(--mc-active);
+  border-bottom-color: transparent;
+}
+
+.ws-nav-trigger--compact .ws-chevron {
+  margin-left: auto;
+}
+
+.ws-compact-footnote {
+  margin: 8px 0 0;
+  padding: 0 12px;
+  font-size: 11px;
+  color: var(--mc-muted);
+  opacity: 0.7;
+}
+
+/* Inline sub-list for Reports inside the compact menu. */
+.ws-submenu {
+  display: flex;
+  flex-direction: column;
+  margin: 2px 0 4px 14px;
+  padding-left: 10px;
+  border-left: 1px solid var(--mc-line);
+}
+
+/* ============ main content ============ */
+
+/* Same sizing contract as the previous shell: page-level scrolling and the
+   horizontal clip are preserved so the Cases Operations Dock keeps its sticky
+   scroll and the report print boundaries stay intact. */
+.ws-main {
+  flex: 1;
+  min-width: 0;
+  overflow-x: hidden;
+  padding: 16px;
+}
+
+@media (min-width: 640px) {
+  .ws-main {
+    padding: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ws-main {
+    padding: 32px;
+  }
+}
+
+.ws-main-inner {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 80rem;
+}
+
+/* ============ focus visibility ============ */
+
+.ws-shell :is(.ws-nav-link, .ws-nav-trigger, .ws-nav-sublink, .ws-menu-button, .ws-signout):focus-visible {
+  outline: 2px solid var(--mc-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ============ print ============ */
+
+/* Shell chrome never reaches paper; #printable-report keeps its own
+   boundaries from index.css. */
+@media print {
+  .ws-header,
+  .ws-nav {
+    display: none !important;
+  }
+}
