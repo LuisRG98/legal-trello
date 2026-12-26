@@ -1,0 +1,124 @@
+/*
+ * Users workspace composition (Mint/Coral redesign, T4).
+ * Uses only `--mc-*` tokens from frontend/src/index.css (see design/system.md);
+ * no new hues. Scoped `usr-` prefix so this page never depends on shared shell
+ * classes. Radii match the app's existing rounded-lg/xl scale.
+ */
+
+.usr {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Masthead: names the workspace and hosts the primary action. */
+
+.usr-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.usr-heading-copy {
+  max-width: 46rem;
+}
+
+.usr-eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mc-accent);
+}
+
+.usr-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-top: 0.375rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--mc-text);
+}
+
+.usr-title > svg {
+  flex-shrink: 0;
+  color: var(--mc-accent);
+}
+
+.usr-subtitle {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--mc-muted);
+}
+
+/*
+ * Directory pulse: the three counters become one slim strip above the
+ * directory instead of three generic stat cards.
+ */
+
+.usr-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.usr-stat {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--mc-line);
+  border-radius: 10px;
+  background: var(--mc-panel);
+}
+
+.usr-stat > svg {
+  flex-shrink: 0;
+}
+
+.usr-stat-label {
+  font-size: 0.75rem;
+  color: var(--mc-muted);
+}
+
+.usr-stat-value {
+  margin-top: 0.125rem;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--mc-text);
+}
+
+/*
+ * Modal dialogs: a native <dialog> opened with showModal() provides the
+ * focus trap, keeps the background inert (pointer, keyboard and assistive
+ * tech) and turns Escape into a cancel event — the same pattern as
+ * CaseUploadDrawer — and the opener regains focus on close. The scrim
+ * matches the previous `bg-black/60` wrapper.
+ */
+
+.usr-dialog {
+  width: min(calc(100% - 2rem), var(--usr-dialog-max-width, 36rem));
+  max-height: calc(100% - 2rem);
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+}
+
+.usr-dialog--compact {
+  --usr-dialog-max-width: 32rem;
+}
+
+.usr-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+@media (max-width: 720px) {
+  .usr-stats {
+    grid-template-columns: 1fr;
+  }
+}

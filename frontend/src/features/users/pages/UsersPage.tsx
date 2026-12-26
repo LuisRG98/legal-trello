@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import {
   useMutation,
@@ -27,6 +27,8 @@ import {
 
 import type { UserRole } from "../types/user.types";
 import { useAuth } from "../../auth/hooks/useAuth";
+
+import "./users-workspace.css";
 
 const ROLE_LABELS: Record<UserRole, string> = {
   ADMIN: "Administrator",
@@ -82,14 +84,51 @@ function CreateUserModal({
   onCreate,
   isCreating,
   error,
+  fallbackFocusRef,
 }: {
   onClose: () => void;
   onCreate: (payload: CreateUserPayload) => void;
   isCreating: boolean;
   error: string;
+  fallbackFocusRef: { current: HTMLElement | null };
 }) {
   const [form, setForm] = useState<CreateUserPayload>(EMPTY_FORM);
   const [showPassword, setShowPassword] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const previouslyFocusedRef = useRef<HTMLElement | null>(null);
+
+  // Open as a native modal dialog: showModal() provides the focus trap and
+  // keeps the background inert. The opener regains focus on close; when it
+  // was removed meanwhile, the Create user button is the fallback target.
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    const fallbackTrigger = fallbackFocusRef.current;
+
+    previouslyFocusedRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    dialog.showModal();
+    dialog.querySelector<HTMLElement>("input")?.focus();
+
+    return () => {
+      if (dialog.open) dialog.close();
+
+      const opener = previouslyFocusedRef.current;
+      if (opener && opener.isConnected) opener.focus();
+      else fallbackTrigger?.focus();
+      previouslyFocusedRef.current = null;
+    };
+  }, [fallbackFocusRef]);
+
+  // Escape reaches the dialog as a cancel event; route it through the same
+  // guard as the visible close affordances so a pending create is never lost.
+  const handleCancel = (event: React.SyntheticEvent<HTMLDialogElement>) => {
+    event.preventDefault();
+
+    if (!isCreating) onClose();
+  };
 
   const updateField = <K extends keyof CreateUserPayload>(
     field: K,
@@ -113,8 +152,11 @@ function CreateUserModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/60 p-4">
-      <div className="my-auto w-full max-w-xl mc-fade-in rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] shadow-2xl">
+    <dialog
+      ref={dialogRef}
+      className="usr-dialog mc-fade-in rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] shadow-2xl"
+      onCancel={handleCancel}
+    >
         <div className="flex items-center justify-between border-b border-[var(--mc-line)] px-6 py-5">
           <div>
             <h2 className="text-lg font-bold text-[var(--mc-text)]">
@@ -156,6 +198,7 @@ function CreateUserModal({
                 updateField("full_name", event.target.value)
               }
               placeholder="John Smith"
+              autoFocus
               className="w-full rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel-2)] px-4 py-3 text-sm text-[var(--mc-text)] outline-none focus:border-[var(--mc-accent)] focus:ring-2 focus:ring-[var(--mc-accent)]/20"
             />
           </div>
@@ -308,8 +351,7 @@ function CreateUserModal({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </dialog>
   );
 }
 
@@ -319,18 +361,55 @@ function EditUserModal({
   onSave,
   isSaving,
   error,
+  fallbackFocusRef,
 }: {
   user: ManagedUser;
   onClose: () => void;
   onSave: (payload: UpdateUserProfilePayload) => void;
   isSaving: boolean;
   error: string;
+  fallbackFocusRef: { current: HTMLElement | null };
 }) {
   const [form, setForm] = useState<UpdateUserProfilePayload>({
     full_name: user.full_name,
     email: user.email,
     nickname: user.nickname,
   });
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const previouslyFocusedRef = useRef<HTMLElement | null>(null);
+
+  // Open as a native modal dialog: showModal() provides the focus trap and
+  // keeps the background inert. The opener regains focus on close; when it
+  // was removed meanwhile, the Create user button is the fallback target.
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    const fallbackTrigger = fallbackFocusRef.current;
+
+    previouslyFocusedRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    dialog.showModal();
+    dialog.querySelector<HTMLElement>("input")?.focus();
+
+    return () => {
+      if (dialog.open) dialog.close();
+
+      const opener = previouslyFocusedRef.current;
+      if (opener && opener.isConnected) opener.focus();
+      else fallbackTrigger?.focus();
+      previouslyFocusedRef.current = null;
+    };
+  }, [fallbackFocusRef]);
+
+  // Escape reaches the dialog as a cancel event; onClose itself still guards
+  // against closing while a save is pending.
+  const handleCancel = (event: React.SyntheticEvent<HTMLDialogElement>) => {
+    event.preventDefault();
+
+    onClose();
+  };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -342,8 +421,11 @@ function EditUserModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/60 p-4">
-      <div className="my-auto w-full max-w-xl mc-fade-in rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] shadow-2xl">
+    <dialog
+      ref={dialogRef}
+      className="usr-dialog mc-fade-in rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] shadow-2xl"
+      onCancel={handleCancel}
+    >
         <div className="flex items-center justify-between border-b border-[var(--mc-line)] px-6 py-5">
           <div>
             <h2 className="text-lg font-bold text-[var(--mc-text)]">Edit user</h2>
@@ -376,6 +458,7 @@ function EditUserModal({
               value={form.full_name}
               onChange={(event) => setForm((current) => ({ ...current, full_name: event.target.value }))}
               className="w-full rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel-2)] px-4 py-3 text-sm text-[var(--mc-text)] outline-none focus:border-[var(--mc-accent)] focus:ring-2 focus:ring-[var(--mc-accent)]/20"
+              autoFocus
             />
           </div>
 
@@ -434,8 +517,7 @@ function EditUserModal({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </dialog>
   );
 }
 
@@ -443,12 +525,49 @@ function TemporaryPasswordModal({
   password,
   expiresInMinutes,
   onClose,
+  fallbackFocusRef,
 }: {
   password: string;
   expiresInMinutes: number;
   onClose: () => void;
+  fallbackFocusRef: { current: HTMLElement | null };
 }) {
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const previouslyFocusedRef = useRef<HTMLElement | null>(null);
+
+  // Open as a native modal dialog: showModal() provides the focus trap and
+  // keeps the background inert. The opener regains focus on close; when it
+  // was removed meanwhile, the Create user button is the fallback target.
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    const fallbackTrigger = fallbackFocusRef.current;
+
+    previouslyFocusedRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    dialog.showModal();
+    dialog.querySelector<HTMLElement>("button")?.focus();
+
+    return () => {
+      if (dialog.open) dialog.close();
+
+      const opener = previouslyFocusedRef.current;
+      if (opener && opener.isConnected) opener.focus();
+      else fallbackTrigger?.focus();
+      previouslyFocusedRef.current = null;
+    };
+  }, [fallbackFocusRef]);
+
+  // Escape reaches the dialog as a cancel event, mirroring the visible
+  // close affordance.
+  const handleCancel = (event: React.SyntheticEvent<HTMLDialogElement>) => {
+    event.preventDefault();
+
+    onClose();
+  };
 
   const copyPassword = async () => {
     try {
@@ -460,8 +579,11 @@ function TemporaryPasswordModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto bg-black/60 p-4">
-      <div className="my-auto w-full max-w-lg mc-fade-in rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] shadow-2xl">
+    <dialog
+      ref={dialogRef}
+      className="usr-dialog usr-dialog--compact mc-fade-in rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] shadow-2xl"
+      onCancel={handleCancel}
+    >
         <div className="border-b border-[var(--mc-line)] px-6 py-5">
           <h2 className="text-lg font-bold text-[var(--mc-text)]">
             Temporary password generated
@@ -510,14 +632,14 @@ function TemporaryPasswordModal({
             </button>
           </div>
         </div>
-      </div>
-    </div>
+    </dialog>
   );
 }
 
 export default function UsersPage() {
   const queryClient = useQueryClient();
   const { user: currentUser } = useAuth();
+  const createUserButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("ALL");
@@ -643,7 +765,7 @@ export default function UsersPage() {
     },
   });
 
-  const users = usersQuery.data ?? [];
+  const users = useMemo(() => usersQuery.data ?? [], [usersQuery.data]);
 
   const filteredUsers = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
@@ -745,22 +867,23 @@ export default function UsersPage() {
 
   return (
     <section className="mc-fade-in space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <Users className="text-[var(--mc-accent)]" size={25} />
-            <h1 className="text-2xl font-bold text-[var(--mc-text)]">
-              User Management
-            </h1>
-          </div>
+      <header className="usr-heading">
+        <div className="usr-heading-copy">
+          <p className="usr-eyebrow">Administration</p>
 
-          <p className="mt-1 text-sm text-[var(--mc-muted)]">
+          <h1 className="usr-title">
+            <Users size={22} aria-hidden="true" />
+            User Management
+          </h1>
+
+          <p className="usr-subtitle">
             Create accounts and manage platform access.
           </p>
         </div>
 
         <button
           type="button"
+          ref={createUserButtonRef}
           onClick={() => {
             setCreateError("");
             setShowCreateModal(true);
@@ -770,37 +893,31 @@ export default function UsersPage() {
           <Plus size={18} />
           Create user
         </button>
-      </div>
+      </header>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] p-5">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-[var(--mc-muted)]">Total users</p>
-            <Users className="text-[var(--mc-accent)]" size={20} />
+      <div className="usr-stats">
+        <div className="usr-stat">
+          <Users className="text-[var(--mc-accent)]" size={20} aria-hidden="true" />
+          <div>
+            <p className="usr-stat-label">Total users</p>
+            <p className="usr-stat-value">{users.length}</p>
           </div>
-          <p className="mt-3 text-3xl font-bold text-[var(--mc-text)]">
-            {users.length}
-          </p>
         </div>
 
-        <div className="rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] p-5">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-[var(--mc-muted)]">Active users</p>
-            <UserCheck className="text-emerald-400" size={20} />
+        <div className="usr-stat">
+          <UserCheck className="text-emerald-400" size={20} aria-hidden="true" />
+          <div>
+            <p className="usr-stat-label">Active users</p>
+            <p className="usr-stat-value">{activeUsers}</p>
           </div>
-          <p className="mt-3 text-3xl font-bold text-[var(--mc-text)]">
-            {activeUsers}
-          </p>
         </div>
 
-        <div className="rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] p-5">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-[var(--mc-muted)]">Inactive users</p>
-            <UserX className="text-amber-400" size={20} />
+        <div className="usr-stat">
+          <UserX className="text-amber-400" size={20} aria-hidden="true" />
+          <div>
+            <p className="usr-stat-label">Inactive users</p>
+            <p className="usr-stat-value">{inactiveUsers}</p>
           </div>
-          <p className="mt-3 text-3xl font-bold text-[var(--mc-text)]">
-            {inactiveUsers}
-          </p>
         </div>
       </div>
 
@@ -1025,13 +1142,13 @@ export default function UsersPage() {
                             type="button"
                             disabled={statusMutation.isPending}
                             onClick={() => handleStatusChange(user)}
-                          className={`rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-50 ${
-                            user.is_active
-                              ? "bg-red-500/10 text-red-300 hover:bg-red-500/20"
-                              : "bg-emerald-500/10 text-emerald-300 hover:bg-emerald-400/20"
-                          }`}
-                        >
-                          {user.is_active ? "Deactivate" : "Activate"}
+                            className={`rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-50 ${
+                              user.is_active
+                                ? "bg-red-500/10 text-red-300 hover:bg-red-500/20"
+                                : "bg-emerald-500/10 text-emerald-300 hover:bg-emerald-400/20"
+                            }`}
+                          >
+                            {user.is_active ? "Deactivate" : "Activate"}
                           </button>
                         </div>
                       </td>
@@ -1135,6 +1252,7 @@ export default function UsersPage() {
         <TemporaryPasswordModal
           password={temporaryPasswordResult.temporary_password}
           expiresInMinutes={temporaryPasswordResult.expires_in_minutes}
+          fallbackFocusRef={createUserButtonRef}
           onClose={() => {
             setTemporaryPasswordResult(null);
             passwordResetMutation.reset();
@@ -1145,6 +1263,7 @@ export default function UsersPage() {
       {editingUser && (
         <EditUserModal
           user={editingUser}
+          fallbackFocusRef={createUserButtonRef}
           onClose={() => {
             if (!profileMutation.isPending) setEditingUser(null);
           }}
@@ -1160,6 +1279,7 @@ export default function UsersPage() {
           onCreate={handleCreate}
           isCreating={createMutation.isPending}
           error={createError}
+          fallbackFocusRef={createUserButtonRef}
         />
       )}
     </section>
