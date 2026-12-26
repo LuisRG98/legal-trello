@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
@@ -12,6 +11,7 @@ import {
 } from "lucide-react";
 
 import authService from "../services/authService";
+import AuthWorkspace from "../components/AuthWorkspace";
 
 const resetPasswordSchema = z
   .object({
@@ -91,39 +91,32 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[var(--mc-bg)] px-4 py-10">
-      <section className="mc-fade-in w-full max-w-md rounded-2xl border border-[var(--mc-line)] bg-[var(--mc-panel)] p-8 shadow-xl">
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--mc-active)] text-[var(--mc-accent)]">
-            {success ? (
-              <CheckCircle2 size={28} />
-            ) : (
-              <LockKeyhole size={28} />
-            )}
-          </div>
-
-          <h1 className="text-2xl font-bold text-[var(--mc-text)]">
-            {success
-              ? "Password updated"
-              : "Create a new password"}
-          </h1>
-
-          <p className="mt-2 text-sm text-[var(--mc-muted)]">
-            {success
-              ? "Your password has been changed successfully."
-              : "Choose a strong password for your account."}
-          </p>
-        </div>
-
-        {success ? (
-          <button
-            type="button"
-            onClick={() => navigate("/login", { replace: true })}
-            className="w-full rounded-lg bg-[var(--mc-action)] py-3 text-sm font-semibold text-[var(--mc-action-ink)] transition hover:brightness-105"
-          >
-            Go to login
-          </button>
-        ) : (
+    <AuthWorkspace
+      icon={success ? CheckCircle2 : LockKeyhole}
+      brand="Case Management"
+      eyebrow="Account recovery"
+      title={
+        success
+          ? "Password updated"
+          : "Create a new password"
+      }
+      lede={
+        success
+          ? "Your password has been changed successfully."
+          : "Choose a strong password for your account."
+      }
+      actionLabel="Password reset"
+    >
+      {success ? (
+        <button
+          type="button"
+          onClick={() => navigate("/login", { replace: true })}
+          className="w-full rounded-lg bg-[var(--mc-action)] py-3 text-sm font-semibold text-[var(--mc-action-ink)] transition hover:brightness-105"
+        >
+          Go to login
+        </button>
+      ) : (
+        <>
           <form
             onSubmit={handleSubmit(onSubmit)}
             className="space-y-5"
@@ -204,18 +197,18 @@ export default function ResetPasswordPage() {
                 : "Reset password"}
             </button>
           </form>
-        )}
 
-        <div className="mt-8 text-center">
-          <Link
-            to="/login"
-            className="inline-flex items-center gap-2 text-sm font-medium text-[var(--mc-accent)] hover:underline"
-          >
-            <ArrowLeft size={16} />
-            Back to login
-          </Link>
-        </div>
-      </section>
-    </main>
+          <div className="mt-8 text-center">
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-2 text-sm font-medium text-[var(--mc-accent)] hover:underline"
+            >
+              <ArrowLeft size={16} />
+              Back to login
+            </Link>
+          </div>
+        </>
+      )}
+    </AuthWorkspace>
   );
 }

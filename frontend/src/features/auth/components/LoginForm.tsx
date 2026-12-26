@@ -1,11 +1,10 @@
-
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
-import { BriefcaseBusiness, LockKeyhole, Mail } from "lucide-react";
+import { LockKeyhole, Mail } from "lucide-react";
 
 import { useAuth } from "../hooks/useAuth";
 
@@ -56,21 +55,7 @@ export default function LoginForm() {
   };
 
   return (
-    <div className="mc-fade-in w-full max-w-md rounded-2xl border border-[var(--mc-line)] bg-[var(--mc-panel)] p-8 shadow-xl">
-      <div className="mb-8 text-center">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--mc-active)] text-[var(--mc-accent)]">
-          <BriefcaseBusiness size={28} />
-        </div>
-
-        <h1 className="text-2xl font-bold text-[var(--mc-text)]">
-          Case Management
-        </h1>
-
-        <p className="mt-2 text-sm text-[var(--mc-muted)]">
-          Ingresa a tu cuenta para continuar
-        </p>
-      </div>
-
+    <>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         <div>
           <label
@@ -133,7 +118,7 @@ export default function LoginForm() {
             </p>
           )}
         </div>
-        
+
         <div className="flex justify-end">
           <Link
             to="/forgot-password"
@@ -161,9 +146,9 @@ export default function LoginForm() {
         </button>
       </form>
 
-      <p className="mt-8 text-center text-xs text-[var(--mc-muted)]">
+      <p className="aw-action-foot">
         Internal case management platform
       </p>
-    </div>
+    </>
   );
 }

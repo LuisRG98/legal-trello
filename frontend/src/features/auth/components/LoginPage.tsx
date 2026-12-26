@@ -1,22 +1,35 @@
-
 import { Navigate } from "react-router-dom";
+import { BriefcaseBusiness } from "lucide-react";
+
 import LoginForm from "./LoginForm";
+import AuthWorkspace from "./AuthWorkspace";
 import { useAuth } from "../hooks/useAuth";
+
+const workspacePoints = [
+  "Todos tus casos en un mismo lugar",
+  "Comunicación directa con tu equipo",
+  "Acceso seguro con tu cuenta",
+] as const;
 
 export default function LoginPage() {
   const { isAuthenticated, isLoading } = useAuth();
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--mc-bg)]">
-        <div className="mc-fade-in w-full max-w-md space-y-4 rounded-2xl border border-[var(--mc-line)] bg-[var(--mc-panel)] p-8">
-          <div className="mc-skeleton mx-auto h-14 w-14 rounded-2xl" />
-          <div className="mc-skeleton mx-auto h-6 w-44" />
+      <AuthWorkspace
+        icon={BriefcaseBusiness}
+        brand="Case Management"
+        eyebrow="Acceso"
+        title="Ingresa a tu cuenta para continuar"
+        actionLabel="Cargando inicio de sesión"
+      >
+        <div className="space-y-4" aria-hidden="true">
+          <div className="mc-skeleton h-12 w-full" />
           <div className="mc-skeleton h-12 w-full" />
           <div className="mc-skeleton h-12 w-full" />
           <div className="mc-skeleton h-12 w-full" />
         </div>
-      </div>
+      </AuthWorkspace>
     );
   }
 
@@ -25,8 +38,15 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[var(--mc-bg)] px-4 py-10">
+    <AuthWorkspace
+      icon={BriefcaseBusiness}
+      brand="Case Management"
+      eyebrow="Acceso"
+      title="Ingresa a tu cuenta para continuar"
+      points={workspacePoints}
+      actionLabel="Inicio de sesión"
+    >
       <LoginForm />
-    </main>
+    </AuthWorkspace>
   );
 }

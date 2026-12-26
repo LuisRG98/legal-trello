@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
@@ -8,6 +7,7 @@ import axios from "axios";
 import { ArrowLeft, Mail, Send } from "lucide-react";
 
 import authService from "../services/authService";
+import AuthWorkspace from "../components/AuthWorkspace";
 
 const forgotPasswordSchema = z.object({
   email: z
@@ -55,31 +55,23 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[var(--mc-bg)] px-4 py-10">
-      <section className="mc-fade-in w-full max-w-md rounded-2xl border border-[var(--mc-line)] bg-[var(--mc-panel)] p-8 shadow-xl">
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--mc-active)] text-[var(--mc-accent)]">
-            <Mail size={27} />
-          </div>
-
-          <h1 className="text-2xl font-bold text-[var(--mc-text)]">
-            Forgot password?
-          </h1>
-
-          <p className="mt-2 text-sm text-[var(--mc-muted)]">
-            Enter your email address and we will send you
-            instructions to reset your password.
-          </p>
+    <AuthWorkspace
+      icon={Mail}
+      brand="Case Management"
+      eyebrow="Account recovery"
+      title="Forgot password?"
+      lede="Enter your email address and we will send you instructions to reset your password."
+      actionLabel="Password recovery"
+    >
+      {successMessage ? (
+        <div
+          role="status"
+          className="rounded-lg border border-[var(--mc-line)] bg-[var(--mc-active)] p-4 text-sm text-[var(--mc-accent)]"
+        >
+          {successMessage}
         </div>
-
-        {successMessage ? (
-          <div
-            role="status"
-            className="rounded-lg border border-[var(--mc-line)] bg-[var(--mc-active)] p-4 text-sm text-[var(--mc-accent)]"
-          >
-            {successMessage}
-          </div>
-        ) : (
+      ) : (
+        <>
           <form
             onSubmit={handleSubmit(onSubmit)}
             className="space-y-5"
@@ -129,18 +121,18 @@ export default function ForgotPasswordPage() {
                 : "Send recovery instructions"}
             </button>
           </form>
-        )}
 
-        <div className="mt-8 text-center">
-          <Link
-            to="/login"
-            className="inline-flex items-center gap-2 text-sm font-medium text-[var(--mc-accent)] hover:underline"
-          >
-            <ArrowLeft size={16} />
-            Back to login
-          </Link>
-        </div>
-      </section>
-    </main>
+          <div className="mt-8 text-center">
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-2 text-sm font-medium text-[var(--mc-accent)] hover:underline"
+            >
+              <ArrowLeft size={16} />
+              Back to login
+            </Link>
+          </div>
+        </>
+      )}
+    </AuthWorkspace>
   );
 }
