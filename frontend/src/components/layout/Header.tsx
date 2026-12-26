@@ -62,8 +62,7 @@ export default function Header({
           </span>
 
           <span className="ws-brand-text">
-            <span className="ws-brand-title">Case Management</span>
-            <span className="ws-brand-sub">Case Management Platform</span>
+            <span className="ws-brand-title">Case Management Platform</span>
           </span>
         </div>
       </div>

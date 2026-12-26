@@ -267,8 +267,6 @@ export default function AppLayout() {
       </header>
 
       <nav aria-label="Workspace" className="ws-nav">
-        <span className="ws-nav-label">Workspace</span>
-
         <div className="ws-nav-list">
           {visibleItems.map((item) => (
             <NavItem

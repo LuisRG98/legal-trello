@@ -1,234 +1,192 @@
 /*
- * Dashboard workspace composition (Mint/Coral redesign, T2).
- * Uses only `--mc-*` tokens from frontend/src/index.css (see design/system.md);
- * no new hues. Scoped `dash-` prefix so the Dashboard never depends on
- * shared shell classes. Radii match the app's existing rounded-lg/xl scale.
+ * Dashboard workspace composition — T6 second structural pass.
+ * Compact operational launch surface: dense destinations above the fold,
+ * divider groups instead of a bordered card stack, one restrained coral
+ * action bar instead of a hero field. Only `--mc-*` tokens from
+ * frontend/src/index.css (see design/system.md); scoped `dash-` prefix.
  */
 
 .dash {
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
-}
-
-/* Page heading */
-
-.dash-heading {
-  max-width: 46rem;
-}
-
-.dash-eyebrow {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--mc-accent);
-}
-
-.dash-title {
-  margin-top: 0.25rem;
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  color: var(--mc-text);
-}
-
-.dash-subtitle {
-  margin-top: 0.5rem;
-  font-size: 0.875rem;
-  color: var(--mc-muted);
-}
-
-/*
- * Two-column composition: the case work entry dominates (wide hero panel);
- * authorized actions and account facts stack in a compact side rail.
- */
-
-.dash-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   gap: 1.5rem;
-  align-items: start;
 }
 
-/* Case launch panel — the dominant action area */
+/* Compact context line (welcome without a second masthead) */
 
-.dash-launch {
+.dash-top {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  padding: clamp(1.5rem, 3vw, 2.5rem);
-  border: 1px solid var(--mc-line);
-  border-top: 4px solid var(--mc-accent);
-  border-radius: 12px;
-  background: var(--mc-hero);
+  gap: 0.125rem;
 }
 
-.dash-launch-eyebrow {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  color: var(--mc-muted);
-}
-
-.dash-launch-title {
-  margin-top: 0.75rem;
-  font-size: clamp(1.75rem, 1rem + 2.5vw, 2.25rem);
-  line-height: 1.15;
+.dash-greet {
+  font-size: 1.125rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--mc-text);
 }
 
-.dash-launch-text {
-  margin-top: 0.75rem;
-  max-width: 34rem;
-  font-size: 0.9375rem;
-  line-height: 1.5;
+.dash-context {
+  font-size: 0.8125rem;
   color: var(--mc-muted);
 }
 
-.dash-launch-cta {
-  margin-top: 1.75rem;
-  display: inline-flex;
+/* Group labels: small mint-ticked micro-headers carry the hierarchy */
+
+.dash-group-label {
+  display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mc-muted);
+}
+
+.dash-group-label::before {
+  content: "";
+  width: 3px;
+  height: 12px;
+  flex-shrink: 0;
+  border-radius: 1px;
+  background: var(--mc-accent);
+}
+
+/* Destinations: primary coral action bar + dense tile grid */
+
+.dash-destinations {
+  display: flex;
+  flex-direction: column;
   gap: 0.625rem;
-  padding: 0.875rem 1.75rem;
+  min-width: 0;
+}
+
+.dash-primary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.875rem;
   border-radius: 10px;
   background: var(--mc-action);
   color: var(--mc-action-ink);
-  font-size: 1rem;
-  font-weight: 600;
   text-decoration: none;
   transition:
     filter 150ms ease,
     transform 150ms ease;
 }
 
-.dash-launch-cta:hover {
+.dash-primary:hover {
   filter: brightness(1.05);
   transform: translateY(-1px);
 }
 
-.dash-launch-cta svg {
+.dash-primary-icon {
+  display: grid;
+  place-items: center;
   flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 8px;
+  background: var(--mc-action-ink);
+  color: var(--mc-action);
 }
 
-/* Side rail: stacked workspace actions + compact account facts */
-
-.dash-side {
+.dash-primary-body {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  flex: 1;
   min-width: 0;
 }
 
-.dash-actions,
-.dash-account {
-  padding: 1.25rem;
-  border: 1px solid var(--mc-line);
-  border-radius: 12px;
-  background: var(--mc-panel);
+.dash-primary-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
 }
 
-.dash-side-title {
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--mc-text);
-}
-
-.dash-side-note {
-  margin-top: 0.25rem;
+.dash-primary-desc {
   font-size: 0.8125rem;
-  color: var(--mc-muted);
+  opacity: 0.75;
 }
 
-.dash-action-list {
-  margin: 1rem 0 0;
+.dash-primary-arrow {
+  flex-shrink: 0;
+}
+
+/* Dense launcher tiles: flat surfaces, borders appear on interaction only */
+
+.dash-dest-grid {
+  margin: 0.25rem 0 0;
   padding: 0;
   list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
 }
 
-.dash-action {
+.dash-tile {
   display: flex;
-  align-items: center;
-  gap: 0.875rem;
-  padding: 0.75rem 0.875rem;
-  border: 1px solid var(--mc-line);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+  height: 100%;
+  padding: 0.75rem;
+  border: 1px solid transparent;
   border-radius: 10px;
-  background: var(--mc-panel-2);
+  background: var(--mc-panel);
   text-decoration: none;
   transition:
     border-color 150ms ease,
     background-color 150ms ease;
 }
 
-.dash-action:hover {
+.dash-tile:hover {
   border-color: var(--mc-accent);
-  background: var(--mc-active);
+  background: var(--mc-panel-2);
 }
 
-.dash-action-icon {
+.dash-tile-icon {
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  flex-shrink: 0;
-  border-radius: 8px;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 7px;
   background: var(--mc-active);
   color: var(--mc-accent);
 }
 
-.dash-action:hover .dash-action-icon {
-  background: var(--mc-panel-2);
-}
-
-.dash-action-body {
-  display: block;
-  flex: 1;
-  min-width: 0;
-}
-
-.dash-action-title {
-  display: block;
-  font-size: 0.9375rem;
+.dash-tile-title {
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--mc-text);
 }
 
-.dash-action-desc {
-  display: block;
-  margin-top: 0.125rem;
-  font-size: 0.8125rem;
-  line-height: 1.4;
+.dash-tile-desc {
+  font-size: 0.75rem;
+  line-height: 1.35;
   color: var(--mc-muted);
 }
 
-.dash-action-arrow {
-  flex-shrink: 0;
-  color: var(--mc-muted);
-  transition:
-    transform 150ms ease,
-    color 150ms ease;
-}
+/* Account: divider group, no card box */
 
-.dash-action:hover .dash-action-arrow {
-  color: var(--mc-accent);
-  transform: translateX(3px);
+.dash-account {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  min-width: 0;
 }
-
-/* Compact account facts */
 
 .dash-account-list {
-  margin: 1rem 0 0;
+  margin: 0;
 }
 
 .dash-account-row {
   display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-  padding: 0.625rem 0;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
   border-top: 1px solid var(--mc-line);
 }
 
@@ -238,6 +196,7 @@
 }
 
 .dash-account-row dt {
+  flex-shrink: 0;
   font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -247,10 +206,12 @@
 
 .dash-account-row dd {
   margin: 0;
+  min-width: 0;
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--mc-text);
   overflow-wrap: anywhere;
+  text-align: right;
 }
 
 /* Keyboard focus (kept visible for the mobile/keyboard verification pass) */
@@ -260,15 +221,59 @@
   outline-offset: 2px;
 }
 
-/* Mobile adaptation: single column, full-width case entry, tighter rhythm */
+/*
+ * Desktop: purposeful two-column workspace, not a blown-up phone stack.
+ * Destinations dominate the wide column; account facts read as a slim rail.
+ */
 
-@media (max-width: 960px) {
-  .dash-layout {
-    grid-template-columns: minmax(0, 1fr);
+@media (min-width: 960px) {
+  .dash {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    grid-template-areas:
+      "top top"
+      "destinations account";
+    column-gap: 2.5rem;
+    row-gap: 1.75rem;
+    align-items: start;
   }
 
-  .dash-launch-cta {
-    width: 100%;
+  .dash-top {
+    grid-area: top;
+  }
+
+  .dash-greet {
+    font-size: 1.25rem;
+  }
+
+  .dash-destinations {
+    grid-area: destinations;
+  }
+
+  .dash-dest-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dash-account {
+    grid-area: account;
+    padding: 1rem 1.25rem 1.25rem;
+    border: 1px solid var(--mc-line);
+    border-radius: 12px;
+    background: var(--mc-panel);
+  }
+
+  .dash-account-row {
+    flex-direction: column;
+    gap: 0.125rem;
+    padding: 0.625rem 0;
+  }
+
+  .dash-account-row:first-child {
+    padding-top: 0.25rem;
+  }
+
+  .dash-account-row dd {
+    text-align: left;
   }
 }
 
@@ -277,24 +282,15 @@
     gap: 1.25rem;
   }
 
-  .dash-layout {
-    gap: 1.25rem;
+  .dash-primary {
+    padding: 0.875rem;
   }
 
-  .dash-launch {
-    padding: 1.25rem;
+  .dash-tile {
+    padding: 0.625rem;
   }
 
-  .dash-actions,
-  .dash-account {
-    padding: 1rem;
-  }
-
-  .dash-title {
-    font-size: 1.375rem;
-  }
-
-  .dash-launch-cta {
-    margin-top: 1.25rem;
+  .dash-tile-desc {
+    display: none;
   }
 }

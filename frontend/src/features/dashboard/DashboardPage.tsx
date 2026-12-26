@@ -4,13 +4,70 @@ import {
   FolderKanban,
   Users,
   ChartNoAxesCombined,
-  ArrowRight,
+  MessageCircle,
+  FileSearch,
+  Building2,
+  ArrowUpRight,
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/hooks/useAuth";
+import type { UserRole } from "../auth/types/auth.types";
 
 import "./dashboard-workspace.css";
+
+/*
+ * Compact operational launch surface (T6, second structural pass).
+ * No marketing hero: the greeting, the primary Cases entry and the other
+ * authorized destinations all sit above the fold on a 390 px phone. Role
+ * gates mirror the shell navigation (same destinations, no new routes).
+ */
+
+interface Destination {
+  label: string;
+  description: string;
+  icon: LucideIcon;
+  href: string;
+  roles: UserRole[];
+}
+
+const destinations: Destination[] = [
+  {
+    label: "Chat",
+    description: "Coordinate with your team.",
+    icon: MessageCircle,
+    href: "/chat",
+    roles: ["SALES", "MANAGER", "ADMIN"],
+  },
+  {
+    label: "Document Search",
+    description: "Find case documents.",
+    icon: FileSearch,
+    href: "/document-search",
+    roles: ["MANAGER", "ADMIN"],
+  },
+  {
+    label: "Reports",
+    description: "Review platform activity and performance.",
+    icon: ChartNoAxesCombined,
+    href: "/reports",
+    roles: ["MANAGER", "ADMIN"],
+  },
+  {
+    label: "Clinics and Law Firms",
+    description: "Organization directory.",
+    icon: Building2,
+    href: "/organizations",
+    roles: ["ADMIN"],
+  },
+  {
+    label: "Users",
+    description: "Manage users and platform permissions.",
+    icon: Users,
+    href: "/users",
+    roles: ["ADMIN"],
+  },
+];
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -21,143 +78,102 @@ export default function DashboardPage() {
 
   const firstName = user.full_name.split(" ")[0];
 
+  const availableDestinations = destinations.filter((destination) =>
+    destination.roles.includes(user.role),
+  );
+
   return (
     <section className="dash mc-fade-in">
-      {/* Page heading */}
-      <header className="dash-heading">
-        <p className="dash-eyebrow">Overview</p>
-
-        <h1 className="dash-title">Welcome back, {firstName}!</h1>
-
-        <p className="dash-subtitle">
-          Here is your workspace for managing cases and daily activities.
+      {/* Compact context line: welcome without a second masthead */}
+      <header className="dash-top">
+        <h1 className="dash-greet">Welcome back, {firstName}</h1>
+        <p className="dash-context">
+          Your workspace for managing cases and daily activities.
         </p>
       </header>
 
-      <div className="dash-layout">
-        {/* Dominant case work entry */}
-        <section
-          className="dash-launch"
-          aria-labelledby="dash-launch-title"
-        >
-          <p className="dash-launch-eyebrow">
-            CASE MANAGEMENT PLATFORM
-          </p>
+      {/* Primary entry and authorized destinations, inside the first screen */}
+      <nav
+        aria-label="Workspace destinations"
+        className="dash-destinations"
+      >
+        <h2 className="dash-group-label">Work</h2>
 
-          <h2 id="dash-launch-title" className="dash-launch-title">
-            Manage your work in one place.
-          </h2>
+        {/* Single coral action bar: the dominant affordance is an action,
+            not a hero panel. */}
+        <Link to="/cases" className="dash-primary">
+          <span className="dash-primary-icon" aria-hidden="true">
+            <FolderKanban size={20} />
+          </span>
 
-          <p className="dash-launch-text">
-            Access your cases, follow their progress and collaborate
-            with your team.
-          </p>
+          <span className="dash-primary-body">
+            <span className="dash-primary-title">Cases</span>
+            <span className="dash-primary-desc">
+              Access and track your cases.
+            </span>
+          </span>
 
-          <Link to="/cases" className="dash-launch-cta">
-            Go to cases
-            <ArrowRight size={20} aria-hidden="true" />
-          </Link>
-        </section>
+          <ArrowUpRight size={18} aria-hidden="true" className="dash-primary-arrow" />
+        </Link>
 
-        <div className="dash-side">
-          {/* Stacked authorized actions */}
-          <nav aria-label="Workspace actions" className="dash-actions">
-            <h2 className="dash-side-title">Your workspace</h2>
-
-            <p className="dash-side-note">
-              Available sections based on your account permissions.
-            </p>
-
-            <ul className="dash-action-list">
-              <WorkspaceAction
-                title="Case management"
-                description="Access and track your cases."
-                icon={FolderKanban}
-                href="/cases"
+        {availableDestinations.length > 0 && (
+          <ul className="dash-dest-grid">
+            {availableDestinations.map((destination) => (
+              <DestinationTile
+                key={destination.href}
+                destination={destination}
               />
+            ))}
+          </ul>
+        )}
+      </nav>
 
-              {user.role === "ADMIN" && (
-                <>
-                  <WorkspaceAction
-                    title="User management"
-                    description="Manage users and platform permissions."
-                    icon={Users}
-                    href="/users"
-                  />
+      {/* Compact account facts in a divider group, not a card stack */}
+      <section
+        className="dash-account"
+        aria-labelledby="dash-account-title"
+      >
+        <h2 id="dash-account-title" className="dash-group-label">
+          Account
+        </h2>
 
-                  <WorkspaceAction
-                    title="Reports"
-                    description="Review platform activity and performance."
-                    icon={ChartNoAxesCombined}
-                    href="/reports"
-                  />
-                </>
-              )}
-            </ul>
-          </nav>
+        <dl className="dash-account-list">
+          <div className="dash-account-row">
+            <dt>Full name</dt>
+            <dd>{user.full_name}</dd>
+          </div>
 
-          {/* Compact account facts */}
-          <section
-            className="dash-account"
-            aria-labelledby="dash-account-title"
-          >
-            <h2 id="dash-account-title" className="dash-side-title">
-              Account information
-            </h2>
+          <div className="dash-account-row">
+            <dt>Email</dt>
+            <dd>{user.email}</dd>
+          </div>
 
-            <dl className="dash-account-list">
-              <div className="dash-account-row">
-                <dt>Full name</dt>
-                <dd>{user.full_name}</dd>
-              </div>
-
-              <div className="dash-account-row">
-                <dt>Email</dt>
-                <dd>{user.email}</dd>
-              </div>
-
-              <div className="dash-account-row">
-                <dt>Role</dt>
-                <dd>{user.role}</dd>
-              </div>
-            </dl>
-          </section>
-        </div>
-      </div>
+          <div className="dash-account-row">
+            <dt>Role</dt>
+            <dd>{user.role}</dd>
+          </div>
+        </dl>
+      </section>
     </section>
   );
 }
 
-interface WorkspaceActionProps {
-  title: string;
-  description: string;
-  icon: LucideIcon;
-  href: string;
+interface DestinationTileProps {
+  destination: Destination;
 }
 
-function WorkspaceAction({
-  title,
-  description,
-  icon: Icon,
-  href,
-}: WorkspaceActionProps) {
+function DestinationTile({ destination }: DestinationTileProps) {
+  const Icon = destination.icon;
+
   return (
     <li>
-      <Link to={href} className="dash-action">
-        <span className="dash-action-icon" aria-hidden="true">
-          <Icon size={20} />
+      <Link to={destination.href} className="dash-tile">
+        <span className="dash-tile-icon" aria-hidden="true">
+          <Icon size={18} />
         </span>
 
-        <span className="dash-action-body">
-          <span className="dash-action-title">{title}</span>
-          <span className="dash-action-desc">{description}</span>
-        </span>
-
-        <ArrowRight
-          size={16}
-          aria-hidden="true"
-          className="dash-action-arrow"
-        />
+        <span className="dash-tile-title">{destination.label}</span>
+        <span className="dash-tile-desc">{destination.description}</span>
       </Link>
     </li>
   );
