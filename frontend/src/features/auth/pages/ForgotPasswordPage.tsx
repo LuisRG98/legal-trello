@@ -12,7 +12,7 @@ import AuthWorkspace from "../components/AuthWorkspace";
 const forgotPasswordSchema = z.object({
   email: z
     .string()
-    .email("Ingresa un correo electrónico válido."),
+    .email("Enter a valid email address."),
 });
 
 type ForgotPasswordValues = z.infer<
@@ -46,10 +46,10 @@ export default function ForgotPasswordPage() {
       if (axios.isAxiosError(error)) {
         setServerError(
           error.response?.data?.detail ??
-            "No fue posible procesar la solicitud. Inténtalo nuevamente."
+            "Unable to process the request. Please try again."
         );
       } else {
-        setServerError("Ocurrió un error inesperado.");
+        setServerError("An unexpected error occurred.");
       }
     }
   };

@@ -9,8 +9,8 @@ import { LockKeyhole, Mail } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 
 const loginSchema = z.object({
-  email: z.string().email("Ingresa un correo válido."),
-  password: z.string().min(1, "La contraseña es obligatoria."),
+  email: z.string().email("Enter a valid email address."),
+  password: z.string().min(1, "Password is required."),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
@@ -46,10 +46,10 @@ export default function LoginForm() {
         setServerError(
           typeof detail === "string"
             ? detail
-            : "No fue posible iniciar sesión."
+            : "Unable to sign in."
         );
       } else {
-        setServerError("Ocurrió un error inesperado.");
+        setServerError("An unexpected error occurred.");
       }
     }
   };
@@ -62,7 +62,7 @@ export default function LoginForm() {
             htmlFor="email"
             className="mb-2 block text-sm font-medium text-[var(--mc-muted)]"
           >
-            Correo electrónico
+            Email address
           </label>
 
           <div className="relative">
@@ -75,7 +75,7 @@ export default function LoginForm() {
               id="email"
               type="email"
               autoComplete="email"
-              placeholder="usuario@empresa.com"
+              placeholder="user@company.com"
               {...register("email")}
               className="w-full rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel-2)] py-3 pl-10 pr-3 text-sm text-[var(--mc-text)] outline-none transition placeholder:text-[var(--mc-muted)]/60 focus:border-[var(--mc-accent)] focus:ring-2 focus:ring-[var(--mc-accent)]/20"
             />
@@ -93,7 +93,7 @@ export default function LoginForm() {
             htmlFor="password"
             className="mb-2 block text-sm font-medium text-[var(--mc-muted)]"
           >
-            Contraseña
+            Password
           </label>
 
           <div className="relative">
@@ -106,7 +106,7 @@ export default function LoginForm() {
               id="password"
               type="password"
               autoComplete="current-password"
-              placeholder="Ingresa tu contraseña"
+              placeholder="Enter your password"
               {...register("password")}
               className="w-full rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel-2)] py-3 pl-10 pr-3 text-sm text-[var(--mc-text)] outline-none transition placeholder:text-[var(--mc-muted)]/60 focus:border-[var(--mc-accent)] focus:ring-2 focus:ring-[var(--mc-accent)]/20"
             />
@@ -124,7 +124,7 @@ export default function LoginForm() {
             to="/forgot-password"
             className="text-sm font-medium text-[var(--mc-accent)] hover:underline"
           >
-            ¿Olvidaste tu contraseña?
+            Forgot password?
           </Link>
         </div>
 
@@ -142,7 +142,7 @@ export default function LoginForm() {
           disabled={isSubmitting}
           className="w-full rounded-lg bg-[var(--mc-action)] py-3 text-sm font-semibold text-[var(--mc-action-ink)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isSubmitting ? "Ingresando..." : "Iniciar sesión"}
+          {isSubmitting ? "Signing in..." : "Sign in"}
         </button>
       </form>
 

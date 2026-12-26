@@ -6,9 +6,9 @@ import AuthWorkspace from "./AuthWorkspace";
 import { useAuth } from "../hooks/useAuth";
 
 const workspacePoints = [
-  "Todos tus casos en un mismo lugar",
-  "Comunicación directa con tu equipo",
-  "Acceso seguro con tu cuenta",
+  "All your cases in one place",
+  "Direct communication with your team",
+  "Secure access with your account",
 ] as const;
 
 export default function LoginPage() {
@@ -19,9 +19,9 @@ export default function LoginPage() {
       <AuthWorkspace
         icon={BriefcaseBusiness}
         brand="Case Management"
-        eyebrow="Acceso"
-        title="Ingresa a tu cuenta para continuar"
-        actionLabel="Cargando inicio de sesión"
+        eyebrow="Access"
+        title="Sign in to your account to continue"
+        actionLabel="Loading sign-in"
       >
         <div className="space-y-4" aria-hidden="true">
           <div className="mc-skeleton h-12 w-full" />
@@ -41,10 +41,10 @@ export default function LoginPage() {
     <AuthWorkspace
       icon={BriefcaseBusiness}
       brand="Case Management"
-      eyebrow="Acceso"
-      title="Ingresa a tu cuenta para continuar"
+      eyebrow="Access"
+      title="Sign in to your account to continue"
       points={workspacePoints}
-      actionLabel="Inicio de sesión"
+      actionLabel="Sign in"
     >
       <LoginForm />
     </AuthWorkspace>

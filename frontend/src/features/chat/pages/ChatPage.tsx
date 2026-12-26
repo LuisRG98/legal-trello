@@ -20,16 +20,19 @@ function roleLabel(role: string): string {
     case "MANAGER":
       return "Manager";
     case "SALES":
-      return "Ventas";
+      return "Sales";
     default:
       return role;
   }
 }
 
 function formatTime(value: string): string {
-  return new Intl.DateTimeFormat("es-BO", {
+  // English locale with explicit 24-hour clock keeps the previous
+  // "HH:MM" display while dropping the Spanish (es-BO) locale.
+  return new Intl.DateTimeFormat("en-GB", {
     hour: "2-digit",
     minute: "2-digit",
+    hourCycle: "h23",
   }).format(new Date(value));
 }
 
@@ -37,12 +40,12 @@ function formatTime(value: string): string {
 const ROOM_META: Record<ChatRoom, { label: string; description: string; icon: LucideIcon }> = {
   general: {
     label: "General",
-    description: "Conversación abierta para todo el equipo.",
+    description: "Open conversation for the whole team.",
     icon: Hash,
   },
   management: {
-    label: "Managers y admins",
-    description: "Espacio de coordinación solo para managers y admins.",
+    label: "Managers and admins",
+    description: "Coordination space for managers and admins only.",
     icon: ShieldCheck,
   },
 };
@@ -99,13 +102,13 @@ export default function ChatPage() {
         <p className="chat-eyebrow">Workspace</p>
         <h1 className="chat-title">Chat</h1>
         <p className="chat-subtitle">
-          Los mensajes se ocultan al cumplir 24 horas y luego se eliminan automáticamente.
+          Messages are hidden after 24 hours and then deleted automatically.
         </p>
       </header>
 
       <div className="chat-layout">
-        <nav className="chat-rail" aria-label="Canales de chat">
-          <h2 className="chat-rail-title">Canales</h2>
+        <nav className="chat-rail" aria-label="Chat channels">
+          <h2 className="chat-rail-title">Channels</h2>
           <ul className="chat-room-list">
             {visibleRooms.map((roomOption) => {
               const roomMeta = ROOM_META[roomOption];
@@ -135,7 +138,7 @@ export default function ChatPage() {
 
         <section
           className="chat-conversation"
-          aria-label={`Conversación: ${activeRoomMeta.label}`}
+          aria-label={`Conversation: ${activeRoomMeta.label}`}
         >
           <header className="chat-pane-head">
             <span className="chat-pane-icon" aria-hidden="true">
@@ -150,7 +153,7 @@ export default function ChatPage() {
           <div
             className="chat-history"
             aria-live="polite"
-            aria-label="Mensajes del chat"
+            aria-label="Chat messages"
           >
             {messagesQuery.isLoading && (
               <div className="chat-skel-group" aria-label="Loading messages" role="status">
@@ -175,7 +178,7 @@ export default function ChatPage() {
 
             {messagesQuery.isError && (
               <p role="alert" className="chat-load-error">
-                No se pudieron cargar los mensajes. Intenta actualizar el chat.
+                Could not load messages. Try refreshing the chat.
               </p>
             )}
 
@@ -219,7 +222,7 @@ export default function ChatPage() {
 
           <form onSubmit={handleSubmit} className="chat-composer">
             <label className="sr-only" htmlFor="chat-message">
-              Escribe un mensaje
+              Write a message
             </label>
             <textarea
               id="chat-message"
@@ -227,7 +230,7 @@ export default function ChatPage() {
               onChange={(event) => setDraft(event.target.value)}
               maxLength={2000}
               rows={2}
-              placeholder="Escribe un mensaje…"
+              placeholder="Write a message…"
               className="chat-input"
             />
             <div className="chat-composer-bar">
@@ -238,7 +241,7 @@ export default function ChatPage() {
                 className="chat-send"
               >
                 <Send size={16} aria-hidden="true" />
-                <span className="chat-send-label">Enviar</span>
+                <span className="chat-send-label">Send</span>
               </button>
             </div>
             {sendMessage.isError && (

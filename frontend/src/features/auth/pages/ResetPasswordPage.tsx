@@ -17,18 +17,18 @@ const resetPasswordSchema = z
   .object({
     password: z
       .string()
-      .min(12, "La contraseña debe tener al menos 12 caracteres.")
-      .max(128, "La contraseña no puede superar 128 caracteres."),
+      .min(12, "Password must be at least 12 characters.")
+      .max(128, "Password cannot exceed 128 characters."),
 
     confirmPassword: z.string().min(
       1,
-      "Confirma tu nueva contraseña."
+      "Please confirm your new password."
     ),
   })
   .refine(
     (values) => values.password === values.confirmPassword,
     {
-      message: "Las contraseñas no coinciden.",
+      message: "Passwords do not match.",
       path: ["confirmPassword"],
     }
   );
