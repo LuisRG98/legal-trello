@@ -5,6 +5,7 @@ import {
   ChevronDown,
   Filter,
   Trash2,
+  Upload,
 } from "lucide-react";
 
 import { useAuth } from "../../auth/hooks/useAuth";
@@ -14,7 +15,6 @@ import "../components/operations-dock.css";
 import CaseFilters from "../components/CaseFilters";
 import CaseQueue from "../components/CaseQueue";
 import CaseWorkspace from "../components/CaseWorkspace";
-import CaseDock from "../components/CaseDock";
 import CaseUploadDrawer from "../components/CaseUploadDrawer";
 import DocumentViewer from "../components/DocumentViewer";
 import BulkCaseAssignment from "../components/BulkCaseAssignment";
@@ -56,7 +56,7 @@ export default function CasesPage() {
 
   const [selectedCaseIds, setSelectedCaseIds] = useState<string[]>([]);
 
-  // Active case detail (what the workspace/dock/viewer act on). Kept
+  // Active case detail (workspace and document viewer). Kept
   // strictly separate from the bulk selection checkboxes.
   const [activeCaseId, setActiveCaseId] = useState<string | null>(
     null,
@@ -288,6 +288,17 @@ export default function CasesPage() {
         </div>
 
         <div className="flex items-center gap-2">
+          {isManagerOrAdmin && (
+            <button
+              type="button"
+              onClick={() => setUploadOpen(true)}
+              className="inline-flex items-center gap-2 rounded-lg bg-[var(--mc-action)] px-3 py-2.5 text-sm font-semibold text-[var(--mc-action-ink)] transition hover:brightness-105"
+            >
+              <Upload size={16} />
+              Upload PDFs
+            </button>
+          )}
+
           <div className="rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel)] px-3 py-2">
             <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--mc-muted)]">
               Total cases
@@ -550,59 +561,37 @@ export default function CasesPage() {
         )}
       </div>
 
-      {/* Persistent case tools dock */}
-      {user && (
-        <CaseDock
-          activeCase={activeCase}
-          canUpdateStatus={Boolean(user)}
-          canUpload={isManagerOrAdmin}
-          isUpdatingStatus={
-            updateStatusMutation.isPending &&
-            updateStatusMutation.variables?.caseId ===
-              activeCase?.id
-          }
-          onStatusChange={handleStatusChange}
-          onOpenDocuments={() => setViewerDocumentId(null)}
-          onOpenUpload={() => setUploadOpen(true)}
-        />
-      )}
+      {/* Compact pagination */}
+      {casesQuery.data && pages > 1 && (
+        <div className="flex items-center justify-end gap-3 py-1">
+          <span className="text-xs tabular-nums text-[var(--mc-muted)]">
+            {firstItem}–{lastItem} of {total}
+          </span>
 
-      {/* Pagination */}
-      {casesQuery.data && (
-        <footer className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] px-4 py-3">
-          <p className="text-xs text-[var(--mc-muted)]">
-            Page {page} of {Math.max(pages, 1)}
-          </p>
+          <button
+            type="button"
+            disabled={page <= 1 || casesQuery.isFetching}
+            onClick={() => {
+              setPage((current) => current - 1);
+              clearSelection();
+            }}
+            className="rounded-md border border-[var(--mc-line)] px-2.5 py-1.5 text-xs font-medium text-[var(--mc-muted)] transition hover:bg-[var(--mc-panel-2)] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Previous
+          </button>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              disabled={page <= 1 || casesQuery.isFetching}
-              onClick={() => {
-                setPage((current) => current - 1);
-                clearSelection();
-              }}
-              className="rounded-lg border border-[var(--mc-line)] px-3 py-2 text-xs font-medium text-[var(--mc-muted)] hover:bg-[var(--mc-panel-2)] disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Previous
-            </button>
-
-            <button
-              type="button"
-              disabled={
-                page >= pages ||
-                casesQuery.isFetching
-              }
-              onClick={() => {
-                setPage((current) => current + 1);
-                clearSelection();
-              }}
-              className="rounded-lg border border-[var(--mc-line)] px-3 py-2 text-xs font-medium text-[var(--mc-muted)] hover:bg-[var(--mc-panel-2)] disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Next
-            </button>
-          </div>
-        </footer>
+          <button
+            type="button"
+            disabled={page >= pages || casesQuery.isFetching}
+            onClick={() => {
+              setPage((current) => current + 1);
+              clearSelection();
+            }}
+            className="rounded-md border border-[var(--mc-line)] px-2.5 py-1.5 text-xs font-medium text-[var(--mc-muted)] transition hover:bg-[var(--mc-panel-2)] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Next
+          </button>
+        </div>
       )}
 
       {/* Document viewer (owned by the shared viewer contract; the
@@ -621,7 +610,7 @@ export default function CasesPage() {
           }
           currentUserId={user.id}
           currentUserRole={user.role}
-          casePanels={false}
+          casePanels
           initialDocumentId={viewerDocumentId ?? undefined}
           onClose={() => setViewerDocumentId(undefined)}
         />
