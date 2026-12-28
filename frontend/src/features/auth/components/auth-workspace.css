@@ -1,0 +1,176 @@
+/* Auth workspace — split editorial identity + action area on desktop,
+   compact single column on mobile. Tokens come from design/system.md
+   (declared as --mc-* custom properties in frontend/src/index.css); no new
+   hues. Motion reuses the .mc-fade-in primitive and the global
+   prefers-reduced-motion block declared in index.css; no looping decoration. */
+
+/* ============ screen ============ */
+
+.aw-screen {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--mc-bg);
+}
+
+/* Mobile first: one compact column — identity header on top, action below. */
+.aw-layout {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* ============ identity panel ============ */
+
+.aw-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px 20px 28px;
+  background: var(--mc-hero);
+  border-bottom: 1px solid var(--mc-line);
+}
+
+.aw-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.aw-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--mc-active);
+  color: var(--mc-accent);
+}
+
+.aw-brand-name {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--mc-text);
+}
+
+.aw-editorial {
+  display: flex;
+  flex-direction: column;
+}
+
+.aw-eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mc-accent);
+}
+
+.aw-title {
+  margin: 10px 0 0;
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--mc-text);
+}
+
+.aw-lede {
+  margin: 12px 0 0;
+  max-width: 52ch;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--mc-muted);
+}
+
+/* Supporting highlights only earn their space on the wide editorial panel. */
+.aw-points {
+  display: none;
+}
+
+/* ============ action area ============ */
+
+.aw-action-col {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 28px 16px 48px;
+}
+
+.aw-action {
+  width: 100%;
+  max-width: 440px;
+  padding: 28px 24px;
+  background: var(--mc-panel);
+  border: 1px solid var(--mc-line);
+  border-radius: 16px;
+}
+
+.aw-action-foot {
+  margin: 28px 0 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--mc-muted);
+}
+
+/* ============ desktop split ============ */
+
+@media (min-width: 960px) {
+  .aw-layout {
+    flex-direction: row;
+  }
+
+  .aw-identity {
+    flex: 1 1 55%;
+    justify-content: center;
+    gap: 72px;
+    padding: 64px 56px 48px;
+    border-bottom: none;
+    border-right: 1px solid var(--mc-line);
+  }
+
+  .aw-title {
+    font-size: clamp(30px, 3.2vw, 42px);
+  }
+
+  .aw-points {
+    display: grid;
+    gap: 14px;
+    margin: 32px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .aw-point {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--mc-muted);
+  }
+
+  .aw-point-dot {
+    flex-shrink: 0;
+    width: 6px;
+    height: 6px;
+    margin-top: 7px;
+    border-radius: 999px;
+    background: var(--mc-accent);
+  }
+
+  .aw-action-col {
+    flex: 1 1 45%;
+    align-items: center;
+    padding: 48px 40px;
+  }
+
+  .aw-action {
+    padding: 36px 32px;
+  }
+}

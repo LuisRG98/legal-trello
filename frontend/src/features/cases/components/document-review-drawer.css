@@ -1,0 +1,203 @@
+/* Bottom document-review drawer ("Operations dock", design/legal-trello-modal-directions/02-operations-dock.html).
+   Colors and motion follow design/system.md (mint/coral tokens); no new hues are derived. */
+
+@keyframes doc-drawer-up {
+  from {
+    opacity: 0;
+    transform: translateY(48px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Overlay keeps the workspace visible under a light scrim; the sheet anchors to the bottom edge. */
+.doc-review-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+}
+
+.doc-review-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(24, 27, 27, 0.42);
+}
+
+.doc-review-sheet {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  width: 100%;
+  height: min(74dvh, max(470px, 64dvh));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--mc-panel);
+  border-top: 2px solid var(--mc-accent);
+  animation: doc-drawer-up 0.3s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  outline: none;
+}
+
+/* Header */
+.doc-review-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--mc-line);
+  background: var(--mc-hero);
+}
+
+.doc-review-kicker {
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mc-accent);
+}
+
+.doc-review-title {
+  margin: 2px 0 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--mc-text);
+}
+
+.doc-review-close {
+  margin-left: auto;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--mc-line);
+  border-radius: 8px;
+  background: var(--mc-panel-2);
+  color: var(--mc-muted);
+  cursor: pointer;
+}
+
+.doc-review-close:hover {
+  color: var(--mc-text);
+}
+
+/* Document selector tab strip */
+.doc-review-tabs {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--mc-line);
+  background: var(--mc-panel-2);
+  overflow-x: auto;
+  flex: none;
+}
+
+.doc-review-tab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 11px 16px;
+  min-height: 44px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  color: var(--mc-muted);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  max-width: 240px;
+  cursor: pointer;
+}
+
+.doc-review-tab:hover {
+  color: var(--mc-text);
+}
+
+.doc-review-tab[aria-pressed="true"] {
+  color: var(--mc-accent);
+  border-bottom-color: var(--mc-accent);
+}
+
+.doc-review-tab-index {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: var(--mc-muted);
+}
+
+.doc-review-tab-note {
+  margin: 0;
+  padding: 11px 16px;
+  font-size: 12px;
+  color: var(--mc-muted);
+}
+
+.doc-review-tab-skeleton {
+  height: 20px;
+  width: 180px;
+  margin: 12px 16px;
+}
+
+/* PDF canvas */
+.doc-review-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 18px 22px;
+  background: var(--mc-bg);
+}
+
+/* Bounded sticky footer: controls wrap but the footer can never push the canvas away. */
+.doc-review-foot {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 20px;
+  border-top: 1px solid var(--mc-line);
+  background: var(--mc-panel-2);
+  max-height: 7.5rem;
+  overflow-y: auto;
+  flex: none;
+}
+
+.doc-review-foot-divider {
+  width: 1px;
+  align-self: stretch;
+  background: var(--mc-line);
+}
+
+/* Responsive */
+@media (max-width: 820px) {
+  .doc-review-sheet {
+    height: 84dvh;
+  }
+
+  .doc-review-head {
+    padding: 12px;
+  }
+
+  .doc-review-body {
+    padding: 14px 12px;
+  }
+
+  .doc-review-foot {
+    padding: 10px 12px;
+  }
+}
+
+/* Reduced motion: the sheet appears immediately. */
+@media (prefers-reduced-motion: reduce) {
+  .doc-review-sheet {
+    animation: none;
+  }
+}

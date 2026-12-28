@@ -1,6 +1,10 @@
 
 @import "tailwindcss";
 
+/* =========================================
+   MINT-CORAL THEME TOKENS (approved direction: Switchboard Signal "Mint / Coral")
+========================================= */
+
 :root {
   font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
   font-synthesis: none;
@@ -8,8 +12,22 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  color: #172033;
-  background: #f8fafc;
+  /* Mint-coral command-center palette */
+  --mc-bg: #181b1b;
+  --mc-panel: #212726;
+  --mc-panel-2: #2a3332;
+  --mc-line: #455751;
+  --mc-text: #eff7f2;
+  --mc-muted: #b1c4bf;
+  --mc-accent: #9ce4cb;
+  --mc-active: #27463e;
+  --mc-action: #ffad9c;
+  --mc-action-ink: #261411;
+  --mc-hero: #244239;
+
+  color: var(--mc-text);
+  background: var(--mc-bg);
+  color-scheme: dark;
 }
 
 * {
@@ -20,6 +38,58 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  background: var(--mc-bg);
+  color: var(--mc-text);
+}
+
+/* =========================================
+   MOTION PRIMITIVES — skeleton, fade-in
+========================================= */
+
+@keyframes mc-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes mc-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Skeleton placeholder for async content: mint shimmer over panel tones */
+.mc-skeleton {
+  border-radius: 6px;
+  background: linear-gradient(
+    100deg,
+    var(--mc-panel-2) 40%,
+    #323d3b 50%,
+    var(--mc-panel-2) 60%
+  );
+  background-size: 200% 100%;
+  animation: mc-shimmer 1.6s ease-in-out infinite;
+  color: transparent;
+  user-select: none;
+}
+
+/* Fade-in for content, menus and modals */
+.mc-fade-in {
+  animation: mc-fade-in 0.25s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-skeleton {
+    animation: none;
+    background: var(--mc-panel-2);
+  }
+  .mc-fade-in {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
 
 /* =========================================

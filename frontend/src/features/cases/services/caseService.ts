@@ -1,3 +1,4 @@
+
 import api from "../../../lib/api";
 
 import type {
@@ -15,6 +16,11 @@ import type {
   CaseBulkLocationUpdate,
   CaseBulkLocationResponse,
 } from "../types/case.types";
+
+import type {
+  CaseIntake,
+  CaseIntakePayload,
+} from "../types/case-intake.types";
 
 export const caseService = {
   async getCases(
@@ -149,4 +155,25 @@ export const caseService = {
     return response.data;
   },
 
+  // INTAKE
+
+  async getIntake(caseId: string): Promise<CaseIntake> {
+    const response = await api.get<CaseIntake>(
+      `/cases/${caseId}/intake`,
+    );
+
+    return response.data;
+  },
+
+  async saveIntake(
+    caseId: string,
+    payload: CaseIntakePayload,
+  ): Promise<CaseIntake> {
+    const response = await api.put<CaseIntake>(
+      `/cases/${caseId}/intake`,
+      payload,
+    );
+
+    return response.data;
+  },
 };

@@ -1,4 +1,3 @@
-
 import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
 
@@ -24,6 +23,8 @@ import type {
   CasesReportResponse,
   ReportLocation,
 } from "../types/report.types";
+
+import "./reports-workspace.css";
 
 const LOCATIONS: ReportLocation[] = [
   "Indianapolis",
@@ -96,12 +97,12 @@ function ReportMetric({
   value: number;
 }) {
   return (
-    <div className="flex min-w-0 items-center justify-between gap-3 border-b border-slate-200 px-3 py-2 sm:border-b-0 sm:border-r last:border-r-0">
-      <span className="truncate text-xs font-medium text-slate-500">
+    <div className="rep-metric">
+      <span className="rep-metric-label">
         {label}
       </span>
 
-      <span className="shrink-0 text-lg font-bold tabular-nums text-slate-900">
+      <span className="rep-metric-value">
         {value.toLocaleString()}
       </span>
     </div>
@@ -121,27 +122,27 @@ function DistributionSection({
   items: CasesReportResponse["statuses"];
 }) {
   return (
-    <section className="min-w-0 rounded-md border border-slate-200 bg-white px-3 py-2">
-      <h3 className="mb-2 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+    <section className="rep-dist">
+      <h3 className="rep-dist-title">
         {title}
       </h3>
 
       {items.length === 0 ? (
-        <span className="text-xs text-slate-400">
+        <span className="rep-dist-empty">
           No data available.
         </span>
       ) : (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="rep-dist-items">
           {items.map((item) => (
             <div
               key={item.key}
-              className="inline-flex items-center gap-1.5"
+              className="rep-dist-item"
             >
-              <span className="text-xs text-slate-600">
+              <span className="rep-dist-label rep-cell-muted">
                 {item.label}
               </span>
 
-              <span className="text-xs font-bold tabular-nums text-slate-900">
+              <span className="rep-dist-value rep-cell-strong">
                 {item.total.toLocaleString()}
               </span>
             </div>
@@ -161,7 +162,7 @@ function AssignmentLabel({
 }) {
   if (type === "ALL_SALES") {
     return (
-      <span className="inline-flex rounded bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
+      <span className="rep-pill rep-pill--allsales">
         ALL SALES
       </span>
     );
@@ -169,14 +170,14 @@ function AssignmentLabel({
 
   if (type === "UNASSIGNED") {
     return (
-      <span className="inline-flex rounded bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">
+      <span className="rep-pill rep-pill--unassigned">
         Unassigned
       </span>
     );
   }
 
   return (
-    <span className="text-xs text-slate-700">
+    <span className="rep-cell-name">
       {name || "Unknown agent"}
     </span>
   );
@@ -202,7 +203,6 @@ export default function ReportsPage() {
     useState<CasesReportFilters | null>(null);
 
   const [formError, setFormError] = useState("");
-
   // Load active users available for individual reports.
   const agentsQuery = useQuery({
     queryKey: ["report-agents"],
@@ -333,36 +333,37 @@ export default function ReportsPage() {
       .reduce((sum, item) => sum + item.total, 0) ?? 0;
 
   return (
-    <section className="space-y-4">
-      {/* Page header */}
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center print:hidden">
-        <div>
-          <div className="flex items-center gap-2 text-sm font-medium text-blue-600">
-            <BarChart3 size={17} />
+    <section className="rep">
+      {/* Masthead */}
+      <header className="rep-heading print:hidden">
+        <div className="rep-heading-text">
+          <p className="rep-eyebrow">
+            <BarChart3 size={17} aria-hidden="true" />
             Analytics
-          </div>
+          </p>
 
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="rep-title">
             Reports
           </h1>
 
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="rep-subtitle">
             Analyze uploaded cases and their current status.
           </p>
         </div>
 
-        <div className="flex gap-2">
+        <div className="rep-actions">
           <button
             type="button"
             onClick={() => reportQuery.refetch()}
             disabled={!appliedFilters || reportQuery.isFetching}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rep-btn"
           >
             <RefreshCw
               size={16}
               className={
-                reportQuery.isFetching ? "animate-spin" : ""
+                reportQuery.isFetching ? "rep-spin" : ""
               }
+              aria-hidden="true"
             />
             Refresh
           </button>
@@ -371,39 +372,45 @@ export default function ReportsPage() {
             type="button"
             onClick={handlePrint}
             disabled={!report}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rep-btn rep-btn--primary"
           >
-            <Download size={16} />
+            <Download size={16} aria-hidden="true" />
             Print / PDF
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Filters */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm print:hidden">
-        <div className="mb-3 flex items-center gap-2">
-          <Filter size={18} className="text-slate-500" />
+      {/* Setup console: report filters, visually distinct from output */}
+      <section
+        className="rep-console print:hidden"
+        aria-labelledby="report-filters-title"
+      >
+        <div className="rep-console-head">
+          <Filter size={18} aria-hidden="true" />
 
-          <h2 className="text-sm font-semibold text-slate-900">
+          <h2
+            id="report-filters-title"
+            className="rep-console-title"
+          >
             Report filters
           </h2>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <form onSubmit={handleSubmit} className="rep-form">
+          <div className="rep-grid">
             {/* Start date */}
-            <div>
+            <div className="rep-field">
               <label
                 htmlFor="report-start-date"
-                className="mb-1 block text-xs font-semibold text-slate-600"
+                className="rep-label"
               >
                 Start date
               </label>
 
-              <div className="relative">
+              <div className="rep-control-wrap">
                 <CalendarDays
                   size={16}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  aria-hidden="true"
                 />
 
                 <input
@@ -415,24 +422,24 @@ export default function ReportsPage() {
                     setStartDate(event.target.value)
                   }
                   required
-                  className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className="rep-control rep-control--icon"
                 />
               </div>
             </div>
 
             {/* End date */}
-            <div>
+            <div className="rep-field">
               <label
                 htmlFor="report-end-date"
-                className="mb-1 block text-xs font-semibold text-slate-600"
+                className="rep-label"
               >
                 End date
               </label>
 
-              <div className="relative">
+              <div className="rep-control-wrap">
                 <CalendarDays
                   size={16}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  aria-hidden="true"
                 />
 
                 <input
@@ -444,16 +451,16 @@ export default function ReportsPage() {
                     setEndDate(event.target.value)
                   }
                   required
-                  className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className="rep-control rep-control--icon"
                 />
               </div>
             </div>
 
             {/* Agent selector */}
-            <div>
+            <div className="rep-field">
               <label
                 htmlFor="report-agent"
-                className="mb-1 block text-xs font-semibold text-slate-600"
+                className="rep-label"
               >
                 Report type / Agent
               </label>
@@ -467,7 +474,7 @@ export default function ReportsPage() {
                 disabled={
                   agentsQuery.isLoading || unassignedOnly
                 }
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 disabled:opacity-50"
+                className="rep-control"
               >
                 <option value="">
                   General report (all agents)
@@ -481,65 +488,72 @@ export default function ReportsPage() {
               </select>
 
               {agentsQuery.isLoading && (
-                <p className="mt-1 text-xs text-slate-400">
-                  Loading users...
+                <p
+                  role="status"
+                  className="rep-field-status"
+                >
+                  <span className="sr-only">Loading users...</span>
+                  <span
+                    aria-hidden="true"
+                    className="mc-skeleton block h-3 w-28"
+                  />
                 </p>
               )}
 
               {agentsQuery.isError && (
-                <p className="mt-1 text-xs text-red-600">
+                <p className="rep-field-status rep-field-status--error">
                   Unable to load agents. Please refresh the page.
                 </p>
               )}
             </div>
 
             {/* Generate report */}
-            <div className="flex items-end">
+            <div className="rep-field rep-field--action">
               <button
                 type="submit"
                 disabled={
                   reportQuery.isFetching || agentsQuery.isError
                 }
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rep-btn rep-btn--primary rep-btn--block"
               >
-                <BarChart3 size={17} />
+                <BarChart3 size={17} aria-hidden="true" />
                 Generate report
               </button>
             </div>
           </div>
 
           {/* Unassigned filter */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-slate-100 pt-3">
-            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
+          <div className="rep-checkline">
+            <label className="rep-check">
               <input
                 type="checkbox"
                 checked={unassignedOnly}
                 onChange={(event) =>
                   handleUnassignedChange(event.target.checked)
                 }
-                className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                className="h-4 w-4 rounded border-[var(--mc-line)] focus:ring-[var(--mc-accent)]"
               />
 
               Show only unassigned cases
             </label>
 
-            <span className="text-xs text-slate-400">
+            <span className="rep-check-hint">
               Excludes cases assigned to an agent and cases visible
               to ALL SALES.
             </span>
           </div>
 
           {/* Locations */}
-          <div className="border-t border-slate-100 pt-3">
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-semibold text-slate-600">
+          <div className="rep-locations">
+            <div className="rep-locations-head">
+              <p className="rep-locations-label">
                 Locations
               </p>
 
               <button
                 type="button"
                 onClick={handleSelectAllLocations}
-                className="text-xs font-semibold text-blue-600 hover:text-blue-700"
+                className="rep-linklike"
               >
                 {selectedLocations.length === LOCATIONS.length
                   ? "Clear selection (all locations)"
@@ -547,11 +561,11 @@ export default function ReportsPage() {
               </button>
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="rep-chiprow">
               {LOCATIONS.map((location) => (
                 <label
                   key={location}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-slate-200 px-2.5 py-1.5 text-xs text-slate-700 hover:bg-slate-50"
+                  className="rep-chip"
                 >
                   <input
                     type="checkbox"
@@ -562,7 +576,7 @@ export default function ReportsPage() {
                         event.target.checked,
                       )
                     }
-                    className="h-3.5 w-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                    className="h-3.5 w-3.5 rounded border-[var(--mc-line)]"
                   />
 
                   {location}
@@ -570,7 +584,7 @@ export default function ReportsPage() {
               ))}
 
               {selectedLocations.length === 0 && (
-                <span className="self-center text-xs text-slate-400">
+                <span className="rep-chipnote">
                   No location filter: all locations are included.
                 </span>
               )}
@@ -580,295 +594,322 @@ export default function ReportsPage() {
           {formError && (
             <div
               role="alert"
-              className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+              className="rep-alert"
             >
               {formError}
             </div>
           )}
         </form>
-      </div>
+      </section>
 
-      {/* Loading */}
-      {reportQuery.isFetching && (
-        <div className="rounded-lg border border-slate-200 bg-white p-6 text-center print:hidden">
-          <RefreshCw
-            size={22}
-            className="mx-auto animate-spin text-blue-600"
-          />
+      {/* Report output */}
+      <section className="rep-output">
+        <h2 className="rep-output-label print:hidden">
+          Report output
+        </h2>
 
-          <p className="mt-2 text-sm text-slate-500">
-            Generating report...
-          </p>
-        </div>
-      )}
+        {/* Loading */}
+        {reportQuery.isFetching && (
+          <div
+            role="status"
+            aria-label="Generating report"
+            className="rep-loading space-y-3 p-6 print:hidden"
+          >
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {[0, 1, 2, 3].map((index) => (
+                <div
+                  key={index}
+                  className="mc-skeleton h-10 rounded-lg"
+                />
+              ))}
+            </div>
 
-      {/* Error */}
-      {reportQuery.isError && (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 print:hidden"
-        >
-          <p className="font-semibold">
-            Unable to generate report
-          </p>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="mc-skeleton h-16 rounded-lg" />
 
-          <p className="mt-1">
-            {getErrorMessage(reportQuery.error)}
-          </p>
-        </div>
-      )}
+              <div className="mc-skeleton h-16 rounded-lg" />
+            </div>
 
-      {/* Initial state */}
-      {!report &&
-        !reportQuery.isFetching &&
-        !reportQuery.isError && (
-          <div className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center">
-            <FileText
-              size={32}
-              className="mx-auto text-slate-300"
-            />
+            <div className="space-y-2">
+              {[0, 1, 2, 3, 4].map((index) => (
+                <div
+                  key={index}
+                  className="mc-skeleton h-8 rounded-md"
+                />
+              ))}
+            </div>
 
-            <h2 className="mt-3 text-sm font-semibold text-slate-800">
-              No report generated
-            </h2>
+            <p className="sr-only">Generating report...</p>
+          </div>
+        )}
 
-            <p className="mt-1 text-xs text-slate-500">
-              Select your filters and click Generate report.
+        {/* Error */}
+        {reportQuery.isError && (
+          <div
+            role="alert"
+            className="rep-state rep-state-error print:hidden"
+          >
+            <p className="rep-state-title rep-state-error-title">
+              Unable to generate report
+            </p>
+
+            <p className="rep-state-text">
+              {getErrorMessage(reportQuery.error)}
             </p>
           </div>
         )}
 
-      {/* Report */}
-      {report && (
-        <div id="printable-report" className="space-y-3">
-          {/* Print header */}
-          <div className="mb-3 hidden border-b border-slate-400 pb-3 print:block">
-            <div className="flex items-start justify-between">
+        {/* Initial state */}
+        {!report &&
+          !reportQuery.isFetching &&
+          !reportQuery.isError && (
+            <div className="rep-state">
+              <FileText
+                size={32}
+                aria-hidden="true"
+              />
+
+              <h3 className="rep-state-title">
+                No report generated
+              </h3>
+
+              <p className="rep-state-text">
+                Select your filters and click Generate report.
+              </p>
+            </div>
+          )}
+
+        {/* Report */}
+        {report && (
+          <div id="printable-report" className="mc-fade-in space-y-3">
+            {/* Print header */}
+            <div className="mb-3 hidden border-b border-slate-400 pb-3 print:block">
+              <div className="flex items-start justify-between">
+                <div>
+                  <h1 className="text-lg font-bold uppercase tracking-wide text-slate-900">
+                    Case Management System
+                  </h1>
+
+                  <p className="mt-1 text-xs text-slate-600">
+                    Cases Management & Performance Report
+                  </p>
+                </div>
+
+                <div className="text-right text-xs text-slate-500">
+                  <p className="font-semibold text-slate-800">
+                    Official Report
+                  </p>
+
+                  <p>
+                    Generated: {new Date().toLocaleString("en-US")}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Report title and period */}
+            <div className="rep-report-head">
               <div>
-                <h1 className="text-lg font-bold uppercase tracking-wide text-slate-900">
-                  Case Management System
-                </h1>
+                <h2 className="rep-report-title">
+                  {reportTitle}
+                </h2>
 
-                <p className="mt-1 text-xs text-slate-600">
-                  Cases Management & Performance Report
+                <p className="rep-report-meta">
+                  {formatDate(report.start_date)} –{" "}
+                  {formatDate(report.end_date)}
                 </p>
+
+                <p className="rep-report-meta">
+                  Locations:{" "}
+                  {report.selected_locations.length > 0
+                    ? report.selected_locations.join(", ")
+                    : "All"}
+                </p>
+
+                {isUnassignedReport && (
+                  <p className="rep-report-flag">
+                    Filter: Unassigned cases only
+                  </p>
+                )}
               </div>
 
-              <div className="text-right text-xs text-slate-500">
-                <p className="font-semibold text-slate-800">
-                  Official Report
-                </p>
-
-                <p>
-                  Generated: {new Date().toLocaleString("en-US")}
-                </p>
-              </div>
+              <p className="rep-report-caption">
+                Current case status and assignment
+              </p>
             </div>
-          </div>
 
-          {/* Report title and period */}
-          <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-start">
-            <div>
-              <h2 className="text-base font-bold text-slate-900">
-                {reportTitle}
-              </h2>
+            {/* Compact summary numbers */}
+            <div className="rep-metrics grid">
+              <ReportMetric
+                label="Total cases"
+                value={report.total_cases}
+              />
 
-              <p className="text-xs text-slate-500">
-                {formatDate(report.start_date)} –{" "}
-                {formatDate(report.end_date)}
-              </p>
+              <ReportMetric
+                label="Assigned to agents"
+                value={assignedToAgents}
+              />
 
-              <p className="text-xs text-slate-400">
-                Locations:{" "}
-                {report.selected_locations.length > 0
-                  ? report.selected_locations.join(", ")
-                  : "All"}
-              </p>
+              <ReportMetric
+                label="ALL SALES"
+                value={report.all_sales_total}
+              />
 
-              {isUnassignedReport && (
-                <p className="text-xs font-semibold text-amber-700">
-                  Filter: Unassigned cases only
+              <ReportMetric
+                label="Unassigned"
+                value={report.unassigned_total}
+              />
+            </div>
+
+            {/* Compact horizontal distributions */}
+            <div className="rep-dist-grid grid">
+              <DistributionSection
+                title="Cases by status"
+                items={report.statuses}
+              />
+
+              <DistributionSection
+                title="Cases by location"
+                items={report.locations}
+              />
+            </div>
+
+            {/* Case details */}
+            <div className="rep-card">
+              <div className="rep-card-head">
+                <div>
+                  <h3 className="rep-card-title">
+                    Case details
+                  </h3>
+
+                  <p className="rep-card-count">
+                    {report.total_cases.toLocaleString()} cases found
+                  </p>
+                </div>
+
+                <p className="rep-card-page">
+                  Page {report.page} of{" "}
+                  {Math.max(report.total_pages, 1)}
                 </p>
+              </div>
+
+              {report.cases.length === 0 ? (
+                <div className="p-6 text-center text-sm text-[var(--mc-muted)]">
+                  No cases match the selected filters.
+                </div>
+              ) : (
+                <div className="rep-tablewrap overflow-x-auto">
+                  <table className="rep-table">
+                    <thead>
+                      <tr>
+                        <th>
+                          Case
+                        </th>
+
+                        <th>
+                          Upload date
+                        </th>
+
+                        <th>
+                          Current status
+                        </th>
+
+                        <th>
+                          Location
+                        </th>
+
+                        <th>
+                          Current assignment
+                        </th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {report.cases.map((item) => (
+                        <tr
+                          key={item.id}
+                        >
+                          <td className="rep-cell-strong">
+                            {item.case_number}
+                          </td>
+
+                          <td className="rep-cell-muted">
+                            {formatDate(item.created_at)}
+                          </td>
+
+                          <td>
+                            <span className="rep-pill rep-pill--status">
+                              {item.status_name}
+                            </span>
+                          </td>
+
+                          <td className="rep-cell-muted">
+                            {item.location || "No location"}
+                          </td>
+
+                          <td>
+                            <AssignmentLabel
+                              type={item.assignment_type}
+                              name={item.assigned_to_name}
+                            />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
+
+              {/* Pagination */}
+              <div className="rep-pagination print:hidden">
+                <p className="rep-pagination-count">
+                  Showing {report.cases.length} cases on this page.
+                </p>
+
+                <div className="rep-pager">
+                  <button
+                    type="button"
+                    disabled={
+                      report.page <= 1 || reportQuery.isFetching
+                    }
+                    onClick={() =>
+                      handlePageChange(report.page - 1)
+                    }
+                    className="rep-page-btn"
+                  >
+                    Previous
+                  </button>
+
+                  <span className="rep-page-info">
+                    {report.page} /{" "}
+                    {Math.max(report.total_pages, 1)}
+                  </span>
+
+                  <button
+                    type="button"
+                    disabled={
+                      report.page >= report.total_pages ||
+                      reportQuery.isFetching
+                    }
+                    onClick={() =>
+                      handlePageChange(report.page + 1)
+                    }
+                    className="rep-page-btn"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
             </div>
 
-            <p className="text-xs text-slate-400">
-              Current case status and assignment
+            <p className="rep-footnote">
+              Report generated from cases uploaded during the selected
+              period. Status, location and assignment represent their
+              current values, not historical values.
             </p>
           </div>
-
-          {/* Compact summary numbers */}
-          <div className="grid grid-cols-2 overflow-hidden rounded-lg border border-slate-200 bg-white sm:grid-cols-4">
-            <ReportMetric
-              label="Total cases"
-              value={report.total_cases}
-            />
-
-            <ReportMetric
-              label="Assigned to agents"
-              value={assignedToAgents}
-            />
-
-            <ReportMetric
-              label="ALL SALES"
-              value={report.all_sales_total}
-            />
-
-            <ReportMetric
-              label="Unassigned"
-              value={report.unassigned_total}
-            />
-          </div>
-
-          {/* Compact horizontal distributions */}
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <DistributionSection
-              title="Cases by status"
-              items={report.statuses}
-            />
-
-            <DistributionSection
-              title="Cases by location"
-              items={report.locations}
-            />
-          </div>
-
-          {/* Case details */}
-          <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-            <div className="flex flex-col justify-between gap-1 border-b border-slate-200 px-3 py-2 sm:flex-row sm:items-center">
-              <div>
-                <h3 className="text-sm font-semibold text-slate-900">
-                  Case details
-                </h3>
-
-                <p className="text-xs text-slate-500">
-                  {report.total_cases.toLocaleString()} cases found
-                </p>
-              </div>
-
-              <p className="text-xs text-slate-400">
-                Page {report.page} of{" "}
-                {Math.max(report.total_pages, 1)}
-              </p>
-            </div>
-
-            {report.cases.length === 0 ? (
-              <div className="p-6 text-center text-sm text-slate-500">
-                No cases match the selected filters.
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left">
-                  <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-                    <tr>
-                      <th className="whitespace-nowrap px-3 py-2 font-semibold">
-                        Case
-                      </th>
-
-                      <th className="whitespace-nowrap px-3 py-2 font-semibold">
-                        Upload date
-                      </th>
-
-                      <th className="whitespace-nowrap px-3 py-2 font-semibold">
-                        Current status
-                      </th>
-
-                      <th className="whitespace-nowrap px-3 py-2 font-semibold">
-                        Location
-                      </th>
-
-                      <th className="whitespace-nowrap px-3 py-2 font-semibold">
-                        Current assignment
-                      </th>
-                    </tr>
-                  </thead>
-
-                  <tbody className="divide-y divide-slate-100">
-                    {report.cases.map((item) => (
-                      <tr
-                        key={item.id}
-                        className="hover:bg-slate-50/70"
-                      >
-                        <td className="whitespace-nowrap px-3 py-2 text-xs font-semibold text-blue-700">
-                          {item.case_number}
-                        </td>
-
-                        <td className="whitespace-nowrap px-3 py-2 text-xs text-slate-600">
-                          {formatDate(item.created_at)}
-                        </td>
-
-                        <td className="whitespace-nowrap px-3 py-2">
-                          <span className="inline-flex rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
-                            {item.status_name}
-                          </span>
-                        </td>
-
-                        <td className="whitespace-nowrap px-3 py-2 text-xs text-slate-600">
-                          {item.location || "No location"}
-                        </td>
-
-                        <td className="whitespace-nowrap px-3 py-2">
-                          <AssignmentLabel
-                            type={item.assignment_type}
-                            name={item.assigned_to_name}
-                          />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-            {/* Pagination */}
-            <div className="flex flex-col justify-between gap-2 border-t border-slate-200 px-3 py-2 sm:flex-row sm:items-center print:hidden">
-              <p className="text-xs text-slate-500">
-                Showing {report.cases.length} cases on this page.
-              </p>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={
-                    report.page <= 1 || reportQuery.isFetching
-                  }
-                  onClick={() =>
-                    handlePageChange(report.page - 1)
-                  }
-                  className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Previous
-                </button>
-
-                <span className="px-1 text-xs font-medium text-slate-600">
-                  {report.page} /{" "}
-                  {Math.max(report.total_pages, 1)}
-                </span>
-
-                <button
-                  type="button"
-                  disabled={
-                    report.page >= report.total_pages ||
-                    reportQuery.isFetching
-                  }
-                  onClick={() =>
-                    handlePageChange(report.page + 1)
-                  }
-                  className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Next
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <p className="text-xs text-slate-400">
-            Report generated from cases uploaded during the selected
-            period. Status, location and assignment represent their
-            current values, not historical values.
-          </p>
-        </div>
-      )}
+        )}
+      </section>
     </section>
   );
 }

@@ -1,18 +1,35 @@
-
 import { Navigate } from "react-router-dom";
+import { BriefcaseBusiness } from "lucide-react";
+
 import LoginForm from "./LoginForm";
+import AuthWorkspace from "./AuthWorkspace";
 import { useAuth } from "../hooks/useAuth";
+
+const workspacePoints = [
+  "All your cases in one place",
+  "Direct communication with your team",
+  "Secure access with your account",
+] as const;
 
 export default function LoginPage() {
   const { isAuthenticated, isLoading } = useAuth();
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <p className="text-sm text-slate-500">
-          Verificando sesión...
-        </p>
-      </div>
+      <AuthWorkspace
+        icon={BriefcaseBusiness}
+        brand="Case Management"
+        eyebrow="Access"
+        title="Sign in to your account to continue"
+        actionLabel="Loading sign-in"
+      >
+        <div className="space-y-4" aria-hidden="true">
+          <div className="mc-skeleton h-12 w-full" />
+          <div className="mc-skeleton h-12 w-full" />
+          <div className="mc-skeleton h-12 w-full" />
+          <div className="mc-skeleton h-12 w-full" />
+        </div>
+      </AuthWorkspace>
     );
   }
 
@@ -21,8 +38,15 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10">
+    <AuthWorkspace
+      icon={BriefcaseBusiness}
+      brand="Case Management"
+      eyebrow="Access"
+      title="Sign in to your account to continue"
+      points={workspacePoints}
+      actionLabel="Sign in"
+    >
       <LoginForm />
-    </main>
+    </AuthWorkspace>
   );
 }

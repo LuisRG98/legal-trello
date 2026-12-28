@@ -24,6 +24,8 @@ import ChangeTemporaryPasswordPage from "../features/auth/pages/ChangeTemporaryP
 
 import UsersPage from "../features/users/pages/UsersPage";
 import ReportsPage from "../features/reports/pages/ReportsPage";
+import ReferralReportsPage from "../features/reports/pages/ReferralReportsPage";
+import OrganizationsPage from "../features/organizations/OrganizationsPage";
 
 
 function RequireAuth() {
@@ -111,6 +113,11 @@ export default function AppRouter() {
 
             <Route path="cases" element={<CasesPage />} />
             <Route path="chat" element={<ChatPage />} />
+            <Route
+              element={<RequireRole allowedRoles={["ADMIN"]} />}
+            >
+              <Route path="organizations" element={<OrganizationsPage />} />
+            </Route>
 
             {/* MANAGER and ADMIN */}
             <Route
@@ -129,6 +136,7 @@ export default function AppRouter() {
                 path="reports"
                 element={<ReportsPage />}
               />
+              <Route path="reports/referrals" element={<ReferralReportsPage />} />
             </Route>
 
             {/* ADMIN only */}

@@ -57,13 +57,13 @@ export default function BulkCaseAssignment({
   }
 
   return (
-    <section className="rounded-xl border border-blue-200 bg-blue-50 p-4">
+    <section className="rounded-xl border border-[var(--mc-line)] bg-[var(--mc-active)] p-4">
       <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
         <div>
-          <h3 className="font-semibold text-slate-900">
+          <h3 className="font-semibold text-[var(--mc-text)]">
             Bulk assignment
           </h3>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-[var(--mc-muted)]">
             {caseIds.length} case(s) selected.
           </p>
         </div>
@@ -72,7 +72,7 @@ export default function BulkCaseAssignment({
           type="button"
           onClick={onComplete}
           disabled={bulkMutation.isPending}
-          className="text-sm font-medium text-slate-600 hover:text-slate-900"
+          className="text-sm font-medium text-[var(--mc-muted)] hover:text-[var(--mc-text)]"
         >
           Clear selection
         </button>
@@ -83,7 +83,7 @@ export default function BulkCaseAssignment({
           type="button"
           disabled={bulkMutation.isPending}
           onClick={() => updateAssignment(null, true)}
-          className="flex items-center justify-center gap-2 rounded-lg border border-blue-300 bg-white px-4 py-3 text-sm font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-50"
+          className="flex items-center justify-center gap-2 rounded-lg border border-[var(--mc-accent)]/40 bg-[var(--mc-panel)] px-4 py-3 text-sm font-semibold text-[var(--mc-accent)] hover:bg-[var(--mc-active)] disabled:opacity-50"
         >
           <Users size={17} />
           Assign to ALL SALES
@@ -93,7 +93,7 @@ export default function BulkCaseAssignment({
           type="button"
           disabled={bulkMutation.isPending}
           onClick={() => updateAssignment(null, false)}
-          className="flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+          className="flex items-center justify-center gap-2 rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel)] px-4 py-3 text-sm font-semibold text-[var(--mc-muted)] hover:bg-[var(--mc-panel-2)] disabled:opacity-50"
         >
           <UserX size={17} />
           Remove assignment
@@ -102,7 +102,7 @@ export default function BulkCaseAssignment({
         <div className="relative">
           <Search
             size={16}
-            className="absolute left-3 top-3 text-slate-400"
+            className="absolute left-3 top-3 text-[var(--mc-muted)]"
           />
 
           <input
@@ -110,24 +110,24 @@ export default function BulkCaseAssignment({
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search user to assign..."
-            className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm outline-none focus:border-blue-500"
+            className="w-full rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel)] py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[var(--mc-accent)]"
           />
         </div>
       </div>
 
       {debouncedSearch.trim().length >= 2 && (
-        <div className="mt-2 max-h-52 overflow-y-auto rounded-lg border border-slate-200 bg-white">
+        <div className="mt-2 max-h-52 overflow-y-auto rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel)] mc-fade-in">
           {assigneesQuery.isFetching ? (
-            <div className="flex items-center justify-center gap-2 p-4 text-sm text-slate-500">
+            <div className="flex items-center justify-center gap-2 p-4 text-sm text-[var(--mc-muted)]">
               <LoaderCircle size={16} className="animate-spin" />
               Searching users...
             </div>
           ) : assigneesQuery.isError ? (
-            <p className="p-4 text-sm text-red-600">
+            <p className="p-4 text-sm text-[var(--mc-action)]">
               Could not search users.
             </p>
           ) : assigneesQuery.data?.length === 0 ? (
-            <p className="p-4 text-sm text-slate-500">
+            <p className="p-4 text-sm text-[var(--mc-muted)]">
               No active users found.
             </p>
           ) : (
@@ -137,18 +137,18 @@ export default function BulkCaseAssignment({
                 type="button"
                 disabled={bulkMutation.isPending}
                 onClick={() => updateAssignment(user.id, false)}
-                className="flex w-full items-center justify-between border-b border-slate-100 px-4 py-3 text-left hover:bg-blue-50 disabled:opacity-50"
+                className="flex w-full items-center justify-between border-b border-[var(--mc-line)] px-4 py-3 text-left hover:bg-[var(--mc-panel-2)] disabled:opacity-50"
               >
                 <span>
-                  <span className="block text-sm font-medium text-slate-800">
+                  <span className="block text-sm font-medium text-[var(--mc-text)]">
                     {user.full_name}
                   </span>
-                  <span className="block text-xs text-slate-500">
+                  <span className="block text-xs text-[var(--mc-muted)]">
                     {user.email} · {user.role}
                   </span>
                 </span>
 
-                <Check size={17} className="text-blue-600" />
+                <Check size={17} className="text-[var(--mc-accent)]" />
               </button>
             ))
           )}
@@ -156,14 +156,14 @@ export default function BulkCaseAssignment({
       )}
 
       {bulkMutation.isPending && (
-        <p className="mt-3 flex items-center gap-2 text-sm text-blue-700">
+        <p className="mt-3 flex items-center gap-2 text-sm text-[var(--mc-accent)]">
           <LoaderCircle size={16} className="animate-spin" />
           Updating selected cases...
         </p>
       )}
 
       {bulkMutation.isError && (
-        <p role="alert" className="mt-3 text-sm text-red-700">
+        <p role="alert" className="mt-3 text-sm text-[var(--mc-action)]">
           The selected cases could not be updated. Please try again.
         </p>
       )}

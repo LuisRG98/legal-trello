@@ -1,4 +1,3 @@
-
 import { Construction } from "lucide-react";
 
 interface ModulePlaceholderProps {
@@ -11,27 +10,27 @@ export default function ModulePlaceholder({
   description,
 }: ModulePlaceholderProps) {
   return (
-    <section className="space-y-6">
+    <section className="mc-fade-in space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">
+        <h1 className="text-2xl font-bold text-[var(--mc-text)]">
           {title}
         </h1>
 
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-[var(--mc-muted)]">
           {description}
         </p>
       </div>
 
-      <div className="flex min-h-72 flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center">
-        <div className="rounded-full bg-blue-50 p-4 text-blue-600">
+      <div className="flex min-h-72 flex-col items-center justify-center rounded-xl border border-dashed border-[var(--mc-line)] bg-[var(--mc-panel)] p-8 text-center">
+        <div className="rounded-full bg-[var(--mc-active)] p-4 text-[var(--mc-accent)]">
           <Construction size={28} />
         </div>
 
-        <h2 className="mt-4 font-semibold text-slate-800">
+        <h2 className="mt-4 font-semibold text-[var(--mc-text)]">
           Module under development
         </h2>
 
-        <p className="mt-2 max-w-md text-sm text-slate-500">
+        <p className="mt-2 max-w-md text-sm text-[var(--mc-muted)]">
           This section will be implemented in the next development stages.
         </p>
       </div>

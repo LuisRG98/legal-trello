@@ -1,15 +1,73 @@
-
 import type { LucideIcon } from "lucide-react";
 
 import {
   FolderKanban,
   Users,
   ChartNoAxesCombined,
-  ArrowRight,
+  MessageCircle,
+  FileSearch,
+  Building2,
+  ArrowUpRight,
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/hooks/useAuth";
+import type { UserRole } from "../auth/types/auth.types";
+
+import "./dashboard-workspace.css";
+
+/*
+ * Compact operational launch surface (T6, second structural pass).
+ * No marketing hero: the greeting, the primary Cases entry and the other
+ * authorized destinations all sit above the fold on a 390 px phone. Role
+ * gates mirror the shell navigation (same destinations, no new routes).
+ */
+
+interface Destination {
+  label: string;
+  description: string;
+  icon: LucideIcon;
+  href: string;
+  roles: UserRole[];
+}
+
+const destinations: Destination[] = [
+  {
+    label: "Chat",
+    description: "Coordinate with your team.",
+    icon: MessageCircle,
+    href: "/chat",
+    roles: ["SALES", "MANAGER", "ADMIN"],
+  },
+  {
+    label: "Document Search",
+    description: "Find case documents.",
+    icon: FileSearch,
+    href: "/document-search",
+    roles: ["MANAGER", "ADMIN"],
+  },
+  {
+    label: "Reports",
+    description: "Review platform activity and performance.",
+    icon: ChartNoAxesCombined,
+    href: "/reports",
+    roles: ["MANAGER", "ADMIN"],
+  },
+  {
+    label: "Clinics and Law Firms",
+    description: "Organization directory.",
+    icon: Building2,
+    href: "/organizations",
+    roles: ["ADMIN"],
+  },
+  {
+    label: "Users",
+    description: "Manage users and platform permissions.",
+    icon: Users,
+    href: "/users",
+    roles: ["ADMIN"],
+  },
+];
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -20,159 +78,103 @@ export default function DashboardPage() {
 
   const firstName = user.full_name.split(" ")[0];
 
+  const availableDestinations = destinations.filter((destination) =>
+    destination.roles.includes(user.role),
+  );
+
   return (
-    <section className="space-y-8">
-      {/* Page heading */}
-      <div>
-        <p className="text-sm font-medium text-blue-600">
-          Overview
+    <section className="dash mc-fade-in">
+      {/* Compact context line: welcome without a second masthead */}
+      <header className="dash-top">
+        <h1 className="dash-greet">Welcome back, {firstName}</h1>
+        <p className="dash-context">
+          Your workspace for managing cases and daily activities.
         </p>
+      </header>
 
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-          Welcome back, {firstName}!
-        </h1>
+      {/* Primary entry and authorized destinations, inside the first screen */}
+      <nav
+        aria-label="Workspace destinations"
+        className="dash-destinations"
+      >
+        <h2 className="dash-group-label">Work</h2>
 
-        <p className="mt-2 text-sm text-slate-500">
-          Here is your workspace for managing cases and daily activities.
-        </p>
-      </div>
+        {/* Single coral action bar: the dominant affordance is an action,
+            not a hero panel. */}
+        <Link to="/cases" className="dash-primary">
+          <span className="dash-primary-icon" aria-hidden="true">
+            <FolderKanban size={20} />
+          </span>
 
-      {/* Welcome card */}
-      <div className="overflow-hidden rounded-2xl bg-gradient-to-r from-blue-700 to-indigo-700 p-6 text-white shadow-sm sm:p-8">
-        <div className="max-w-2xl">
-          <p className="text-sm font-medium text-blue-100">
-            CASE MANAGEMENT PLATFORM
-          </p>
+          <span className="dash-primary-body">
+            <span className="dash-primary-title">Cases</span>
+            <span className="dash-primary-desc">
+              Access and track your cases.
+            </span>
+          </span>
 
-          <h2 className="mt-3 text-2xl font-bold sm:text-3xl">
-            Manage your work in one place.
-          </h2>
+          <ArrowUpRight size={18} aria-hidden="true" className="dash-primary-arrow" />
+        </Link>
 
-          <p className="mt-3 text-sm leading-6 text-blue-100">
-            Access your cases, follow their progress and collaborate
-            with your team.
-          </p>
+        {availableDestinations.length > 0 && (
+          <ul className="dash-dest-grid">
+            {availableDestinations.map((destination) => (
+              <DestinationTile
+                key={destination.href}
+                destination={destination}
+              />
+            ))}
+          </ul>
+        )}
+      </nav>
 
-          <Link
-            to="/cases"
-            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:bg-blue-50"
-          >
-            Go to cases
-            <ArrowRight size={17} />
-          </Link>
-        </div>
-      </div>
-
-      {/* Workspace information */}
-      <div>
-        <h2 className="text-lg font-semibold text-slate-900">
-          Your workspace
+      {/* Compact account facts in a divider group, not a card stack */}
+      <section
+        className="dash-account"
+        aria-labelledby="dash-account-title"
+      >
+        <h2 id="dash-account-title" className="dash-group-label">
+          Account
         </h2>
 
-        <p className="mt-1 text-sm text-slate-500">
-          Available sections based on your account permissions.
-        </p>
+        <dl className="dash-account-list">
+          <div className="dash-account-row">
+            <dt>Full name</dt>
+            <dd>{user.full_name}</dd>
+          </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          <WorkspaceCard
-            title="Case management"
-            description="Access and track your cases."
-            icon={FolderKanban}
-            href="/cases"
-          />
+          <div className="dash-account-row">
+            <dt>Email</dt>
+            <dd>{user.email}</dd>
+          </div>
 
-          {user.role === "ADMIN" && (
-            <>
-              <WorkspaceCard
-                title="User management"
-                description="Manage users and platform permissions."
-                icon={Users}
-                href="/users"
-              />
-
-              <WorkspaceCard
-                title="Reports"
-                description="Review platform activity and performance."
-                icon={ChartNoAxesCombined}
-                href="/reports"
-              />
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* Account information */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="font-semibold text-slate-900">
-          Account information
-        </h2>
-
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <InfoItem label="Full name" value={user.full_name} />
-          <InfoItem label="Email" value={user.email} />
-          <InfoItem label="Role" value={user.role} />
-        </div>
-      </div>
+          <div className="dash-account-row">
+            <dt>Role</dt>
+            <dd>{user.role}</dd>
+          </div>
+        </dl>
+      </section>
     </section>
   );
 }
 
-
-interface WorkspaceCardProps {
-  title: string;
-  description: string;
-  icon: LucideIcon;
-  href: string;
+interface DestinationTileProps {
+  destination: Destination;
 }
 
-function WorkspaceCard({
-  title,
-  description,
-  icon: Icon,
-  href,
-}: WorkspaceCardProps) {
+function DestinationTile({ destination }: DestinationTileProps) {
+  const Icon = destination.icon;
+
   return (
-    <Link
-      to={href}
-      className="group rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md"
-    >
-      <div className="flex items-center justify-between">
-        <div className="rounded-lg bg-blue-50 p-3 text-blue-700">
-          <Icon size={22} />
-        </div>
+    <li>
+      <Link to={destination.href} className="dash-tile">
+        <span className="dash-tile-icon" aria-hidden="true">
+          <Icon size={18} />
+        </span>
 
-        <ArrowRight
-          size={18}
-          className="text-slate-400 transition group-hover:translate-x-1 group-hover:text-blue-600"
-        />
-      </div>
-
-      <h3 className="mt-5 font-semibold text-slate-900">
-        {title}
-      </h3>
-
-      <p className="mt-2 text-sm leading-5 text-slate-500">
-        {description}
-      </p>
-    </Link>
-  );
-}
-
-interface InfoItemProps {
-  label: string;
-  value: string;
-}
-
-function InfoItem({ label, value }: InfoItemProps) {
-  return (
-    <div>
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
-        {label}
-      </p>
-
-      <p className="mt-1 break-words text-sm font-medium text-slate-800">
-        {value}
-      </p>
-    </div>
+        <span className="dash-tile-title">{destination.label}</span>
+        <span className="dash-tile-desc">{destination.description}</span>
+      </Link>
+    </li>
   );
 }

@@ -42,13 +42,13 @@ export default function PDFUpload() {
   }
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5">
+    <section className="rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] p-5">
       <div>
-        <h2 className="font-semibold text-slate-800">
+        <h2 className="font-semibold text-[var(--mc-text)]">
           Create cases from PDFs
         </h2>
 
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-[var(--mc-muted)]">
           Select one or more PDF documents. Each valid PDF
           creates a new case.
         </p>
@@ -58,7 +58,7 @@ export default function PDFUpload() {
         <div>
           <label
             htmlFor="pdf-location"
-            className="mb-1 block text-sm font-medium text-slate-700"
+            className="mb-1 block text-sm font-medium text-[var(--mc-muted)]"
           >
             Case location
           </label>
@@ -69,7 +69,7 @@ export default function PDFUpload() {
             onChange={(event) =>
               setLocation(event.target.value as CaseLocation | "")
             }
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="w-full rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel)] px-3 py-2 text-sm"
           >
             <option value="">No location</option>
             <option value="Indianapolis">Indianapolis</option>
@@ -81,7 +81,7 @@ export default function PDFUpload() {
         <div>
           <label
             htmlFor="pdf-files"
-            className="mb-1 block text-sm font-medium text-slate-700"
+            className="mb-1 block text-sm font-medium text-[var(--mc-muted)]"
           >
             PDF documents
           </label>
@@ -93,13 +93,13 @@ export default function PDFUpload() {
             accept=".pdf,application/pdf"
             multiple
             onChange={handleFileChange}
-            className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:font-medium file:text-slate-700 hover:file:bg-slate-200"
+            className="block w-full text-sm text-[var(--mc-muted)] file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--mc-panel-2)] file:px-3 file:py-2 file:font-medium file:text-[var(--mc-muted)] hover:file:bg-[var(--mc-panel-2)]"
           />
         </div>
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-[var(--mc-muted)]">
           {files.length} PDF file(s) selected
         </p>
 
@@ -107,7 +107,7 @@ export default function PDFUpload() {
           type="button"
           disabled={files.length === 0 || uploadMutation.isPending}
           onClick={handleUpload}
-          className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-lg bg-[var(--mc-action)] px-5 py-2.5 text-sm font-semibold text-[var(--mc-action-ink)] hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {uploadMutation.isPending
             ? "Uploading..."
@@ -116,22 +116,22 @@ export default function PDFUpload() {
       </div>
 
       {uploadMutation.isError && (
-        <p role="alert" className="mt-3 text-sm text-red-600">
+        <p role="alert" className="mt-3 text-sm text-[var(--mc-action)]">
           The upload request failed. Please try again.
         </p>
       )}
 
       {uploadMutation.data && (
-        <div className="mt-4 rounded-lg bg-slate-50 p-4">
-          <p className="font-medium text-slate-800">
+        <div className="mt-4 rounded-lg bg-[var(--mc-panel-2)] p-4">
+          <p className="font-medium text-[var(--mc-text)]">
             Upload results
           </p>
 
-          <p className="mt-1 text-sm text-emerald-700">
+          <p className="mt-1 text-sm text-[var(--mc-accent)]">
             Successful: {uploadMutation.data.succeeded}
           </p>
 
-          <p className="text-sm text-red-600">
+          <p className="text-sm text-[var(--mc-action)]">
             Failed: {uploadMutation.data.failed}
           </p>
 
@@ -139,22 +139,22 @@ export default function PDFUpload() {
             {uploadMutation.data.results.map((result, index) => (
               <li
                 key={`${result.filename}-${index}`}
-                className="border-t border-slate-200 pt-2 text-sm"
+                className="border-t border-[var(--mc-line)] pt-2 text-sm"
               >
-                <p className="font-medium text-slate-700">
+                <p className="font-medium text-[var(--mc-muted)]">
                   {result.filename}
                 </p>
 
                 <p className={
                   result.success
-                    ? "text-emerald-700"
-                    : "text-red-600"
+                    ? "text-[var(--mc-accent)]"
+                    : "text-[var(--mc-action)]"
                 }>
                   {result.message}
                 </p>
 
                 {result.case_number && (
-                  <p className="text-slate-500">
+                  <p className="text-[var(--mc-muted)]">
                     Case: {result.case_number}
                   </p>
                 )}

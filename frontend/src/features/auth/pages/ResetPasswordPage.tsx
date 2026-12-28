@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
@@ -12,23 +11,24 @@ import {
 } from "lucide-react";
 
 import authService from "../services/authService";
+import AuthWorkspace from "../components/AuthWorkspace";
 
 const resetPasswordSchema = z
   .object({
     password: z
       .string()
-      .min(12, "La contraseña debe tener al menos 12 caracteres.")
-      .max(128, "La contraseña no puede superar 128 caracteres."),
+      .min(12, "Password must be at least 12 characters.")
+      .max(128, "Password cannot exceed 128 characters."),
 
     confirmPassword: z.string().min(
       1,
-      "Confirma tu nueva contraseña."
+      "Please confirm your new password."
     ),
   })
   .refine(
     (values) => values.password === values.confirmPassword,
     {
-      message: "Las contraseñas no coinciden.",
+      message: "Passwords do not match.",
       path: ["confirmPassword"],
     }
   );
@@ -91,39 +91,32 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10">
-      <section className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-xl">
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 text-white">
-            {success ? (
-              <CheckCircle2 size={28} />
-            ) : (
-              <LockKeyhole size={28} />
-            )}
-          </div>
-
-          <h1 className="text-2xl font-bold text-slate-900">
-            {success
-              ? "Password updated"
-              : "Create a new password"}
-          </h1>
-
-          <p className="mt-2 text-sm text-slate-500">
-            {success
-              ? "Your password has been changed successfully."
-              : "Choose a strong password for your account."}
-          </p>
-        </div>
-
-        {success ? (
-          <button
-            type="button"
-            onClick={() => navigate("/login", { replace: true })}
-            className="w-full rounded-lg bg-blue-600 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
-          >
-            Go to login
-          </button>
-        ) : (
+    <AuthWorkspace
+      icon={success ? CheckCircle2 : LockKeyhole}
+      brand="Case Management"
+      eyebrow="Account recovery"
+      title={
+        success
+          ? "Password updated"
+          : "Create a new password"
+      }
+      lede={
+        success
+          ? "Your password has been changed successfully."
+          : "Choose a strong password for your account."
+      }
+      actionLabel="Password reset"
+    >
+      {success ? (
+        <button
+          type="button"
+          onClick={() => navigate("/login", { replace: true })}
+          className="w-full rounded-lg bg-[var(--mc-action)] py-3 text-sm font-semibold text-[var(--mc-action-ink)] transition hover:brightness-105"
+        >
+          Go to login
+        </button>
+      ) : (
+        <>
           <form
             onSubmit={handleSubmit(onSubmit)}
             className="space-y-5"
@@ -131,7 +124,7 @@ export default function ResetPasswordPage() {
             {!token && (
               <div
                 role="alert"
-                className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                className="rounded-lg border border-[#7a3b34] bg-[#33211e] p-3 text-sm text-[#ffc2b8]"
               >
                 The recovery token is missing from this link.
               </div>
@@ -140,7 +133,7 @@ export default function ResetPasswordPage() {
             <div>
               <label
                 htmlFor="password"
-                className="mb-2 block text-sm font-medium text-slate-700"
+                className="mb-2 block text-sm font-medium text-[var(--mc-muted)]"
               >
                 New password
               </label>
@@ -151,11 +144,11 @@ export default function ResetPasswordPage() {
                 autoComplete="new-password"
                 placeholder="At least 12 characters"
                 {...register("password")}
-                className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="w-full rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel-2)] px-4 py-3 text-sm text-[var(--mc-text)] outline-none transition placeholder:text-[var(--mc-muted)]/60 focus:border-[var(--mc-accent)] focus:ring-2 focus:ring-[var(--mc-accent)]/20"
               />
 
               {errors.password && (
-                <p className="mt-1 text-xs text-red-600">
+                <p className="mt-1 text-xs text-[#ffb4a9]">
                   {errors.password.message}
                 </p>
               )}
@@ -164,7 +157,7 @@ export default function ResetPasswordPage() {
             <div>
               <label
                 htmlFor="confirmPassword"
-                className="mb-2 block text-sm font-medium text-slate-700"
+                className="mb-2 block text-sm font-medium text-[var(--mc-muted)]"
               >
                 Confirm new password
               </label>
@@ -175,11 +168,11 @@ export default function ResetPasswordPage() {
                 autoComplete="new-password"
                 placeholder="Repeat your password"
                 {...register("confirmPassword")}
-                className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="w-full rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel-2)] px-4 py-3 text-sm text-[var(--mc-text)] outline-none transition placeholder:text-[var(--mc-muted)]/60 focus:border-[var(--mc-accent)] focus:ring-2 focus:ring-[var(--mc-accent)]/20"
               />
 
               {errors.confirmPassword && (
-                <p className="mt-1 text-xs text-red-600">
+                <p className="mt-1 text-xs text-[#ffb4a9]">
                   {errors.confirmPassword.message}
                 </p>
               )}
@@ -188,7 +181,7 @@ export default function ResetPasswordPage() {
             {serverError && (
               <div
                 role="alert"
-                className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                className="rounded-lg border border-[#7a3b34] bg-[#33211e] p-3 text-sm text-[#ffc2b8]"
               >
                 {serverError}
               </div>
@@ -197,25 +190,25 @@ export default function ResetPasswordPage() {
             <button
               type="submit"
               disabled={isSubmitting || !token}
-              className="w-full rounded-lg bg-blue-600 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-lg bg-[var(--mc-action)] py-3 text-sm font-semibold text-[var(--mc-action-ink)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSubmitting
                 ? "Updating password..."
                 : "Reset password"}
             </button>
           </form>
-        )}
 
-        <div className="mt-8 text-center">
-          <Link
-            to="/login"
-            className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700"
-          >
-            <ArrowLeft size={16} />
-            Back to login
-          </Link>
-        </div>
-      </section>
-    </main>
+          <div className="mt-8 text-center">
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-2 text-sm font-medium text-[var(--mc-accent)] hover:underline"
+            >
+              <ArrowLeft size={16} />
+              Back to login
+            </Link>
+          </div>
+        </>
+      )}
+    </AuthWorkspace>
   );
 }
