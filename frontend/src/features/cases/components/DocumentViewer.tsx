@@ -44,9 +44,8 @@ interface DocumentViewerProps {
   currentUserRole: UserRole;
   onClose: () => void;
   /**
-   * Render the persistent case panels (comments, intake, activity) inside
-   * the viewer sidebar. The case workspace renders them outside the review
-   * drawer instead, so it passes false.
+   * Render comments, intake and activity inside the PDF viewer sidebar.
+   * The integrated modal layout is enabled for the case workspace.
    */
   casePanels?: boolean;
   initialDocumentId?: string;
@@ -783,8 +782,8 @@ export default function DocumentViewer({
 
               {/* PANEL CONTENT */}
               <div className="min-h-0 flex-1 overflow-hidden">
-                {/* Comments stay mounted across tabs so in-progress drafts
-                    survive switching to intake or activity. */}
+                {/* Keep every panel mounted. Switching tabs must not reset
+                    comments drafts or unsaved Intake form values. */}
                 <div
                   hidden={activePanel !== "comments"}
                   className="h-full min-h-0 overflow-hidden"
@@ -796,17 +795,21 @@ export default function DocumentViewer({
                   />
                 </div>
 
-                {activePanel === "intake" && canManageIntake && (
-                  <div className="h-full min-h-0 overflow-hidden">
+                {canManageIntake && (
+                  <div
+                    hidden={activePanel !== "intake"}
+                    className="h-full min-h-0 overflow-hidden"
+                  >
                     <IntakeForm caseId={caseId} />
                   </div>
                 )}
 
-                {activePanel === "activity" && (
-                  <div className="h-full min-h-0 overflow-hidden">
-                    <ActivityTimeline caseId={caseId} />
-                  </div>
-                )}
+                <div
+                  hidden={activePanel !== "activity"}
+                  className="h-full min-h-0 overflow-hidden"
+                >
+                  <ActivityTimeline caseId={caseId} />
+                </div>
               </div>
             </section>
           </aside>
