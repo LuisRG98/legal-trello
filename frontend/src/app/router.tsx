@@ -28,6 +28,7 @@ import UsersPage from "../features/users/pages/UsersPage";
 import ReportsPage from "../features/reports/pages/ReportsPage";
 import ReferralReportsPage from "../features/reports/pages/ReferralReportsPage";
 import OrganizationsPage from "../features/organizations/OrganizationsPage";
+import LocationsPage from "../features/locations/LocationsPage";
 
 
 function RequireAuth() {
@@ -125,6 +126,7 @@ export default function AppRouter() {
               element={<RequireRole allowedRoles={["ADMIN"]} />}
             >
               <Route path="organizations" element={<OrganizationsPage />} />
+              <Route path="locations" element={<LocationsPage />} />
             </Route>
 
             {/* MANAGER and ADMIN */}
