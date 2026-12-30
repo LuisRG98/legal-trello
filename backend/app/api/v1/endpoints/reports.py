@@ -66,8 +66,8 @@ def get_referral_report(
 ):
     if start_date > end_date:
         raise HTTPException(status_code=422, detail="Start date cannot be after end date.")
-    start_at = datetime.combine(start_date, time.min)
-    end_at = datetime.combine(end_date + timedelta(days=1), time.min)
+    start_at = datetime.combine(start_date, time.min, tzinfo=timezone.utc)
+    end_at = datetime.combine(end_date + timedelta(days=1), time.min, tzinfo=timezone.utc)
     query = (
         select(Case, CaseIntake)
         .join(CaseIntake, CaseIntake.case_id == Case.id)
