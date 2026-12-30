@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
 
 import { useQuery } from "@tanstack/react-query";
+import api from "../../../lib/api";
+import { useAuth } from "../../auth/hooks/useAuth";
 import axios from "axios";
 
 import {
@@ -25,12 +27,6 @@ import type {
 } from "../types/report.types";
 
 import "./reports-workspace.css";
-
-const LOCATIONS: ReportLocation[] = [
-  "Indianapolis",
-  "Oklahoma",
-  "Santa Fe",
-];
 
 const PAGE_SIZE = 50;
 
@@ -154,6 +150,9 @@ function DistributionSection({
 }
 
 export default function ReportsPage() {
+  const { user } = useAuth();
+  const locationsQuery = useQuery({ queryKey: ["active-locations"], queryFn: async () => (await api.get<{ id: string; name: string }[]>("/locations")).data, staleTime: 60_000 });
+  const locationNames = (locationsQuery.data ?? []).map((item) => item.name);
   const [startDate, setStartDate] = useState(
     getDefaultStartDate(),
   );
@@ -177,6 +176,7 @@ export default function ReportsPage() {
   const agentsQuery = useQuery({
     queryKey: ["report-agents"],
     queryFn: () => userService.getReportAgents(),
+    enabled: user?.role === "ADMIN" || user?.role === "MANAGER",
     staleTime: 60_000,
     retry: 1,
   });
@@ -224,7 +224,7 @@ export default function ReportsPage() {
 
   const handleSelectAllLocations = () => {
     setSelectedLocations((current) =>
-      current.length === LOCATIONS.length ? [] : [...LOCATIONS],
+      current.length === locationNames.length ? [] : [...locationNames],
     );
   };
 
@@ -537,14 +537,14 @@ export default function ReportsPage() {
                 onClick={handleSelectAllLocations}
                 className="rep-linklike"
               >
-                {selectedLocations.length === LOCATIONS.length
+                {selectedLocations.length === locationNames.length
                   ? "Clear selection (all locations)"
                   : "Select all locations"}
               </button>
             </div>
 
             <div className="rep-chiprow">
-              {LOCATIONS.map((location) => (
+              {locationNames.map((location) => (
                 <label
                   key={location}
                   className="rep-chip"
