@@ -276,7 +276,7 @@ export default function IntakeForm({
       lines.push("");
     }
 
-    const textToCopy = lines.join("\\n").trim();
+    const textToCopy = lines.join("\n").trim();
 
     try {
       await navigator.clipboard.writeText(textToCopy);
