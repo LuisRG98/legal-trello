@@ -153,36 +153,6 @@ function DistributionSection({
   );
 }
 
-function AssignmentLabel({
-  type,
-  name,
-}: {
-  type: string;
-  name: string | null;
-}) {
-  if (type === "ALL_SALES") {
-    return (
-      <span className="rep-pill rep-pill--allsales">
-        ALL SALES
-      </span>
-    );
-  }
-
-  if (type === "UNASSIGNED") {
-    return (
-      <span className="rep-pill rep-pill--unassigned">
-        Unassigned
-      </span>
-    );
-  }
-
-  return (
-    <span className="rep-cell-name">
-      {name || "Unknown agent"}
-    </span>
-  );
-}
-
 export default function ReportsPage() {
   const [startDate, setStartDate] = useState(
     getDefaultStartDate(),
@@ -829,10 +799,6 @@ export default function ReportsPage() {
                         <th>
                           Location
                         </th>
-
-                        <th>
-                          Current assignment
-                        </th>
                       </tr>
                     </thead>
 
@@ -857,13 +823,6 @@ export default function ReportsPage() {
 
                           <td className="rep-cell-muted">
                             {item.location || "No location"}
-                          </td>
-
-                          <td>
-                            <AssignmentLabel
-                              type={item.assignment_type}
-                              name={item.assigned_to_name}
-                            />
                           </td>
                         </tr>
                       ))}
