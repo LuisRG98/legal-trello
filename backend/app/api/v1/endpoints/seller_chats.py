@@ -133,16 +133,25 @@ def get_seller_messages(
         .order_by(SellerChatMessage.created_at.desc())
         .limit(limit)
     ).all()
-    now = datetime.now(timezone.utc)
-    read_row = db.scalar(select(SellerChatRead).where(
-        SellerChatRead.seller_id == seller_id,
-        SellerChatRead.user_id == current_user.id,
-    ))
-    if read_row is None:
-        db.add(SellerChatRead(seller_id=seller_id, user_id=current_user.id, last_read_at=now))
-    else:
-        read_row.last_read_at = now
-    db.commit()
+    # Advance this staff member's read marker only to the newest message
+    # actually included in this response. This avoids marking a concurrently
+    # arriving message as read before the client has received it.
+    if rows:
+        latest_returned_at = rows[0].created_at
+        read_row = db.scalar(select(SellerChatRead).where(
+            SellerChatRead.seller_id == seller_id,
+            SellerChatRead.user_id == current_user.id,
+        ))
+        if read_row is None:
+            db.add(SellerChatRead(
+                seller_id=seller_id,
+                user_id=current_user.id,
+                last_read_at=latest_returned_at,
+            ))
+            db.commit()
+        elif read_row.last_read_at < latest_returned_at:
+            read_row.last_read_at = latest_returned_at
+            db.commit()
     return list(reversed(rows))
 
 
