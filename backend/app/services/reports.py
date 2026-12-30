@@ -10,18 +10,13 @@ from app.core.roles import UserRole
 from app.models.case import Case
 from app.models.case_status import CaseStatus
 from app.models.user import User
+from app.models.location import Location
 from app.schemas.report import (
     CasesReportResponse,
     ReportCaseItem,
     ReportSummaryItem,
 )
 
-
-VALID_LOCATIONS = {
-    "Indianapolis",
-    "Oklahoma",
-    "Santa Fe",
-}
 
 REPORT_AGENT_ROLES = {
     UserRole.SALES.value,
@@ -57,7 +52,8 @@ def generate_cases_report(
 
     selected_locations = list(dict.fromkeys(locations or []))
 
-    invalid_locations = set(selected_locations) - VALID_LOCATIONS
+    active_location_names = set(db.scalars(select(Location.name).where(Location.is_active.is_(True))).all())
+    invalid_locations = set(selected_locations) - active_location_names
 
     if invalid_locations:
         raise ValueError(
@@ -155,22 +151,25 @@ def generate_cases_report(
     # ---------------------------------------------------------
 
     location_rows = db.execute(
-        select(
-            Case.location,
-            func.count(Case.id),
-        )
+        select(Case.location, func.count(Case.id))
         .where(*conditions)
         .group_by(Case.location)
-        .order_by(Case.location.asc().nulls_last())
     ).all()
+
+    visible_location_totals: dict[str, int] = {}
+    for location_name, count in location_rows:
+        # A deleted location remains stored on the case as a historical
+        # snapshot, but is intentionally not exposed in reports.
+        label = location_name if location_name in active_location_names else "No location"
+        visible_location_totals[label] = visible_location_totals.get(label, 0) + count
 
     locations_summary = [
         ReportSummaryItem(
-            key=location or "NO_LOCATION",
-            label=location or "No location",
+            key=name if name != "No location" else "NO_LOCATION",
+            label=name,
             total=count,
         )
-        for location, count in location_rows
+        for name, count in sorted(visible_location_totals.items(), key=lambda item: item[0])
     ]
 
     # ---------------------------------------------------------
@@ -286,7 +285,7 @@ def generate_cases_report(
                 created_at=case.created_at,
                 status_code=case.status.code,
                 status_name=case.status.name,
-                location=case.location,
+                location=case.location if case.location in active_location_names else None,
                 assigned_to_id=case.assigned_to_id,
                 assigned_to_name=(
                     case.assigned_to.full_name
