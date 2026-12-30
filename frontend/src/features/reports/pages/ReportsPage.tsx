@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 
 import { useQuery } from "@tanstack/react-query";
@@ -172,6 +172,7 @@ export default function ReportsPage() {
     useState<CasesReportFilters | null>(null);
 
   const [formError, setFormError] = useState("");
+  const [printReport, setPrintReport] = useState<CasesReportResponse | null>(null);
   // Load active users available for individual reports.
   const agentsQuery = useQuery({
     queryKey: ["report-agents"],
@@ -191,7 +192,7 @@ export default function ReportsPage() {
     retry: 1,
   });
 
-  const report = reportQuery.data;
+  const report = printReport ?? reportQuery.data;
 
   const isAgentReport = Boolean(appliedFilters?.agent_id);
 
@@ -281,9 +282,25 @@ export default function ReportsPage() {
     });
   };
 
-  const handlePrint = () => {
-    window.print();
+  const handlePrint = async () => {
+    if (!appliedFilters || !report) return;
+
+    try {
+      // Fetch every result page before opening the browser print dialog.
+      // The screen remains paginated; only the print snapshot contains all rows.
+      const completeReport = await reportService.getAllCasesReport(appliedFilters);
+      setPrintReport(completeReport);
+    } catch (error) {
+      setFormError(getErrorMessage(error));
+    }
   };
+
+  useEffect(() => {
+    if (!printReport) return;
+
+    window.print();
+    setPrintReport(null);
+  }, [printReport]);
 
   const reportTitle = user?.role === "SALES"
     ? "My Cases Report"
@@ -343,7 +360,7 @@ export default function ReportsPage() {
           <button
             type="button"
             onClick={handlePrint}
-            disabled={!report}
+            disabled={!report || reportQuery.isFetching || Boolean(printReport)}
             className="rep-btn rep-btn--primary"
           >
             <Download size={16} aria-hidden="true" />
