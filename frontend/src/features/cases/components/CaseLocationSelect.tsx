@@ -1,5 +1,7 @@
 
 import { MapPin } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import api from "../../../lib/api";
 
 import type {
   CaseListItem,
@@ -21,6 +23,8 @@ const locations: CaseLocation[] = [
 export default function CaseLocationSelect({
   caseItem,
 }: Props) {
+  const locationsQuery = useQuery({ queryKey: ["active-locations"], queryFn: async () => (await api.get("/locations")).data });
+  const locations = locationsQuery.data ?? [];
   const mutation = useUpdateCaseLocation();
 
   function handleChange(value: string) {
