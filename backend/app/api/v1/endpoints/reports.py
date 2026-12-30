@@ -151,11 +151,10 @@ def export_cases_report(
         workbook = Workbook()
         detail = workbook.active
         detail.title = "Cases"
-        detail.append(["Case number", "Created", "Status", "Location", "Assigned to", "Assignment"])
+        detail.append(["Case number", "Created", "Status", "Location"])
         for item in first_page.cases:
             detail.append([item.case_number, item.created_at.replace(tzinfo=None),
-                           item.status_name, item.location or "No location",
-                           item.assigned_to_name or "", item.assignment_type])
+                           item.status_name, item.location or "No location"])
         for page_number in range(2, first_page.total_pages + 1):
             page = generate_cases_report(
                 db, start_date, end_date, locations, agent_id, unassigned_only,
@@ -163,8 +162,7 @@ def export_cases_report(
             )
             for item in page.cases:
                 detail.append([item.case_number, item.created_at.replace(tzinfo=None),
-                               item.status_name, item.location or "No location",
-                               item.assigned_to_name or "", item.assignment_type])
+                               item.status_name, item.location or "No location"])
         summary = workbook.create_sheet("Summary")
         summary.append(["Metric", "Total"])
         summary.append(["Total cases", first_page.total_cases])
