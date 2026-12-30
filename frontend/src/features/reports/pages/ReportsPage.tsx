@@ -377,6 +377,18 @@ export default function ReportsPage() {
             <Download size={16} aria-hidden="true" />
             Print / PDF
           </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (appliedFilters) void reportService.exportCasesReport(appliedFilters);
+            }}
+            disabled={!report || reportQuery.isFetching}
+            className="rep-btn"
+          >
+            <Download size={16} aria-hidden="true" />
+            Export cases to Excel
+          </button>
         </div>
       </header>
 
