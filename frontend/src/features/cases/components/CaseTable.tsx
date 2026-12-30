@@ -55,17 +55,6 @@ const statusLabels: Record<CaseStatus, string> = {
   NO_INSURANCE: "No Insurance",
 };
 
-const statusLabels: Record<CaseStatus, string> = {
-  PENDING: "Pending",
-  IN_PROGRESS: "In Progress",
-  IN_REVIEW: "In Review",
-  COMPLETED: "Completed",
-  DROP: "Drop",
-  HIT_AND_RUN: "Hit & Run",
-  VM: "VM",
-  NOT_INTERESTED: "Not interested",
-};
-
 const roleLabels: Record<string, string> = {
   SALES: "Sales",
   MANAGER: "Manager",
