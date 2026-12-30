@@ -42,7 +42,7 @@ export default function LocationsPage() {
 
   const locations = locationsQuery.data ?? [];
   const activeLocations = locations.filter((item) => item.is_active);
-  const deletedLocations = locations.filter((item) => !item.is_active);
+
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -83,20 +83,7 @@ export default function LocationsPage() {
         ))}
       </section>
 
-      {deletedLocations.length > 0 && (
-        <section className="overflow-hidden rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)]">
-          <div className="border-b border-[var(--mc-line)] px-4 py-3">
-            <h2 className="font-semibold text-[var(--mc-muted)]">Deleted locations ({deletedLocations.length})</h2>
-            <p className="mt-1 text-xs text-[var(--mc-muted)]">These names are retained internally for existing case records and are not offered in selectors or reports.</p>
-          </div>
-          {deletedLocations.map((item) => (
-            <div key={item.id} className="flex items-center justify-between px-4 py-3">
-              <span className="text-sm text-[var(--mc-muted)]">{item.name}</span>
-              <button type="button" onClick={() => { setName(item.name); setEditingId(null); saveMutation.mutate(); }} className="text-xs font-medium text-[var(--mc-accent)]">Restore</button>
-            </div>
-          ))}
-        </section>
-      )}
+}
     </section>
   );
 }
