@@ -125,21 +125,21 @@ def create_case(
         if active_location is None:
             raise ValueError("The selected location does not exist or is inactive.")
 
-    pending_status = db.scalar(
+    default_status = db.scalar(
         select(CaseStatus).where(
-            CaseStatus.code == "PENDING",
+            CaseStatus.code == "OK_TO_CALL",
             CaseStatus.is_active.is_(True),
         )
     )
 
-    if pending_status is None:
+    if default_status is None:
         raise ValueError(
-            "The PENDING status has not been initialized."
+            "The OK_TO_CALL status has not been initialized."
         )
 
     case = Case(
         case_number=generate_case_number(db),
-        status_id=pending_status.id,
+        status_id=default_status.id,
         assigned_to_id=None,
         location=location,
         visible_to_all_sales=False,
