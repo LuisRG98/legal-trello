@@ -49,6 +49,15 @@
   color: var(--mc-accent);
 }
 
+.aw-brand-logo {
+  display: block;
+  width: min(100%, 520px);
+  height: auto;
+  max-height: 190px;
+  object-fit: contain;
+  object-position: left center;
+}
+
 .aw-brand-name {
   font-size: 14px;
   font-weight: 600;
@@ -128,7 +137,7 @@
   .aw-identity {
     flex: 1 1 55%;
     justify-content: center;
-    gap: 72px;
+    gap: 48px;
     padding: 64px 56px 48px;
     border-bottom: none;
     border-right: 1px solid var(--mc-line);
