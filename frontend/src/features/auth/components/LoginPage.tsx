@@ -18,7 +18,8 @@ export default function LoginPage() {
     return (
       <AuthWorkspace
         icon={BriefcaseBusiness}
-        brand="Case Management"
+        brand="H&H Management Partners LLC"
+        logoSrc="/hh-logo.svg"
         eyebrow="Access"
         title="Sign in to your account to continue"
         actionLabel="Loading sign-in"
