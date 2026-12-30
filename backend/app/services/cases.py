@@ -208,7 +208,7 @@ def update_case_status(
 
     case.status_id = new_status.id
 
-    if new_status.code == "COMPLETED":
+    if new_status.code == "SIGNED":
         case.completed_at = datetime.now(timezone.utc)
     else:
         case.completed_at = None
