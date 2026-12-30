@@ -176,7 +176,7 @@ export default function ReportsPage() {
   const agentsQuery = useQuery({
     queryKey: ["report-agents"],
     queryFn: () => userService.getReportAgents(),
-    enabled: Boolean(user),
+    enabled: Boolean(user) && user?.role !== "SALES",
     staleTime: 60_000,
     retry: 1,
   });
@@ -438,56 +438,39 @@ export default function ReportsPage() {
               </div>
             </div>
 
-            {/* Agent selector */}
-            <div className="rep-field">
-              <label
-                htmlFor="report-agent"
-                className="rep-label"
-              >
-                Report type / Agent
-              </label>
-
-              <select
-                id="report-agent"
-                value={agentId}
-                onChange={(event) =>
-                  handleAgentChange(event.target.value)
-                }
-                disabled={
-                  agentsQuery.isLoading || unassignedOnly
-                }
-                className="rep-control"
-              >
-                <option value="">
-                  General report (all agents)
-                </option>
-
-                {agentsQuery.data?.map((agent: Assignee) => (
-                  <option key={agent.id} value={agent.id}>
-                    {agent.full_name} ({agent.role})
-                  </option>
-                ))}
-              </select>
-
-              {agentsQuery.isLoading && (
-                <p
-                  role="status"
-                  className="rep-field-status"
+            {/* Only managers and admins can select another agent. */}
+            {user?.role !== "SALES" && (
+              <div className="rep-field">
+                <label htmlFor="report-agent" className="rep-label">
+                  Report type / Agent
+                </label>
+                <select
+                  id="report-agent"
+                  value={agentId}
+                  onChange={(event) => handleAgentChange(event.target.value)}
+                  disabled={agentsQuery.isLoading || unassignedOnly}
+                  className="rep-control"
                 >
-                  <span className="sr-only">Loading users...</span>
-                  <span
-                    aria-hidden="true"
-                    className="mc-skeleton block h-3 w-28"
-                  />
-                </p>
-              )}
-
-              {agentsQuery.isError && (
-                <p className="rep-field-status rep-field-status--error">
-                  Unable to load agents. Please refresh the page.
-                </p>
-              )}
-            </div>
+                  <option value="">General report (all agents)</option>
+                  {agentsQuery.data?.map((agent: Assignee) => (
+                    <option key={agent.id} value={agent.id}>
+                      {agent.full_name} ({agent.role})
+                    </option>
+                  ))}
+                </select>
+                {agentsQuery.isLoading && (
+                  <p role="status" className="rep-field-status">
+                    <span className="sr-only">Loading users...</span>
+                    <span aria-hidden="true" className="mc-skeleton block h-3 w-28" />
+                  </p>
+                )}
+                {agentsQuery.isError && (
+                  <p className="rep-field-status rep-field-status--error">
+                    Unable to load agents. Please refresh the page.
+                  </p>
+                )}
+              </div>
+            )}
 
             {/* Generate report */}
             <div className="rep-field rep-field--action">
@@ -504,6 +487,7 @@ export default function ReportsPage() {
             </div>
           </div>
 
+          {user?.role !== "SALES" && (
           {/* Unassigned filter */}
           <div className="rep-checkline">
             <label className="rep-check">
@@ -525,6 +509,7 @@ export default function ReportsPage() {
             </span>
           </div>
 
+          )}
           {/* Locations */}
           <div className="rep-locations">
             <div className="rep-locations-head">
