@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import api from "../../lib/api";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -8,6 +10,7 @@ import {
   ChartNoAxesCombined,
   FileSearch,
   Building2,
+  MapPin,
   ChevronDown,
 } from "lucide-react";
 
@@ -31,6 +34,7 @@ interface NavigationItem {
   allowedRoles: UserRole[];
   end?: boolean;
   children?: NavigationChild[];
+  badge?: number;
 }
 
 // Same destinations, role gates and product copy as the previous sidebar.
@@ -55,15 +59,37 @@ const navigationItems: NavigationItem[] = [
     allowedRoles: ["MANAGER", "ADMIN"],
   },
   {
-    label: "Chat",
+    label: "General Chat",
     path: "/chat",
     icon: MessageCircle,
-    allowedRoles: ["SALES", "MANAGER", "ADMIN"],
+    allowedRoles: ["SALES"],
+  },
+  {
+    label: "My Chat",
+    path: "/my-chat",
+    icon: MessageCircle,
+    allowedRoles: ["SALES"],
+  },
+  {
+    label: "Chats",
+    path: "/seller-chats",
+    icon: MessageCircle,
+    allowedRoles: ["MANAGER", "ADMIN"],
+    children: [
+      { label: "Seller inbox", path: "/seller-chats", end: true },
+      { label: "Team chat", path: "/chat", end: true },
+    ],
   },
   {
     label: "Clinics and Law Firms",
     path: "/organizations",
     icon: Building2,
+    allowedRoles: ["ADMIN"],
+  },
+  {
+    label: "Locations",
+    path: "/locations",
+    icon: MapPin,
     allowedRoles: ["ADMIN"],
   },
   {
@@ -76,7 +102,7 @@ const navigationItems: NavigationItem[] = [
     label: "Reports",
     path: "/reports",
     icon: ChartNoAxesCombined,
-    allowedRoles: ["MANAGER", "ADMIN"],
+    allowedRoles: ["SALES", "MANAGER", "ADMIN"],
     children: [
       { label: "Cases by User", path: "/reports", end: true },
       { label: "Clinics and Law Firms", path: "/reports/referrals", end: true },
@@ -159,6 +185,11 @@ function ReportsNavItem({ item, variant, onNavigate }: NavItemProps) {
       >
         <Icon size={18} aria-hidden="true" />
         <span>{item.label}</span>
+        {typeof item.badge === "number" && item.badge > 0 && (
+          <span className="ws-nav-badge" aria-label={`${item.badge} unread messages`}>
+            {item.badge > 99 ? "99+" : item.badge}
+          </span>
+        )}
         <ChevronDown
           size={15}
           aria-hidden="true"
@@ -227,13 +258,29 @@ export default function AppLayout() {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isMenuOpen]);
 
+  const canSeeSellerInbox = user?.role === "ADMIN" || user?.role === "MANAGER";
+  const sellerInboxQuery = useQuery({
+    queryKey: ["seller-chats", "navigation-unread"],
+    queryFn: async () => (await api.get<{ unread_count: number }[]>("/seller-chats")).data,
+    enabled: canSeeSellerInbox,
+    refetchInterval: 5000,
+    refetchOnWindowFocus: true,
+    retry: 1,
+  });
+
   if (!user) {
     return null;
   }
+  const unreadSellerMessages = sellerInboxQuery.data?.reduce(
+    (total, conversation) => total + conversation.unread_count,
+    0,
+  ) ?? 0;
 
-  const visibleItems = navigationItems.filter((item) =>
-    item.allowedRoles.includes(user.role),
-  );
+  const visibleItems = navigationItems
+    .filter((item) => item.allowedRoles.includes(user.role))
+    .map((item) => item.label === "Chats"
+      ? { ...item, badge: unreadSellerMessages }
+      : item);
 
   const closeMenu = () => setIsMenuOpen(false);
 

@@ -15,6 +15,7 @@ from app.models.case_document import CaseDocument
 from app.models.case_comment import CaseComment
 from app.models.case_comment_history import CaseCommentHistory
 from app.models.user import User
+from app.models.location import Location
 
 from app.services.activity import record_case_activity
 from app.services.case_numbers import generate_case_number
@@ -119,6 +120,11 @@ def create_case(
     current_user: User,
     location: str | None = None,
 ) -> Case:
+    if location is not None:
+        active_location = db.scalar(select(Location).where(Location.name == location, Location.is_active.is_(True)))
+        if active_location is None:
+            raise ValueError("The selected location does not exist or is inactive.")
+
     pending_status = db.scalar(
         select(CaseStatus).where(
             CaseStatus.code == "PENDING",

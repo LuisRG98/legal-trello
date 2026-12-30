@@ -1,4 +1,3 @@
-
 import api from "../../../lib/api";
 
 import type {
@@ -7,46 +6,67 @@ import type {
   ReferralReportResponse,
 } from "../types/report.types";
 
+type ReferralFilters = {
+  start_date: string;
+  end_date: string;
+  clinic_id?: string[];
+  law_firm_id?: string[];
+};
+
+function downloadBlob(data: Blob, filename: string): void {
+  const url = window.URL.createObjectURL(data);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(url);
+}
+
+function serializeCasesFilters(filters: CasesReportFilters) {
+  const params: Record<string, string | number | string[] | boolean> = {
+    start_date: filters.start_date,
+    end_date: filters.end_date,
+  };
+  if (filters.locations.length) params.locations = filters.locations;
+  if (filters.agent_id) params.agent_id = filters.agent_id;
+  if (filters.unassigned_only) params.unassigned_only = true;
+  return params;
+}
+
 export const reportService = {
-  async getReferralReport(filters: { start_date: string; end_date: string; clinic_id?: string[]; law_firm_id?: string[] }): Promise<ReferralReportResponse> {
-    const response = await api.get<ReferralReportResponse>("/reports/referrals", { params: filters, paramsSerializer: { indexes: null } });
+  async getReferralReport(filters: ReferralFilters): Promise<ReferralReportResponse> {
+    const response = await api.get<ReferralReportResponse>("/reports/referrals", {
+      params: filters,
+      paramsSerializer: { indexes: null },
+    });
     return response.data;
   },
-  async getCasesReport(
-    filters: CasesReportFilters,
-  ): Promise<CasesReportResponse> {
-    const params: Record<
-      string,
-      string | number | string[] | boolean
-    > = {
-      start_date: filters.start_date,
-      end_date: filters.end_date,
-      page: filters.page,
-      page_size: filters.page_size,
-    };
 
-    if (filters.locations.length > 0) {
-      params.locations = filters.locations;
-    }
+  async exportReferralReport(filters: ReferralFilters): Promise<void> {
+    const response = await api.get<Blob>("/reports/referrals/export.xlsx", {
+      params: filters,
+      paramsSerializer: { indexes: null },
+      responseType: "blob",
+    });
+    downloadBlob(response.data, `referral-report-${filters.start_date}-to-${filters.end_date}.xlsx`);
+  },
 
-    if (filters.agent_id) {
-      params.agent_id = filters.agent_id;
-    }
-
-    if (filters.unassigned_only) {
-      params.unassigned_only = true;
-    }
-
-    const response = await api.get<CasesReportResponse>(
-      "/reports/cases",
-      {
-        params,
-        paramsSerializer: {
-          indexes: null,
-        },
-      },
-    );
-
+  async getCasesReport(filters: CasesReportFilters): Promise<CasesReportResponse> {
+    const response = await api.get<CasesReportResponse>("/reports/cases", {
+      params: { ...serializeCasesFilters(filters), page: filters.page, page_size: filters.page_size },
+      paramsSerializer: { indexes: null },
+    });
     return response.data;
+  },
+
+  async exportCasesReport(filters: CasesReportFilters): Promise<void> {
+    const response = await api.get<Blob>("/reports/cases/export.xlsx", {
+      params: serializeCasesFilters(filters),
+      paramsSerializer: { indexes: null },
+      responseType: "blob",
+    });
+    downloadBlob(response.data, `cases-report-${filters.start_date}-to-${filters.end_date}.xlsx`);
   },
 };

@@ -1,16 +1,15 @@
 
 from datetime import datetime
-from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
-CaseLocation = Literal["Indianapolis", "Oklahoma", "Santa Fe"]
+CaseLocation = str
 
 
 class CaseCreate(BaseModel):
-    location: CaseLocation | None = None
+    location: str | None = None
 
 
 class CaseBulkDeleteRequest(BaseModel):
@@ -70,7 +69,7 @@ class CaseRead(BaseModel):
     case_number: str
     status_id: UUID
     assigned_to_id: UUID | None
-    location: CaseLocation | None
+    location: str | None
     visible_to_all_sales: bool
     created_by_id: UUID
     created_at: datetime
@@ -91,7 +90,7 @@ class CaseListItem(BaseModel):
     assigned_to_id: UUID | None
     assigned_to: CaseAssigneeRead | None = None
 
-    location: CaseLocation | None
+    location: str | None
     visible_to_all_sales: bool
 
     created_by_id: UUID

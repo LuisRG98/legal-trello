@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
 
 import { useQuery } from "@tanstack/react-query";
+import api from "../../../lib/api";
+import { useAuth } from "../../auth/hooks/useAuth";
 import axios from "axios";
 
 import {
@@ -25,12 +27,6 @@ import type {
 } from "../types/report.types";
 
 import "./reports-workspace.css";
-
-const LOCATIONS: ReportLocation[] = [
-  "Indianapolis",
-  "Oklahoma",
-  "Santa Fe",
-];
 
 const PAGE_SIZE = 50;
 
@@ -153,37 +149,10 @@ function DistributionSection({
   );
 }
 
-function AssignmentLabel({
-  type,
-  name,
-}: {
-  type: string;
-  name: string | null;
-}) {
-  if (type === "ALL_SALES") {
-    return (
-      <span className="rep-pill rep-pill--allsales">
-        ALL SALES
-      </span>
-    );
-  }
-
-  if (type === "UNASSIGNED") {
-    return (
-      <span className="rep-pill rep-pill--unassigned">
-        Unassigned
-      </span>
-    );
-  }
-
-  return (
-    <span className="rep-cell-name">
-      {name || "Unknown agent"}
-    </span>
-  );
-}
-
 export default function ReportsPage() {
+  const { user } = useAuth();
+  const locationsQuery = useQuery({ queryKey: ["active-locations"], queryFn: async () => (await api.get<{ id: string; name: string }[]>("/locations")).data, staleTime: 60_000 });
+  const locationNames = (locationsQuery.data ?? []).map((item) => item.name);
   const [startDate, setStartDate] = useState(
     getDefaultStartDate(),
   );
@@ -207,6 +176,7 @@ export default function ReportsPage() {
   const agentsQuery = useQuery({
     queryKey: ["report-agents"],
     queryFn: () => userService.getReportAgents(),
+    enabled: Boolean(user),
     staleTime: 60_000,
     retry: 1,
   });
@@ -254,7 +224,7 @@ export default function ReportsPage() {
 
   const handleSelectAllLocations = () => {
     setSelectedLocations((current) =>
-      current.length === LOCATIONS.length ? [] : [...LOCATIONS],
+      current.length === locationNames.length ? [] : [...locationNames],
     );
   };
 
@@ -376,6 +346,18 @@ export default function ReportsPage() {
           >
             <Download size={16} aria-hidden="true" />
             Print / PDF
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (appliedFilters) void reportService.exportCasesReport(appliedFilters);
+            }}
+            disabled={!report || reportQuery.isFetching}
+            className="rep-btn"
+          >
+            <Download size={16} aria-hidden="true" />
+            Export cases to Excel
           </button>
         </div>
       </header>
@@ -555,14 +537,14 @@ export default function ReportsPage() {
                 onClick={handleSelectAllLocations}
                 className="rep-linklike"
               >
-                {selectedLocations.length === LOCATIONS.length
+                {selectedLocations.length === locationNames.length
                   ? "Clear selection (all locations)"
                   : "Select all locations"}
               </button>
             </div>
 
             <div className="rep-chiprow">
-              {LOCATIONS.map((location) => (
+              {locationNames.map((location) => (
                 <label
                   key={location}
                   className="rep-chip"
@@ -819,7 +801,7 @@ export default function ReportsPage() {
                         </th>
 
                         <th>
-                          Current assignment
+                          Assigned to
                         </th>
                       </tr>
                     </thead>
@@ -847,11 +829,10 @@ export default function ReportsPage() {
                             {item.location || "No location"}
                           </td>
 
-                          <td>
-                            <AssignmentLabel
-                              type={item.assignment_type}
-                              name={item.assigned_to_name}
-                            />
+                          <td className="rep-cell-name">
+                            {item.assignment_type === "ALL_SALES"
+                              ? "ALL SALES"
+                              : item.assigned_to_name || "Unassigned"}
                           </td>
                         </tr>
                       ))}

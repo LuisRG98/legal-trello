@@ -20,11 +20,6 @@ class Case(Base):
 
     __table_args__ = (
         CheckConstraint(
-            "location IS NULL OR location IN "
-            "('Indianapolis', 'Oklahoma', 'Santa Fe')",
-            name="ck_cases_valid_location",
-        ),
-        CheckConstraint(
             "NOT (visible_to_all_sales = true AND assigned_to_id IS NOT NULL)",
             name="ck_cases_all_sales_without_individual_assignee",
         ),

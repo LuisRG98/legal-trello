@@ -1,5 +1,7 @@
 
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import api from "../../../lib/api";
 import {
   Check,
   MapPin,
@@ -7,6 +9,7 @@ import {
 } from "lucide-react";
 
 import type { CaseLocation } from "../types/case.types";
+import type { LocationOption } from "../../locations/types";
 
 import { useBulkUpdateCaseLocation } from "../hooks/useCases";
 
@@ -15,18 +18,14 @@ interface Props {
   onComplete: () => void;
 }
 
-const locations: CaseLocation[] = [
-  "Indianapolis",
-  "Oklahoma",
-  "Santa Fe",
-];
-
 export default function BulkCaseLocation({
   caseIds,
   onComplete,
 }: Props) {
   const [location, setLocation] = useState<CaseLocation | "">("");
 
+  const locationsQuery = useQuery({ queryKey: ["active-locations"], queryFn: async () => (await api.get<LocationOption[]>("/locations")).data });
+  const locations = locationsQuery.data ?? [];
   const mutation = useBulkUpdateCaseLocation();
 
   function handleSubmit() {
@@ -88,8 +87,8 @@ export default function BulkCaseLocation({
           <option value="">No location</option>
 
           {locations.map((item) => (
-            <option key={item} value={item}>
-              {item}
+            <option key={item.id} value={item.name}>
+              {item.name}
             </option>
           ))}
         </select>

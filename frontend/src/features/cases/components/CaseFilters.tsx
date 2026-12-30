@@ -6,7 +6,8 @@ import type {
 interface CaseFiltersProps {
   caseNumber: string;
   status: CaseStatus | "";
-  location: CaseLocation | "";
+  location: string;
+  locations: string[];
   onCaseNumberChange: (value: string) => void;
   onStatusChange: (value: CaseStatus | "") => void;
   onLocationChange: (value: CaseLocation | "") => void;
@@ -16,6 +17,7 @@ export default function CaseFilters({
   caseNumber,
   status,
   location,
+  locations,
   onCaseNumberChange,
   onStatusChange,
   onLocationChange,
@@ -58,9 +60,7 @@ export default function CaseFilters({
         className="rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel)] px-4 py-2 text-sm outline-none focus:border-[var(--mc-accent)]"
       >
         <option value="">All locations</option>
-        <option value="Indianapolis">Indianapolis</option>
-        <option value="Oklahoma">Oklahoma</option>
-        <option value="Santa Fe">Santa Fe</option>
+        {locations.map((item) => <option key={item} value={item}>{item}</option>)}
       </select>
     </div>
   );

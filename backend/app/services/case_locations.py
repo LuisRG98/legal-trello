@@ -6,19 +6,21 @@ from sqlalchemy.orm import Session
 
 from app.models.case import Case
 from app.models.user import User
+from app.models.location import Location
 from app.services.activity import record_case_activity
 
 
-VALID_LOCATIONS = {
-    "Indianapolis",
-    "Oklahoma",
-    "Santa Fe",
-}
-
-
-def validate_location(location: str | None) -> None:
-    if location is not None and location not in VALID_LOCATIONS:
-        raise ValueError("Invalid case location.")
+def validate_location(db: Session, location: str | None) -> None:
+    if location is None:
+        return
+    active_location = db.scalar(
+        select(Location).where(
+            Location.name == location,
+            Location.is_active.is_(True),
+        )
+    )
+    if active_location is None:
+        raise ValueError("The selected location does not exist or is inactive.")
 
 
 def update_case_location(
@@ -27,7 +29,7 @@ def update_case_location(
     location: str | None,
     actor: User,
 ) -> Case:
-    validate_location(location)
+    validate_location(db, location)
 
     if case.location == location:
         return case
@@ -66,7 +68,7 @@ def update_cases_location(
     location: str | None,
     actor: User,
 ) -> int:
-    validate_location(location)
+    validate_location(db, location)
 
     unique_ids = list(dict.fromkeys(case_ids))
 

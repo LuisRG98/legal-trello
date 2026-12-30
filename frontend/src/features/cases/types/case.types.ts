@@ -8,10 +8,7 @@ export type CaseStatus =
   | "VM"
   | "NOT_INTERESTED";
 
-export type CaseLocation =
-  | "Indianapolis"
-  | "Oklahoma"
-  | "Santa Fe";
+export type CaseLocation = string;
 
 export type UserRole = "SALES" | "MANAGER" | "ADMIN";
 

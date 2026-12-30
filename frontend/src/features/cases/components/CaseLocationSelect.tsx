@@ -1,10 +1,13 @@
 
 import { MapPin } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import api from "../../../lib/api";
 
 import type {
   CaseListItem,
   CaseLocation,
 } from "../types/case.types";
+import type { LocationOption } from "../../locations/types";
 
 import { useUpdateCaseLocation } from "../hooks/useCases";
 
@@ -12,15 +15,11 @@ interface Props {
   caseItem: CaseListItem;
 }
 
-const locations: CaseLocation[] = [
-  "Indianapolis",
-  "Oklahoma",
-  "Santa Fe",
-];
-
 export default function CaseLocationSelect({
   caseItem,
 }: Props) {
+  const locationsQuery = useQuery({ queryKey: ["active-locations"], queryFn: async () => (await api.get<LocationOption[]>("/locations")).data });
+  const locations = locationsQuery.data ?? [];
   const mutation = useUpdateCaseLocation();
 
   function handleChange(value: string) {
@@ -53,8 +52,8 @@ export default function CaseLocationSelect({
           <option value="">No location</option>
 
           {locations.map((location) => (
-            <option key={location} value={location}>
-              {location}
+            <option key={location.id} value={location.name}>
+              {location.name}
             </option>
           ))}
         </select>

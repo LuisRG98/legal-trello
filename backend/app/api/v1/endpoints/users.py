@@ -86,6 +86,7 @@ def list_sales_users(db: Session = Depends(get_db)) -> list[User]:
             require_roles(
                 UserRole.ADMIN.value,
                 UserRole.MANAGER.value,
+                UserRole.SALES.value,
             )
         )
     ],

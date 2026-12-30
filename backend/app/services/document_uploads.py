@@ -8,6 +8,7 @@ from app.models.case import Case
 from app.models.case_document import CaseDocument
 from app.models.case_status import CaseStatus
 from app.models.user import User
+from app.models.location import Location
 
 from app.services.activity import record_case_activity
 from app.services.case_numbers import generate_case_number
@@ -43,6 +44,16 @@ def create_case_with_document(
     transaction_committed = False
 
     try:
+        if location is not None:
+            active_location = db.scalar(
+                select(Location).where(
+                    Location.name == location,
+                    Location.is_active.is_(True),
+                )
+            )
+            if active_location is None:
+                raise ValueError("The selected location does not exist or is inactive.")
+
         existing_case_number = db.scalar(
             select(Case.case_number)
             .join(

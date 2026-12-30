@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { useQuery } from "@tanstack/react-query";
 
-import { Filter, FolderCheck } from "lucide-react";
+import { Download, Filter, FolderCheck } from "lucide-react";
 
 import api from "../../../lib/api";
 
@@ -88,6 +88,19 @@ export default function ReferralReportsPage() {
           <p className="rep-subtitle">
             See which clients visited selected clinics and law firms.
           </p>
+        </div>
+        <div className="rep-actions">
+          <button
+            type="button"
+            onClick={() => {
+              if (filters) void reportService.exportReferralReport(filters);
+            }}
+            disabled={!report.data || report.isFetching}
+            className="rep-btn rep-btn--primary"
+          >
+            <Download size={16} aria-hidden="true" />
+            Export referrals to Excel
+          </button>
         </div>
       </header>
 

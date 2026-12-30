@@ -17,6 +17,8 @@ import RequireRole from "./RequireRole";
 import CasesPage from "../features/cases/pages/CasesPage";
 import DocumentSearchPage from "../features/cases/pages/DocumentSearchPage";
 import ChatPage from "../features/chat/pages/ChatPage";
+import SellerChatPage from "../features/chat/pages/SellerChatPage";
+import SellerChatsInboxPage from "../features/chat/pages/SellerChatsInboxPage";
 
 import ForgotPasswordPage from "../features/auth/pages/ForgotPasswordPage";
 import ResetPasswordPage from "../features/auth/pages/ResetPasswordPage";
@@ -26,6 +28,7 @@ import UsersPage from "../features/users/pages/UsersPage";
 import ReportsPage from "../features/reports/pages/ReportsPage";
 import ReferralReportsPage from "../features/reports/pages/ReferralReportsPage";
 import OrganizationsPage from "../features/organizations/OrganizationsPage";
+import LocationsPage from "../features/locations/LocationsPage";
 
 
 function RequireAuth() {
@@ -113,31 +116,27 @@ export default function AppRouter() {
 
             <Route path="cases" element={<CasesPage />} />
             <Route path="chat" element={<ChatPage />} />
+            <Route path="my-chat" element={<RequireRole allowedRoles={["SALES"]} />}>
+              <Route index element={<SellerChatPage />} />
+            </Route>
+            <Route element={<RequireRole allowedRoles={["MANAGER", "ADMIN"]} />}>
+              <Route path="seller-chats" element={<SellerChatsInboxPage />} />
+            </Route>
             <Route
               element={<RequireRole allowedRoles={["ADMIN"]} />}
             >
               <Route path="organizations" element={<OrganizationsPage />} />
+              <Route path="locations" element={<LocationsPage />} />
             </Route>
 
             {/* MANAGER and ADMIN */}
-            <Route
-              element={
-                <RequireRole
-                  allowedRoles={["MANAGER", "ADMIN"]}
-                />
-              }
-            >
-              <Route
-                path="document-search"
-                element={<DocumentSearchPage />}
-              />
-
-              <Route
-                path="reports"
-                element={<ReportsPage />}
-              />
+            <Route element={<RequireRole allowedRoles={["MANAGER", "ADMIN"]} />}>
+              <Route path="document-search" element={<DocumentSearchPage />} />
               <Route path="reports/referrals" element={<ReferralReportsPage />} />
             </Route>
+
+            {/* General case reports are available to every authenticated role. */}
+            <Route path="reports" element={<ReportsPage />} />
 
             {/* ADMIN only */}
             <Route
