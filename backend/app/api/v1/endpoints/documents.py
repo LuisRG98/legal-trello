@@ -27,6 +27,7 @@ from app.core.roles import UserRole
 from app.db.database import get_db
 from app.models.user import User
 from app.models.case_document import CaseDocument
+from app.models.location import Location
 
 from app.schemas.document import (
     PDFUploadItemResult,
@@ -55,12 +56,6 @@ router = APIRouter(
 )
 
 settings = get_settings()
-
-ALLOWED_LOCATIONS = {
-    "Indianapolis",
-    "Oklahoma",
-    "Santa Fe",
-}
 
 
 # =========================================================
@@ -118,14 +113,18 @@ async def upload_pdfs(
     if location == "":
         location = None
 
-    if location is not None and location not in ALLOWED_LOCATIONS:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail={
-                "message": "Invalid location.",
-                "allowed_locations": sorted(ALLOWED_LOCATIONS),
-            },
+    if location is not None:
+        active_location = db.scalar(
+            select(Location).where(
+                Location.name == location,
+                Location.is_active.is_(True),
+            )
         )
+        if active_location is None:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="The selected location does not exist or is inactive.",
+            )
 
     # ---------------------------------------------------------
     # 2. Validate uploaded files.
