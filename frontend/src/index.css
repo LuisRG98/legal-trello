@@ -12,18 +12,18 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  /* Mint-coral command-center palette */
-  --mc-bg: #181b1b;
-  --mc-panel: #212726;
-  --mc-panel-2: #2a3332;
-  --mc-line: #455751;
-  --mc-text: #eff7f2;
-  --mc-muted: #b1c4bf;
-  --mc-accent: #9ce4cb;
-  --mc-active: #27463e;
-  --mc-action: #ffad9c;
-  --mc-action-ink: #261411;
-  --mc-hero: #244239;
+  /* H&H navy, blue and gold brand palette */
+  --mc-bg: #07182b;
+  --mc-panel: #0d223b;
+  --mc-panel-2: #15314f;
+  --mc-line: #294867;
+  --mc-text: #f4f6fa;
+  --mc-muted: #b5c3d2;
+  --mc-accent: #d7a83e;
+  --mc-active: #173b61;
+  --mc-action: #28679c;
+  --mc-action-ink: #ffffff;
+  --mc-hero: #061b34;
 
   color: var(--mc-text);
   background: var(--mc-bg);
