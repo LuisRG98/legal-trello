@@ -1,4 +1,6 @@
 import { useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import api from "../../../lib/api";
 
 import { useUploadPDFs } from "../hooks/useCases";
 
@@ -6,6 +8,8 @@ import type { CaseLocation } from "../types/case.types";
 
 export default function PDFUpload() {
   const inputRef = useRef<HTMLInputElement>(null);
+  const locationsQuery = useQuery({ queryKey: ["active-locations"], queryFn: async () => (await api.get("/locations")).data });
+  const locations = locationsQuery.data ?? [];
 
   const [files, setFiles] = useState<File[]>([]);
   const [location, setLocation] = useState<CaseLocation | "">("");
@@ -72,9 +76,7 @@ export default function PDFUpload() {
             className="w-full rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel)] px-3 py-2 text-sm"
           >
             <option value="">No location</option>
-            <option value="Indianapolis">Indianapolis</option>
-            <option value="Oklahoma">Oklahoma</option>
-            <option value="Santa Fe">Santa Fe</option>
+            {locations.map((item) => <option key={item.id} value={item.name}>{item.name}</option>)}
           </select>
         </div>
 
