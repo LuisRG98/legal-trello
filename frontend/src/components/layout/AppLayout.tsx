@@ -251,11 +251,7 @@ export default function AppLayout() {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isMenuOpen]);
 
-  if (!user) {
-    return null;
-  }
-
-  const canSeeSellerInbox = user.role === "ADMIN" || user.role === "MANAGER";
+  const canSeeSellerInbox = user?.role === "ADMIN" || user?.role === "MANAGER";
   const sellerInboxQuery = useQuery({
     queryKey: ["seller-chats", "navigation-unread"],
     queryFn: async () => (await api.get<{ unread_count: number }[]>("/seller-chats")).data,
@@ -264,6 +260,10 @@ export default function AppLayout() {
     refetchOnWindowFocus: true,
     retry: 1,
   });
+
+  if (!user) {
+    return null;
+  }
   const unreadSellerMessages = sellerInboxQuery.data?.reduce(
     (total, conversation) => total + conversation.unread_count,
     0,
