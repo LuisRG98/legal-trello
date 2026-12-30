@@ -5,10 +5,11 @@ import api from "../../../lib/api";
 import { useUploadPDFs } from "../hooks/useCases";
 
 import type { CaseLocation } from "../types/case.types";
+import type { LocationOption } from "../../locations/types";
 
 export default function PDFUpload() {
   const inputRef = useRef<HTMLInputElement>(null);
-  const locationsQuery = useQuery({ queryKey: ["active-locations"], queryFn: async () => (await api.get("/locations")).data });
+  const locationsQuery = useQuery({ queryKey: ["active-locations"], queryFn: async () => (await api.get<LocationOption[]>("/locations")).data });
   const locations = locationsQuery.data ?? [];
 
   const [files, setFiles] = useState<File[]>([]);
