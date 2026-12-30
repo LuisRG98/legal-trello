@@ -10,12 +10,13 @@ from openpyxl.utils import get_column_letter
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
-from app.api.deps import require_roles
+from app.api.deps import get_current_user, require_roles
 from app.core.roles import UserRole
 from app.db.database import get_db
 from app.models.case import Case
 from app.models.case_intake import CaseIntake
 from app.models.organization import Organization
+from app.models.user import User
 from app.schemas.report import (
     CasesReportResponse,
     ReferralReportItem,
@@ -62,6 +63,7 @@ def get_referral_report(
     end_date: date = Query(...),
     clinic_id: list[UUID] | None = Query(default=None),
     law_firm_id: list[UUID] | None = Query(default=None),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     if start_date > end_date:
@@ -74,6 +76,8 @@ def get_referral_report(
         .where(Case.created_at >= start_at, Case.created_at < end_at)
         .order_by(Case.created_at.desc())
     )
+    if current_user.role == UserRole.SALES:
+        query = query.where(or_(Case.assigned_to_id == current_user.id, Case.visible_to_all_sales.is_(True)))
     if clinic_id:
         query = query.where(CaseIntake.clinic_id.in_(clinic_id))
     if law_firm_id:
@@ -100,9 +104,10 @@ def export_referral_report(
     end_date: date = Query(...),
     clinic_id: list[UUID] | None = Query(default=None),
     law_firm_id: list[UUID] | None = Query(default=None),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    report = get_referral_report(start_date, end_date, clinic_id, law_firm_id, db)
+    report = get_referral_report(start_date, end_date, clinic_id, law_firm_id, current_user, db)
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Referral report"
@@ -122,13 +127,14 @@ def get_cases_report(
     unassigned_only: bool = Query(default=False),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=50, ge=1, le=500),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> CasesReportResponse:
     try:
         return generate_cases_report(
             db=db, start_date=start_date, end_date=end_date, locations=locations,
             agent_id=agent_id, unassigned_only=unassigned_only,
-            page=page, page_size=page_size,
+            page=page, page_size=page_size, current_user=current_user,
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -141,12 +147,13 @@ def export_cases_report(
     locations: list[str] | None = Query(default=None),
     agent_id: UUID | None = Query(default=None),
     unassigned_only: bool = Query(default=False),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     try:
         first_page = generate_cases_report(
             db, start_date, end_date, locations, agent_id, unassigned_only,
-            page=1, page_size=500,
+            page=1, page_size=500, current_user=current_user,
         )
         workbook = Workbook()
         detail = workbook.active
@@ -168,7 +175,7 @@ def export_cases_report(
         for page_number in range(2, first_page.total_pages + 1):
             page = generate_cases_report(
                 db, start_date, end_date, locations, agent_id, unassigned_only,
-                page=page_number, page_size=500,
+                page=page_number, page_size=500, current_user=current_user,
             )
             for item in page.cases:
                 assigned_to = (
