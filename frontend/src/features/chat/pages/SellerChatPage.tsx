@@ -82,7 +82,7 @@ export default function SellerChatPage() {
           <div ref={bottomRef} />
         </div>
         <form className="seller-chat-composer" onSubmit={submit}>
-          <textarea value={draft} onChange={(event) => setDraft(event.target.value)} rows={2} maxLength={4000} placeholder="Write a message…" aria-label="Write a message" />
+          <textarea value={draft} onChange={(event) => setDraft(event.target.value)} rows={2} maxLength={4000} placeholder="Write a message… Include the case number if relevant." aria-label="Write a message" />
           <button type="submit" disabled={!draft.trim() || send.isPending}><Send size={17} /> Send</button>
           {send.isError && <p role="alert" className="seller-chat-error">Message could not be sent.</p>}
         </form>
