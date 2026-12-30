@@ -490,28 +490,22 @@ export default function ReportsPage() {
           </div>
 
           {user?.role !== "SALES" && (
-          {/* Unassigned filter */}
-          <div className="rep-checkline">
-            <label className="rep-check">
-              <input
-                type="checkbox"
-                checked={unassignedOnly}
-                onChange={(event) =>
-                  handleUnassignedChange(event.target.checked)
-                }
-                className="h-4 w-4 rounded border-[var(--mc-line)] focus:ring-[var(--mc-accent)]"
-              />
-
-              Show only unassigned cases
-            </label>
-
-            <span className="rep-check-hint">
-              Excludes cases assigned to an agent and cases visible
-              to ALL SALES.
-            </span>
-          </div>
-
+            <div className="rep-checkline">
+              <label className="rep-check">
+                <input
+                  type="checkbox"
+                  checked={unassignedOnly}
+                  onChange={(event) => handleUnassignedChange(event.target.checked)}
+                  className="h-4 w-4 rounded border-[var(--mc-line)] focus:ring-[var(--mc-accent)]"
+                />
+                Show only unassigned cases
+              </label>
+              <span className="rep-check-hint">
+                Excludes cases assigned to an agent and cases visible to ALL SALES.
+              </span>
+            </div>
           )}
+
           {/* Locations */}
           <div className="rep-locations">
             <div className="rep-locations-head">
