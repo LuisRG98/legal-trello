@@ -11,6 +11,8 @@ import {
   Loader2,
   CheckCircle2,
   AlertCircle,
+  ClipboardCopy,
+  Check,
 } from "lucide-react";
 
 import { caseService } from "../services/caseService";
@@ -175,8 +177,10 @@ function normalizeIntake(data: CaseIntake): CaseIntakePayload {
 
 export default function IntakeForm({
   caseId,
+  caseNumber,
 }: {
   caseId: string;
+  caseNumber: string;
 }) {
   const queryClient = useQueryClient();
 
@@ -185,8 +189,9 @@ export default function IntakeForm({
   });
 
   const [hasLoaded, setHasLoaded] = useState(false);
-  const [organizations, setOrganizations] = useState<{ id: string; type: "CLINICA" | "FIRMA"; nombre: string }[]>([]);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState<string | null>(null);
 
   const organizationsQuery = useQuery({
     queryKey: ["organizations-for-intake"],
@@ -200,7 +205,6 @@ export default function IntakeForm({
   });
 
   useEffect(() => {
-    if (organizationsQuery.data) setOrganizations(organizationsQuery.data);
     if (intakeQuery.data) {
       setForm(normalizeIntake(intakeQuery.data));
       setHasLoaded(true);
@@ -225,6 +229,65 @@ export default function IntakeForm({
       }, 3000);
     },
   });
+
+
+  const handleCopyIntake = async () => {
+    const organizationList = organizationsQuery.data ?? [];
+    const clinicName = organizationList.find(
+      (organization) => organization.id === form.clinic_id,
+    )?.nombre;
+    const lawFirmName = organizationList.find(
+      (organization) => organization.id === form.law_firm_id,
+    )?.nombre;
+
+    const lines: string[] = [
+      `CASE: ${caseNumber}`,
+      "CLIENT INTAKE",
+      "",
+    ];
+
+    for (const section of SECTIONS) {
+      const filledFields = section.fields
+        .map((field) => ({
+          label: field.label,
+          value: String(form[field.key] ?? "").trim(),
+        }))
+        .filter((field) => field.value.length > 0);
+
+      if (filledFields.length > 0) {
+        lines.push(section.title);
+        for (const field of filledFields) {
+          lines.push(`${field.label}: ${field.value}`);
+        }
+        lines.push("");
+      }
+    }
+
+    const referrals = [
+      { label: "Clinic", value: clinicName ?? "" },
+      { label: "Law Firm", value: lawFirmName ?? "" },
+    ].filter((field) => field.value.trim().length > 0);
+
+    if (referrals.length > 0) {
+      lines.push("REFERRAL ORGANIZATIONS");
+      for (const field of referrals) {
+        lines.push(`${field.label}: ${field.value}`);
+      }
+      lines.push("");
+    }
+
+    const textToCopy = lines.join("\\n").trim();
+
+    try {
+      await navigator.clipboard.writeText(textToCopy);
+      setCopied(true);
+      setCopyError(null);
+      window.setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setCopyError("Clipboard access was blocked by your browser.");
+      setCopied(false);
+    }
+  };
 
   const updateField = (key: FieldKey, value: string) => {
     setForm((current) => ({
@@ -285,6 +348,17 @@ export default function IntakeForm({
           </p>
         </div>
 
+        <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={handleCopyIntake}
+          disabled={organizationsQuery.isLoading}
+          title="Copy all filled Intake information"
+          className="inline-flex items-center gap-1.5 rounded-md border border-[var(--mc-line)] px-3 py-2 text-xs font-semibold text-[var(--mc-text)] transition hover:bg-[var(--mc-panel-2)] disabled:cursor-wait disabled:opacity-60"
+        >
+          {copied ? <Check size={14} /> : <ClipboardCopy size={14} />}
+          {copied ? "Copied" : "Copy"}
+        </button>
         <button
           type="submit"
           disabled={saveMutation.isPending}
@@ -297,9 +371,24 @@ export default function IntakeForm({
           )}
           Save
         </button>
+        </div>
       </div>
 
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
+        {copyError && (
+          <div className="flex items-center gap-2 rounded-md border border-[var(--mc-action)]/30 bg-[var(--mc-action)]/10 px-3 py-2 text-xs text-[var(--mc-action)]">
+            <AlertCircle size={15} />
+            {copyError}
+          </div>
+        )}
+
+        {organizationsQuery.isError && (
+          <div className="flex items-center gap-2 rounded-md border border-[var(--mc-action)]/30 bg-[var(--mc-action)]/10 px-3 py-2 text-xs text-[var(--mc-action)]">
+            <AlertCircle size={15} />
+            Could not load clinics and law firms. Please refresh the Intake panel.
+          </div>
+        )}
+
         {saveMessage && (
           <div className="flex items-center gap-2 rounded-md border border-[var(--mc-accent)]/30 bg-[var(--mc-accent)]/10 px-3 py-2 text-xs text-[var(--mc-accent)]">
             <CheckCircle2 size={15} />
@@ -368,7 +457,7 @@ export default function IntakeForm({
           <h4 className="mb-3 border-b border-[var(--mc-line)] pb-2 text-xs font-bold uppercase tracking-wide text-[var(--mc-muted)]">Referral Organizations</h4>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {([['clinic_id', 'Clinic', 'CLINICA'], ['law_firm_id', 'Law Firm', 'FIRMA']] as const).map(([key, label, type]) => (
-              <label key={key} className="min-w-0"><span className="mb-1 block text-xs font-medium text-[var(--mc-muted)]">{label}</span><select value={form[key] ?? ""} onChange={(event) => updateField(key, event.target.value || "")} className="w-full rounded-md border border-[var(--mc-line)] px-2.5 py-2 text-sm text-[var(--mc-text)]"><option value="">No {label.toLowerCase()} selected</option>{organizations.filter((organization) => organization.type === type).map((organization) => <option key={organization.id} value={organization.id}>{organization.nombre}</option>)}</select></label>
+              <label key={key} className="min-w-0"><span className="mb-1 block text-xs font-medium text-[var(--mc-muted)]">{label}</span><select value={form[key] ?? ""} onChange={(event) => updateField(key, event.target.value || "")} className="w-full rounded-md border border-[var(--mc-line)] px-2.5 py-2 text-sm text-[var(--mc-text)]"><option value="">No {label.toLowerCase()} selected</option>{(organizationsQuery.data ?? []).filter((organization) => organization.type === type).map((organization) => <option key={organization.id} value={organization.id}>{organization.nombre}</option>)}</select></label>
             ))}
           </div>
         </section>
