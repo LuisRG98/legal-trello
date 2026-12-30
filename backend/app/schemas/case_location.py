@@ -1,19 +1,14 @@
 
-from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field
 
 
-CaseLocation = Literal[
-    "Indianapolis",
-    "Oklahoma",
-    "Santa Fe",
-]
+CaseLocation = str
 
 
 class CaseLocationUpdate(BaseModel):
-    location: CaseLocation | None = None
+    location: str | None = None
 
 
 class CaseBulkLocationUpdate(BaseModel):
@@ -21,7 +16,7 @@ class CaseBulkLocationUpdate(BaseModel):
         min_length=1,
         max_length=100,
     )
-    location: CaseLocation | None = None
+    location: str | None = None
 
 
 class CaseBulkLocationResponse(BaseModel):
