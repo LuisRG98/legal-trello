@@ -911,3 +911,55 @@
     color: #92400e !important;
   }
 }
+
+
+/* White, high-contrast tables are reserved for printed/PDF output.
+   The on-screen application and reports retain the dark theme. */
+@media print {
+  #printable-report {
+    background: #ffffff !important;
+    color: #111827 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  #printable-report .rep-card,
+  #printable-report .rep-metrics,
+  #printable-report .rep-dist {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  #printable-report .rep-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  #printable-report .rep-table thead {
+    display: table-header-group;
+    background: #e2e8f0 !important;
+  }
+
+  #printable-report .rep-table th {
+    background: #e2e8f0 !important;
+    color: #111827 !important;
+    border: 1px solid #94a3b8 !important;
+    font-weight: 700 !important;
+  }
+
+  #printable-report .rep-table td {
+    background: #ffffff !important;
+    color: #1f2937 !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+
+  #printable-report .rep-table tbody tr:nth-child(even) td {
+    background: #f8fafc !important;
+  }
+
+  #printable-report .rep-table tbody tr:hover {
+    background: #ffffff !important;
+  }
+}
