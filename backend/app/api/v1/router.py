@@ -14,6 +14,7 @@ from app.api.v1.endpoints import (
     case_intake,
     organizations,
     seller_chats,
+    locations,
 )
 
 
@@ -31,3 +32,4 @@ api_router.include_router(reports.router)
 api_router.include_router(case_intake.router)
 api_router.include_router(organizations.router)
 api_router.include_router(seller_chats.router)
+api_router.include_router(locations.router)
