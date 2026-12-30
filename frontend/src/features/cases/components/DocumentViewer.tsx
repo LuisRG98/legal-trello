@@ -802,7 +802,7 @@ export default function DocumentViewer({
                     hidden={activePanel !== "intake"}
                     className="h-full min-h-0 overflow-hidden"
                   >
-                    <IntakeForm caseId={caseId} />
+                    <IntakeForm caseId={caseId} caseNumber={caseNumber} />
                   </div>
                 )}
 
