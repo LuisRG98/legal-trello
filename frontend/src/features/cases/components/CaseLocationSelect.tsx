@@ -7,6 +7,7 @@ import type {
   CaseListItem,
   CaseLocation,
 } from "../types/case.types";
+import type { LocationOption } from "../../locations/types";
 
 import { useUpdateCaseLocation } from "../hooks/useCases";
 
@@ -17,7 +18,7 @@ interface Props {
 export default function CaseLocationSelect({
   caseItem,
 }: Props) {
-  const locationsQuery = useQuery({ queryKey: ["active-locations"], queryFn: async () => (await api.get("/locations")).data });
+  const locationsQuery = useQuery({ queryKey: ["active-locations"], queryFn: async () => (await api.get<LocationOption[]>("/locations")).data });
   const locations = locationsQuery.data ?? [];
   const mutation = useUpdateCaseLocation();
 
