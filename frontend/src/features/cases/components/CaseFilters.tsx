@@ -1,6 +1,6 @@
 import type {
   CaseStatus,
-  string,
+  CaseLocation,
 } from "../types/case.types";
 
 interface CaseFiltersProps {
