@@ -1,8 +1,5 @@
 
-export type ReportLocation =
-  | "Indianapolis"
-  | "Oklahoma"
-  | "Santa Fe";
+export type ReportLocation = string;
 
 export type AssignmentType =
   | "AGENT"
