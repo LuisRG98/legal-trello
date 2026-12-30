@@ -128,24 +128,13 @@ export default function AppRouter() {
             </Route>
 
             {/* MANAGER and ADMIN */}
-            <Route
-              element={
-                <RequireRole
-                  allowedRoles={["MANAGER", "ADMIN"]}
-                />
-              }
-            >
-              <Route
-                path="document-search"
-                element={<DocumentSearchPage />}
-              />
-
-              <Route
-                path="reports"
-                element={<ReportsPage />}
-              />
+            <Route element={<RequireRole allowedRoles={["MANAGER", "ADMIN"]} />}>
+              <Route path="document-search" element={<DocumentSearchPage />} />
               <Route path="reports/referrals" element={<ReferralReportsPage />} />
             </Route>
+
+            {/* General case reports are available to every authenticated role. */}
+            <Route path="reports" element={<ReportsPage />} />
 
             {/* ADMIN only */}
             <Route
