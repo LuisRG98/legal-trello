@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import api from "../../../lib/api";
 
 import {
   ChevronDown,
@@ -40,6 +41,8 @@ const MAX_SELECTION = 100;
 
 export default function CasesPage() {
   const { user } = useAuth();
+  const locationsQuery = useQuery({ queryKey: ["active-locations"], queryFn: async () => (await api.get("/locations")).data as { id: string; name: string }[], staleTime: 60000 });
+  const locationNames = locationsQuery.data?.map((item) => item.name) ?? [];
 
   const isManagerOrAdmin =
     user?.role === "MANAGER" ||
@@ -368,6 +371,7 @@ export default function CasesPage() {
             caseNumber={caseNumber}
             status={status}
             location={location}
+            locations={locationNames}
             onCaseNumberChange={(value) => {
               setCaseNumber(value);
               setPage(1);
