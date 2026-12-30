@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import api from "../../lib/api";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -31,6 +33,7 @@ interface NavigationItem {
   allowedRoles: UserRole[];
   end?: boolean;
   children?: NavigationChild[];
+  badge?: number;
 }
 
 // Same destinations, role gates and product copy as the previous sidebar.
@@ -175,6 +178,11 @@ function ReportsNavItem({ item, variant, onNavigate }: NavItemProps) {
       >
         <Icon size={18} aria-hidden="true" />
         <span>{item.label}</span>
+        {typeof item.badge === "number" && item.badge > 0 && (
+          <span className="ws-nav-badge" aria-label={`${item.badge} unread messages`}>
+            {item.badge > 99 ? "99+" : item.badge}
+          </span>
+        )}
         <ChevronDown
           size={15}
           aria-hidden="true"
@@ -247,9 +255,25 @@ export default function AppLayout() {
     return null;
   }
 
-  const visibleItems = navigationItems.filter((item) =>
-    item.allowedRoles.includes(user.role),
-  );
+  const canSeeSellerInbox = user.role === "ADMIN" || user.role === "MANAGER";
+  const sellerInboxQuery = useQuery({
+    queryKey: ["seller-chats", "navigation-unread"],
+    queryFn: async () => (await api.get<{ unread_count: number }[]>("/seller-chats")).data,
+    enabled: canSeeSellerInbox,
+    refetchInterval: 5000,
+    refetchOnWindowFocus: true,
+    retry: 1,
+  });
+  const unreadSellerMessages = sellerInboxQuery.data?.reduce(
+    (total, conversation) => total + conversation.unread_count,
+    0,
+  ) ?? 0;
+
+  const visibleItems = navigationItems
+    .filter((item) => item.allowedRoles.includes(user.role))
+    .map((item) => item.label === "Chats"
+      ? { ...item, badge: unreadSellerMessages }
+      : item);
 
   const closeMenu = () => setIsMenuOpen(false);
 
