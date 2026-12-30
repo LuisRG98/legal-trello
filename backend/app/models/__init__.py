@@ -10,6 +10,7 @@ from app.models.password_reset_token import PasswordResetToken
 from app.models.chat_message import ChatMessage
 from app.models.case_intake import CaseIntake
 from app.models.organization import Organization
+from app.models.location import Location
 from app.models.seller_chat import SellerChatMessage, SellerChatRead
 
 __all__ = [
@@ -24,6 +25,7 @@ __all__ = [
     "ChatMessage",
     "CaseIntake",
     "Organization",
+    "Location",
     "SellerChatMessage",
     "SellerChatRead",
 ]
