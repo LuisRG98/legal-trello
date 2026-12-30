@@ -20,6 +20,7 @@ from app.db.database import get_db
 from app.models.case import Case
 from app.models.case_status import CaseStatus
 from app.models.user import User
+from app.models.location import Location
 from app.schemas.case import (
     CaseBulkAssignmentUpdate,
     CaseBulkAssignmentResponse,
@@ -129,6 +130,18 @@ def list_cases(
             detail="User filter cannot be combined with unassigned filter.",
         )
 
+    active_location_names = set(
+        db.scalars(
+            select(Location.name).where(Location.is_active.is_(True))
+        ).all()
+    )
+
+    if location and location not in active_location_names:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="The selected location does not exist or is inactive.",
+        )
+
     conditions = []
 
     # SALES sees individually assigned cases and cases shared with ALL.
@@ -216,7 +229,9 @@ def list_cases(
                 if case.assigned_to is not None
                 else None
             ),
-            location=case.location,
+            # Deleted locations remain stored as historical snapshots but are
+            # intentionally not exposed in the case interface.
+            location=(case.location if case.location in active_location_names else None),
             visible_to_all_sales=case.visible_to_all_sales,
             created_by_id=case.created_by_id,
             created_at=case.created_at,
