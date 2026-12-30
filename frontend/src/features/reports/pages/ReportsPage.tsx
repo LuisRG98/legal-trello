@@ -176,7 +176,7 @@ export default function ReportsPage() {
   const agentsQuery = useQuery({
     queryKey: ["report-agents"],
     queryFn: () => userService.getReportAgents(),
-    enabled: user?.role === "ADMIN" || user?.role === "MANAGER",
+    enabled: Boolean(user),
     staleTime: 60_000,
     retry: 1,
   });
