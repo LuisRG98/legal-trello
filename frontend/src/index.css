@@ -62,7 +62,7 @@ body {
   background: linear-gradient(
     100deg,
     var(--mc-panel-2) 40%,
-    #323d3b 50%,
+    #23415d 50%,
     var(--mc-panel-2) 60%
   );
   background-size: 200% 100%;
