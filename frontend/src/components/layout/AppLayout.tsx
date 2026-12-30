@@ -95,7 +95,7 @@ const navigationItems: NavigationItem[] = [
     label: "Reports",
     path: "/reports",
     icon: ChartNoAxesCombined,
-    allowedRoles: ["MANAGER", "ADMIN"],
+    allowedRoles: ["SALES", "MANAGER", "ADMIN"],
     children: [
       { label: "Cases by User", path: "/reports", end: true },
       { label: "Clinics and Law Firms", path: "/reports/referrals", end: true },
