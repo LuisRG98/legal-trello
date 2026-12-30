@@ -963,3 +963,62 @@
     background: #ffffff !important;
   }
 }
+
+
+/* Multi-page PDF/print output: keep the report table flowing across pages. */
+@media print {
+  @page {
+    size: auto;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  #printable-report {
+    display: block !important;
+    width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  #printable-report .rep-card,
+  #printable-report .rep-tablewrap {
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  #printable-report .rep-table {
+    display: table !important;
+    width: 100% !important;
+    table-layout: auto !important;
+  }
+
+  #printable-report .rep-table tbody {
+    display: table-row-group !important;
+  }
+
+  #printable-report .rep-table tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  #printable-report .rep-table thead {
+    display: table-header-group !important;
+  }
+
+  #printable-report .rep-report-head,
+  #printable-report .rep-metrics,
+  #printable-report .rep-dist-grid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
