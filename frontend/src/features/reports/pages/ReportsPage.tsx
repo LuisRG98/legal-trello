@@ -285,13 +285,15 @@ export default function ReportsPage() {
     window.print();
   };
 
-  const reportTitle = isUnassignedReport
-    ? "Unassigned Cases Report"
-    : isAgentReport
-      ? `Agent Report - ${
-          report?.agent_name ?? selectedAgent?.full_name ?? ""
-        }`
-      : "General Cases Report";
+  const reportTitle = user?.role === "SALES"
+    ? "My Cases Report"
+    : isUnassignedReport
+      ? "Unassigned Cases Report"
+      : isAgentReport
+        ? `Agent Report - ${
+            report?.agent_name ?? selectedAgent?.full_name ?? ""
+          }`
+        : "General Cases Report";
 
   const assignedToAgents =
     report?.agents
