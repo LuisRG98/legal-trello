@@ -799,6 +799,10 @@ export default function ReportsPage() {
                         <th>
                           Location
                         </th>
+
+                        <th>
+                          Assigned to
+                        </th>
                       </tr>
                     </thead>
 
@@ -823,6 +827,12 @@ export default function ReportsPage() {
 
                           <td className="rep-cell-muted">
                             {item.location || "No location"}
+                          </td>
+
+                          <td className="rep-cell-name">
+                            {item.assignment_type === "ALL_SALES"
+                              ? "ALL SALES"
+                              : item.assigned_to_name || "Unassigned"}
                           </td>
                         </tr>
                       ))}
