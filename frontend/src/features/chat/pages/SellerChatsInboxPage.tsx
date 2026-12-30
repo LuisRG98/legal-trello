@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MessageCircle, Search, Send } from "lucide-react";
 import api from "../../../lib/api";
+import { useAuth } from "../../auth/hooks/useAuth";
 import "./seller-chat.css";
 
 interface Conversation {
@@ -27,6 +28,7 @@ function timeLabel(value: string) {
 }
 
 export default function SellerChatsInboxPage() {
+  const { user } = useAuth();
   const [selectedId, setSelectedId] = useState("");
   const [draft, setDraft] = useState("");
   const [search, setSearch] = useState("");
@@ -98,7 +100,7 @@ export default function SellerChatsInboxPage() {
             <header className="seller-chat-topbar"><div className="seller-chat-avatar">{active.seller_name.slice(0, 1).toUpperCase()}</div><div><strong>{active.seller_name}</strong><span>@{active.seller_nickname} · Private seller conversation</span></div></header>
             <div className="seller-chat-history" aria-live="polite">
               {messages.isLoading && <p className="seller-chat-state">Loading messages…</p>}
-              {messages.data?.map((message) => <article key={message.id} className={message.author_role === "SALES" ? "seller-chat-message" : "seller-chat-message is-own"}>
+              {messages.data?.map((message) => <article key={message.id} className={message.author_id === user?.id ? "seller-chat-message is-own" : "seller-chat-message"}>
                 <span className="seller-chat-author">{message.author_name} · {message.author_role}</span>
                 <div className="seller-chat-bubble">{message.content}</div><time>{timeLabel(message.created_at)}</time>
               </article>)}
