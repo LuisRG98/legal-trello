@@ -151,18 +151,38 @@ def export_cases_report(
         workbook = Workbook()
         detail = workbook.active
         detail.title = "Cases"
-        detail.append(["Case number", "Created", "Status", "Location"])
+        detail.append(["Case number", "Created", "Status", "Location", "Assigned to"])
         for item in first_page.cases:
-            detail.append([item.case_number, item.created_at.replace(tzinfo=None),
-                           item.status_name, item.location or "No location"])
+            assigned_to = (
+                "ALL SALES"
+                if item.assignment_type == "ALL_SALES"
+                else item.assigned_to_name or "Unassigned"
+            )
+            detail.append([
+                item.case_number,
+                item.created_at.replace(tzinfo=None),
+                item.status_name,
+                item.location or "No location",
+                assigned_to,
+            ])
         for page_number in range(2, first_page.total_pages + 1):
             page = generate_cases_report(
                 db, start_date, end_date, locations, agent_id, unassigned_only,
                 page=page_number, page_size=500,
             )
             for item in page.cases:
-                detail.append([item.case_number, item.created_at.replace(tzinfo=None),
-                               item.status_name, item.location or "No location"])
+                assigned_to = (
+                    "ALL SALES"
+                    if item.assignment_type == "ALL_SALES"
+                    else item.assigned_to_name or "Unassigned"
+                )
+                detail.append([
+                    item.case_number,
+                    item.created_at.replace(tzinfo=None),
+                    item.status_name,
+                    item.location or "No location",
+                    assigned_to,
+                ])
         summary = workbook.create_sheet("Summary")
         summary.append(["Metric", "Total"])
         summary.append(["Total cases", first_page.total_cases])
