@@ -61,6 +61,22 @@ const navigationItems: NavigationItem[] = [
     allowedRoles: ["SALES", "MANAGER", "ADMIN"],
   },
   {
+    label: "My Chat",
+    path: "/my-chat",
+    icon: MessageCircle,
+    allowedRoles: ["SALES"],
+  },
+  {
+    label: "Chats",
+    path: "/seller-chats",
+    icon: MessageCircle,
+    allowedRoles: ["MANAGER", "ADMIN"],
+    children: [
+      { label: "Seller inbox", path: "/seller-chats", end: true },
+      { label: "Team chat", path: "/chat", end: true },
+    ],
+  },
+  {
     label: "Clinics and Law Firms",
     path: "/organizations",
     icon: Building2,
