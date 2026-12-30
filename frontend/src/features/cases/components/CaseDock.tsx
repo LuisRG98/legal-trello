@@ -6,25 +6,29 @@ import type {
 // Kept local (same convention as CaseTable/DocumentViewer) so this file only
 // exports a component for react-refresh.
 const caseStatusLabels: Record<CaseStatus, string> = {
-  PENDING: "Pending",
-  IN_PROGRESS: "In Progress",
-  IN_REVIEW: "In Review",
-  COMPLETED: "Completed",
-  DROP: "Drop",
+  SIGNED: "Signed",
+  DROPPED: "Dropped",
+  NOT_INTERESTED: "Not Interested",
+  OK_TO_CALL: "Ok to Call",
+  WRONG_NUMBERS: "Wrong Numbers",
+  PARKED_CAR_1_VEHICLE: "Parked Car/ 1 Vehicle",
+  BRAND_NEW_CAR: "Brand New Car",
   HIT_AND_RUN: "Hit & Run",
-  VM: "VM",
-  NOT_INTERESTED: "Not interested",
+  TOO_OLD: "Too Old",
+  NO_INSURANCE: "No Insurance",
 };
 
 const STATUS_ORDER: CaseStatus[] = [
-  "PENDING",
-  "IN_PROGRESS",
-  "IN_REVIEW",
-  "COMPLETED",
-  "DROP",
-  "HIT_AND_RUN",
-  "VM",
+  "SIGNED",
+  "DROPPED",
   "NOT_INTERESTED",
+  "OK_TO_CALL",
+  "WRONG_NUMBERS",
+  "PARKED_CAR_1_VEHICLE",
+  "BRAND_NEW_CAR",
+  "HIT_AND_RUN",
+  "TOO_OLD",
+  "NO_INSURANCE",
 ];
 
 interface CaseDockProps {
