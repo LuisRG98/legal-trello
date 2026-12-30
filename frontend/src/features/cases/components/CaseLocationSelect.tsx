@@ -14,12 +14,6 @@ interface Props {
   caseItem: CaseListItem;
 }
 
-const locations: CaseLocation[] = [
-  "Indianapolis",
-  "Oklahoma",
-  "Santa Fe",
-];
-
 export default function CaseLocationSelect({
   caseItem,
 }: Props) {
@@ -57,8 +51,8 @@ export default function CaseLocationSelect({
           <option value="">No location</option>
 
           {locations.map((location) => (
-            <option key={location} value={location}>
-              {location}
+            <option key={location.id} value={location.name}>
+              {location.name}
             </option>
           ))}
         </select>
