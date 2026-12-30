@@ -1,12 +1,14 @@
 export type CaseStatus =
-  | "PENDING"
-  | "IN_PROGRESS"
-  | "IN_REVIEW"
-  | "COMPLETED"
-  | "DROP"
+  | "SIGNED"
+  | "DROPPED"
+  | "NOT_INTERESTED"
+  | "OK_TO_CALL"
+  | "WRONG_NUMBERS"
+  | "PARKED_CAR_1_VEHICLE"
+  | "BRAND_NEW_CAR"
   | "HIT_AND_RUN"
-  | "VM"
-  | "NOT_INTERESTED";
+  | "TOO_OLD"
+  | "NO_INSURANCE";
 
 export type CaseLocation = string;
 
