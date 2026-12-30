@@ -6,6 +6,7 @@ import "./auth-workspace.css";
 interface AuthWorkspaceProps {
   icon: LucideIcon;
   brand: string;
+  logoSrc?: string;
   eyebrow: string;
   title: string;
   lede?: string;
@@ -21,6 +22,7 @@ interface AuthWorkspaceProps {
 export default function AuthWorkspace({
   icon,
   brand,
+  logoSrc,
   eyebrow,
   title,
   lede,
@@ -35,10 +37,14 @@ export default function AuthWorkspace({
       <div className="aw-layout">
         <aside className="aw-identity">
           <div className="aw-brand">
-            <span className="aw-brand-mark">
-              <Icon size={20} aria-hidden="true" />
-            </span>
-            <span className="aw-brand-name">{brand}</span>
+            {logoSrc ? (
+              <img className="aw-brand-logo" src={logoSrc} alt={brand} />
+            ) : (
+              <span className="aw-brand-mark">
+                <Icon size={20} aria-hidden="true" />
+              </span>
+            )}
+            {!logoSrc && <span className="aw-brand-name">{brand}</span>}
           </div>
 
           <div className="aw-editorial mc-fade-in">

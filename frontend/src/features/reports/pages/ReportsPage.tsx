@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 
 import { useQuery } from "@tanstack/react-query";
@@ -172,11 +172,12 @@ export default function ReportsPage() {
     useState<CasesReportFilters | null>(null);
 
   const [formError, setFormError] = useState("");
+  const [printReport, setPrintReport] = useState<CasesReportResponse | null>(null);
   // Load active users available for individual reports.
   const agentsQuery = useQuery({
     queryKey: ["report-agents"],
     queryFn: () => userService.getReportAgents(),
-    enabled: Boolean(user),
+    enabled: Boolean(user) && user?.role !== "SALES",
     staleTime: 60_000,
     retry: 1,
   });
@@ -191,7 +192,7 @@ export default function ReportsPage() {
     retry: 1,
   });
 
-  const report = reportQuery.data;
+  const report = printReport ?? reportQuery.data;
 
   const isAgentReport = Boolean(appliedFilters?.agent_id);
 
@@ -281,17 +282,35 @@ export default function ReportsPage() {
     });
   };
 
-  const handlePrint = () => {
-    window.print();
+  const handlePrint = async () => {
+    if (!appliedFilters || !report) return;
+
+    try {
+      // Fetch every result page before opening the browser print dialog.
+      // The screen remains paginated; only the print snapshot contains all rows.
+      const completeReport = await reportService.getAllCasesReport(appliedFilters);
+      setPrintReport(completeReport);
+    } catch (error) {
+      setFormError(getErrorMessage(error));
+    }
   };
 
-  const reportTitle = isUnassignedReport
-    ? "Unassigned Cases Report"
-    : isAgentReport
-      ? `Agent Report - ${
-          report?.agent_name ?? selectedAgent?.full_name ?? ""
-        }`
-      : "General Cases Report";
+  useEffect(() => {
+    if (!printReport) return;
+
+    window.print();
+    setPrintReport(null);
+  }, [printReport]);
+
+  const reportTitle = user?.role === "SALES"
+    ? "My Cases Report"
+    : isUnassignedReport
+      ? "Unassigned Cases Report"
+      : isAgentReport
+        ? `Agent Report - ${
+            report?.agent_name ?? selectedAgent?.full_name ?? ""
+          }`
+        : "General Cases Report";
 
   const assignedToAgents =
     report?.agents
@@ -341,7 +360,7 @@ export default function ReportsPage() {
           <button
             type="button"
             onClick={handlePrint}
-            disabled={!report}
+            disabled={!report || reportQuery.isFetching || Boolean(printReport)}
             className="rep-btn rep-btn--primary"
           >
             <Download size={16} aria-hidden="true" />
@@ -438,56 +457,39 @@ export default function ReportsPage() {
               </div>
             </div>
 
-            {/* Agent selector */}
-            <div className="rep-field">
-              <label
-                htmlFor="report-agent"
-                className="rep-label"
-              >
-                Report type / Agent
-              </label>
-
-              <select
-                id="report-agent"
-                value={agentId}
-                onChange={(event) =>
-                  handleAgentChange(event.target.value)
-                }
-                disabled={
-                  agentsQuery.isLoading || unassignedOnly
-                }
-                className="rep-control"
-              >
-                <option value="">
-                  General report (all agents)
-                </option>
-
-                {agentsQuery.data?.map((agent: Assignee) => (
-                  <option key={agent.id} value={agent.id}>
-                    {agent.full_name} ({agent.role})
-                  </option>
-                ))}
-              </select>
-
-              {agentsQuery.isLoading && (
-                <p
-                  role="status"
-                  className="rep-field-status"
+            {/* Only managers and admins can select another agent. */}
+            {user?.role !== "SALES" && (
+              <div className="rep-field">
+                <label htmlFor="report-agent" className="rep-label">
+                  Report type / Agent
+                </label>
+                <select
+                  id="report-agent"
+                  value={agentId}
+                  onChange={(event) => handleAgentChange(event.target.value)}
+                  disabled={agentsQuery.isLoading || unassignedOnly}
+                  className="rep-control"
                 >
-                  <span className="sr-only">Loading users...</span>
-                  <span
-                    aria-hidden="true"
-                    className="mc-skeleton block h-3 w-28"
-                  />
-                </p>
-              )}
-
-              {agentsQuery.isError && (
-                <p className="rep-field-status rep-field-status--error">
-                  Unable to load agents. Please refresh the page.
-                </p>
-              )}
-            </div>
+                  <option value="">General report (all agents)</option>
+                  {agentsQuery.data?.map((agent: Assignee) => (
+                    <option key={agent.id} value={agent.id}>
+                      {agent.full_name} ({agent.role})
+                    </option>
+                  ))}
+                </select>
+                {agentsQuery.isLoading && (
+                  <p role="status" className="rep-field-status">
+                    <span className="sr-only">Loading users...</span>
+                    <span aria-hidden="true" className="mc-skeleton block h-3 w-28" />
+                  </p>
+                )}
+                {agentsQuery.isError && (
+                  <p className="rep-field-status rep-field-status--error">
+                    Unable to load agents. Please refresh the page.
+                  </p>
+                )}
+              </div>
+            )}
 
             {/* Generate report */}
             <div className="rep-field rep-field--action">
@@ -504,26 +506,22 @@ export default function ReportsPage() {
             </div>
           </div>
 
-          {/* Unassigned filter */}
-          <div className="rep-checkline">
-            <label className="rep-check">
-              <input
-                type="checkbox"
-                checked={unassignedOnly}
-                onChange={(event) =>
-                  handleUnassignedChange(event.target.checked)
-                }
-                className="h-4 w-4 rounded border-[var(--mc-line)] focus:ring-[var(--mc-accent)]"
-              />
-
-              Show only unassigned cases
-            </label>
-
-            <span className="rep-check-hint">
-              Excludes cases assigned to an agent and cases visible
-              to ALL SALES.
-            </span>
-          </div>
+          {user?.role !== "SALES" && (
+            <div className="rep-checkline">
+              <label className="rep-check">
+                <input
+                  type="checkbox"
+                  checked={unassignedOnly}
+                  onChange={(event) => handleUnassignedChange(event.target.checked)}
+                  className="h-4 w-4 rounded border-[var(--mc-line)] focus:ring-[var(--mc-accent)]"
+                />
+                Show only unassigned cases
+              </label>
+              <span className="rep-check-hint">
+                Excludes cases assigned to an agent and cases visible to ALL SALES.
+              </span>
+            </div>
+          )}
 
           {/* Locations */}
           <div className="rep-locations">

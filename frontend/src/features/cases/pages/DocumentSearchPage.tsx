@@ -32,25 +32,29 @@ import type {
 import "./document-search-workspace.css";
 
 const statusLabels: Record<string, string> = {
-  PENDING: "Pending",
-  IN_PROGRESS: "In Progress",
-  IN_REVIEW: "In Review",
-  COMPLETED: "Completed",
-  DROP: "Drop",
+  SIGNED: "Signed",
+  DROPPED: "Dropped",
+  NOT_INTERESTED: "Not Interested",
+  OK_TO_CALL: "Ok to Call",
+  WRONG_NUMBERS: "Wrong Numbers",
+  PARKED_CAR_1_VEHICLE: "Parked Car/ 1 Vehicle",
+  BRAND_NEW_CAR: "Brand New Car",
   HIT_AND_RUN: "Hit & Run",
-  VM: "VM",
-  NOT_INTERESTED: "Not interested",
+  TOO_OLD: "Too Old",
+  NO_INSURANCE: "No Insurance",
 };
 
 const statusStyles: Record<string, string> = {
-  PENDING: "bg-amber-400/15 text-amber-300",
-  IN_PROGRESS: "bg-sky-400/15 text-sky-300",
-  IN_REVIEW: "bg-purple-400/15 text-purple-300",
-  COMPLETED: "bg-emerald-400/15 text-emerald-300",
-  DROP: "bg-rose-400/15 text-rose-300",
-  HIT_AND_RUN: "bg-orange-400/15 text-orange-300",
-  VM: "bg-cyan-400/15 text-cyan-300",
+  SIGNED: "bg-[var(--mc-accent)]/15 text-[var(--mc-accent)]",
+  DROPPED: "bg-rose-400/15 text-rose-300",
   NOT_INTERESTED: "bg-slate-400/15 text-slate-300",
+  OK_TO_CALL: "bg-sky-400/15 text-sky-300",
+  WRONG_NUMBERS: "bg-orange-400/15 text-orange-300",
+  PARKED_CAR_1_VEHICLE: "bg-blue-400/15 text-blue-300",
+  BRAND_NEW_CAR: "bg-indigo-400/15 text-indigo-300",
+  HIT_AND_RUN: "bg-cyan-400/15 text-cyan-300",
+  TOO_OLD: "bg-slate-400/15 text-slate-300",
+  NO_INSURANCE: "bg-violet-400/15 text-violet-300",
 };
 
 function formatDate(value: string) {

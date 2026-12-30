@@ -55,14 +55,16 @@ const STATUS_OPTIONS: {
   value: CaseStatus;
   label: string;
 }[] = [
-  { value: "PENDING", label: "Pending" },
-  { value: "IN_PROGRESS", label: "In Progress" },
-  { value: "IN_REVIEW", label: "In Review" },
-  { value: "COMPLETED", label: "Completed" },
-  { value: "DROP", label: "Drop" },
+  { value: "SIGNED", label: "Signed" },
+  { value: "DROPPED", label: "Dropped" },
+  { value: "NOT_INTERESTED", label: "Not Interested" },
+  { value: "OK_TO_CALL", label: "Ok to Call" },
+  { value: "WRONG_NUMBERS", label: "Wrong Numbers" },
+  { value: "PARKED_CAR_1_VEHICLE", label: "Parked Car/ 1 Vehicle" },
+  { value: "BRAND_NEW_CAR", label: "Brand New Car" },
   { value: "HIT_AND_RUN", label: "Hit & Run" },
-  { value: "VM", label: "VM" },
-  { value: "NOT_INTERESTED", label: "Not interested" },
+  { value: "TOO_OLD", label: "Too Old" },
+  { value: "NO_INSURANCE", label: "No Insurance" },
 ];
 
 export default function DocumentViewer({
@@ -800,7 +802,7 @@ export default function DocumentViewer({
                     hidden={activePanel !== "intake"}
                     className="h-full min-h-0 overflow-hidden"
                   >
-                    <IntakeForm caseId={caseId} />
+                    <IntakeForm caseId={caseId} caseNumber={caseNumber} />
                   </div>
                 )}
 

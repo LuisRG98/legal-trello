@@ -3,7 +3,7 @@ from datetime import date
 from math import ceil
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.roles import UserRole
@@ -34,6 +34,7 @@ def generate_cases_report(
     unassigned_only: bool = False,
     page: int = 1,
     page_size: int = 50,
+    current_user: User | None = None,
 ) -> CasesReportResponse:
     if start_date > end_date:
         raise ValueError("Start date cannot be after end date.")
@@ -91,8 +92,18 @@ def generate_cases_report(
     if selected_locations:
         conditions.append(Case.location.in_(selected_locations))
 
-    # Individual report: cases currently assigned to the selected user.
-    if agent_id is not None:
+    # SALES users can only report on their own assigned cases and cases
+    # explicitly shared with all sales users. Enforce this server-side.
+    if current_user is not None and current_user.role == UserRole.SALES:
+        if agent_id is not None and agent_id != current_user.id:
+            raise ValueError("Sales users can only view their own report.")
+        conditions.append(
+            or_(
+                Case.assigned_to_id == current_user.id,
+                Case.visible_to_all_sales.is_(True),
+            )
+        )
+    elif agent_id is not None:
         conditions.append(Case.assigned_to_id == agent_id)
 
     # Unassigned means:

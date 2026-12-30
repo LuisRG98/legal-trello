@@ -122,20 +122,22 @@
 
 /* Status text colors per design/system.md: mint = positive/completed,
    coral = review/attention, muted = waiting. No other hues. */
-.ops-st-pending,
-.ops-st-not_interested {
+.ops-st-not_interested,
+.ops-st-too_old {
   color: var(--mc-muted);
 }
 
-.ops-st-in_progress,
-.ops-st-completed,
-.ops-st-vm {
+.ops-st-signed,
+.ops-st-ok_to_call,
+.ops-st-brand_new_car {
   color: var(--mc-accent);
 }
 
-.ops-st-in_review,
-.ops-st-drop,
-.ops-st-hit_and_run {
+.ops-st-dropped,
+.ops-st-wrong_numbers,
+.ops-st-parked_car_1_vehicle,
+.ops-st-hit_and_run,
+.ops-st-no_insurance {
   color: var(--mc-action);
 }
 

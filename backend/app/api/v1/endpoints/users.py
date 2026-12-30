@@ -86,17 +86,13 @@ def list_sales_users(db: Session = Depends(get_db)) -> list[User]:
             require_roles(
                 UserRole.ADMIN.value,
                 UserRole.MANAGER.value,
-                UserRole.SALES.value,
             )
         )
     ],
 )
 def list_report_agents(db: Session = Depends(get_db)) -> list[User]:
     """
-    Return all active users who can appear in an individual report.
-
-    Managers and administrators can also work on cases, so they
-    must be available in the report agent selector.
+    Return active report agents to managers and administrators.
     """
     statement = (
         select(User)
