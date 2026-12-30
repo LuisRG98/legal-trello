@@ -68,7 +68,7 @@ def update_cases_location(
     location: str | None,
     actor: User,
 ) -> int:
-    validate_location(location)
+    validate_location(db, location)
 
     unique_ids = list(dict.fromkeys(case_ids))
 
