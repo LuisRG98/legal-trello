@@ -30,14 +30,29 @@ interface CaseTableProps {
 }
 
 const statusStyles: Record<CaseStatus, string> = {
-  PENDING: "bg-[var(--mc-muted)]/10 text-[var(--mc-muted)] ring-[var(--mc-line)]",
-  IN_PROGRESS: "bg-amber-400/15 text-amber-300 ring-amber-300/30",
-  IN_REVIEW: "bg-[var(--mc-action)]/15 text-[var(--mc-action)] ring-[var(--mc-action)]/30",
-  COMPLETED: "bg-[var(--mc-accent)]/15 text-[var(--mc-accent)] ring-[var(--mc-accent)]/30",
-  DROP: "bg-rose-400/15 text-rose-300 ring-rose-300/30",
-  HIT_AND_RUN: "bg-orange-400/15 text-orange-300 ring-orange-300/30",
-  VM: "bg-cyan-400/15 text-cyan-300 ring-cyan-300/30",
+  SIGNED: "bg-[var(--mc-accent)]/15 text-[var(--mc-accent)] ring-[var(--mc-accent)]/30",
+  DROPPED: "bg-rose-400/15 text-rose-300 ring-rose-300/30",
   NOT_INTERESTED: "bg-[var(--mc-panel-2)] text-[var(--mc-muted)] ring-[var(--mc-line)]",
+  OK_TO_CALL: "bg-sky-400/15 text-sky-300 ring-sky-300/30",
+  WRONG_NUMBERS: "bg-orange-400/15 text-orange-300 ring-orange-300/30",
+  PARKED_CAR_1_VEHICLE: "bg-blue-400/15 text-blue-300 ring-blue-300/30",
+  BRAND_NEW_CAR: "bg-indigo-400/15 text-indigo-300 ring-indigo-300/30",
+  HIT_AND_RUN: "bg-cyan-400/15 text-cyan-300 ring-cyan-300/30",
+  TOO_OLD: "bg-slate-400/15 text-slate-300 ring-slate-300/30",
+  NO_INSURANCE: "bg-violet-400/15 text-violet-300 ring-violet-300/30",
+};
+
+const statusLabels: Record<CaseStatus, string> = {
+  SIGNED: "Signed",
+  DROPPED: "Dropped",
+  NOT_INTERESTED: "Not Interested",
+  OK_TO_CALL: "Ok to Call",
+  WRONG_NUMBERS: "Wrong Numbers",
+  PARKED_CAR_1_VEHICLE: "Parked Car/ 1 Vehicle",
+  BRAND_NEW_CAR: "Brand New Car",
+  HIT_AND_RUN: "Hit & Run",
+  TOO_OLD: "Too Old",
+  NO_INSURANCE: "No Insurance",
 };
 
 const statusLabels: Record<CaseStatus, string> = {
