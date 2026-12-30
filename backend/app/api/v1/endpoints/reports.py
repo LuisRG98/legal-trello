@@ -24,7 +24,7 @@ from app.schemas.report import (
 from app.services.reports import generate_cases_report
 
 router = APIRouter(prefix="/reports", tags=["Reports"])
-REPORT_ROLES = [Depends(require_roles(UserRole.ADMIN.value, UserRole.MANAGER.value))]
+REPORT_ROLES = [Depends(require_roles(UserRole.ADMIN.value, UserRole.MANAGER.value, UserRole.SALES.value))]
 XLSX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
