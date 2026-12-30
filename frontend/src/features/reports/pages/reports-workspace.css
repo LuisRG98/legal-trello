@@ -911,3 +911,92 @@
     color: #92400e !important;
   }
 }
+
+
+/* Reports are intentionally light, regardless of the application theme. */
+.rep {
+  color: #172033;
+}
+.rep .rep-title,
+.rep .rep-console-title,
+.rep .rep-report-title,
+.rep .rep-card-title,
+.rep .rep-state-title,
+.rep .rep-metric-value,
+.rep .rep-cell-name,
+.rep .rep-table {
+  color: #172033;
+}
+.rep .rep-subtitle,
+.rep .rep-label,
+.rep .rep-check-hint,
+.rep .rep-locations-label,
+.rep .rep-output-label,
+.rep .rep-report-meta,
+.rep .rep-report-caption,
+.rep .rep-metric-label,
+.rep .rep-dist-title,
+.rep .rep-card-count,
+.rep .rep-card-page,
+.rep .rep-pagination-count,
+.rep .rep-cell-muted,
+.rep .rep-footnote {
+  color: #596579;
+}
+.rep .rep-console,
+.rep .rep-state,
+.rep .rep-card,
+.rep .rep-dist,
+.rep .rep-loading,
+.rep .rep-metrics {
+  background: #ffffff;
+  border-color: #d9e0e9;
+}
+.rep .rep-control,
+.rep .rep-org-group {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #172033;
+}
+.rep .rep-table thead {
+  background: #eef2f7;
+}
+.rep .rep-table th {
+  color: #475569;
+}
+.rep .rep-table tbody tr + tr {
+  border-color: #e2e8f0;
+}
+.rep .rep-table tbody tr:hover {
+  background: #f8fafc;
+}
+.rep .rep-pill--allsales {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+.rep .rep-pill--unassigned {
+  background: #fef3c7;
+  color: #92400e;
+}
+.rep .rep-activechip {
+  background: #e8eefb;
+  color: #334e8a;
+}
+.rep .rep-field-status--error,
+.rep .rep-state-error-title,
+.rep .rep-alert {
+  color: #b91c1c;
+}
+.rep .rep-alert {
+  background: #fef2f2;
+}
+@media print {
+  .rep .rep-console,
+  .rep .rep-card,
+  .rep .rep-metrics,
+  .rep .rep-dist {
+    background: #ffffff !important;
+    color: #111827 !important;
+    box-shadow: none !important;
+  }
+}
