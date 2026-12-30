@@ -58,10 +58,10 @@ const navigationItems: NavigationItem[] = [
     allowedRoles: ["MANAGER", "ADMIN"],
   },
   {
-    label: "Chat",
+    label: "General Chat",
     path: "/chat",
     icon: MessageCircle,
-    allowedRoles: ["SALES", "MANAGER", "ADMIN"],
+    allowedRoles: ["SALES"],
   },
   {
     label: "My Chat",
