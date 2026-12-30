@@ -10,6 +10,7 @@ import {
   ChartNoAxesCombined,
   FileSearch,
   Building2,
+  MapPin,
   ChevronDown,
 } from "lucide-react";
 
@@ -83,6 +84,12 @@ const navigationItems: NavigationItem[] = [
     label: "Clinics and Law Firms",
     path: "/organizations",
     icon: Building2,
+    allowedRoles: ["ADMIN"],
+  },
+  {
+    label: "Locations",
+    path: "/locations",
+    icon: MapPin,
     allowedRoles: ["ADMIN"],
   },
   {
