@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import type { CaseLocation } from "../types/case.types";
+import type { LocationOption } from "../../locations/types";
 
 import { useBulkUpdateCaseLocation } from "../hooks/useCases";
 
@@ -23,7 +24,7 @@ export default function BulkCaseLocation({
 }: Props) {
   const [location, setLocation] = useState<CaseLocation | "">("");
 
-  const locationsQuery = useQuery({ queryKey: ["active-locations"], queryFn: async () => (await api.get("/locations")).data });
+  const locationsQuery = useQuery({ queryKey: ["active-locations"], queryFn: async () => (await api.get<LocationOption[]>("/locations")).data });
   const locations = locationsQuery.data ?? [];
   const mutation = useBulkUpdateCaseLocation();
 
