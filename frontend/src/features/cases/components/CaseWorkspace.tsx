@@ -23,18 +23,17 @@ import CaseLocationSelect from "./CaseLocationSelect";
 
 // Kept local (same convention as CaseTable/DocumentViewer) so this file only
 // exports a component for react-refresh.
-const caseStatusLabels: Record<
-  CaseListItem["status_code"],
-  string
-> = {
-  PENDING: "Pending",
-  IN_PROGRESS: "In Progress",
-  IN_REVIEW: "In Review",
-  COMPLETED: "Completed",
-  DROP: "Drop",
+const caseStatusLabels: Record<CaseListItem["status_code"], string> = {
+  SIGNED: "Signed",
+  DROPPED: "Dropped",
+  NOT_INTERESTED: "Not Interested",
+  OK_TO_CALL: "Ok to Call",
+  WRONG_NUMBERS: "Wrong Numbers",
+  PARKED_CAR_1_VEHICLE: "Parked Car/ 1 Vehicle",
+  BRAND_NEW_CAR: "Brand New Car",
   HIT_AND_RUN: "Hit & Run",
-  VM: "VM",
-  NOT_INTERESTED: "Not interested",
+  TOO_OLD: "Too Old",
+  NO_INSURANCE: "No Insurance",
 };
 
 const roleLabels: Record<UserRole, string> = {
