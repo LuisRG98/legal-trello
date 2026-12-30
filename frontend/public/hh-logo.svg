@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">H&amp;H Management Partners LLC</title>
+  <desc id="desc">Navy and gold H&amp;H Management Partners logo.</desc>
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8d36b"/>
+      <stop offset=".48" stop-color="#c18a24"/>
+      <stop offset="1" stop-color="#f5c95b"/>
+    </linearGradient>
+    <radialGradient id="navy">
+      <stop offset="0" stop-color="#102e50"/>
+      <stop offset="1" stop-color="#061b34"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="360" fill="url(#navy)"/>
+  <path d="M95 0 C-10 80 -10 280 95 360 M1105 0 C1210 80 1210 280 1105 360" fill="none" stroke="url(#gold)" stroke-width="13"/>
+  <path d="M165 142 H440 M760 142 H1035" stroke="url(#gold)" stroke-width="3"/>
+  <circle cx="600" cy="132" r="105" fill="none" stroke="#f4f0e8" stroke-width="2"/>
+  <circle cx="600" cy="132" r="99" fill="none" stroke="url(#gold)" stroke-width="2"/>
+  <text x="600" y="156" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="112" fill="#fff">H&amp;H</text>
+  <path d="M470 244 H730" stroke="url(#gold)" stroke-width="3"/>
+  <text x="600" y="283" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="34" letter-spacing="1.5" fill="#f5f1e8">MANAGEMENT PARTNERS</text>
+  <text x="600" y="317" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="23" letter-spacing="5" fill="#f5f1e8">LLC</text>
+  <text x="600" y="344" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" letter-spacing="6" fill="#fff">MANAGEMENT  •  STRATEGY  •  GROWTH</text>
+</svg>
