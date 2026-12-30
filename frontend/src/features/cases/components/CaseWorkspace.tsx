@@ -278,7 +278,7 @@ export default function CaseWorkspace({
 
           {activePanel === "intake" && canManageIntake && (
             <div className="h-full min-h-0 overflow-hidden">
-              <IntakeForm caseId={caseItem.id} />
+              <IntakeForm caseId={caseItem.id} caseNumber={caseItem.case_number} />
             </div>
           )}
 
