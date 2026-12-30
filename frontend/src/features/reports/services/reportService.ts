@@ -61,6 +61,34 @@ export const reportService = {
     return response.data;
   },
 
+
+  async getAllCasesReport(filters: CasesReportFilters): Promise<CasesReportResponse> {
+    const pageSize = 500;
+    const firstPage = await this.getCasesReport({
+      ...filters,
+      page: 1,
+      page_size: pageSize,
+    });
+
+    const allCases = [...firstPage.cases];
+    for (let page = 2; page <= firstPage.total_pages; page += 1) {
+      const result = await this.getCasesReport({
+        ...filters,
+        page,
+        page_size: pageSize,
+      });
+      allCases.push(...result.cases);
+    }
+
+    return {
+      ...firstPage,
+      cases: allCases,
+      page: 1,
+      page_size: allCases.length || pageSize,
+      total_pages: 1,
+    };
+  },
+
   async exportCasesReport(filters: CasesReportFilters): Promise<void> {
     const response = await api.get<Blob>("/reports/cases/export.xlsx", {
       params: serializeCasesFilters(filters),
