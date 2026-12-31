@@ -160,11 +160,12 @@ def heartbeat(
 
 @router.get("/overview", response_model=PresenceOverviewResponse)
 def get_presence_overview(
-    activity_date: date = Query(default_factory=lambda: datetime.now(timezone.utc).date()),
+    activity_date: date | None = Query(default=None),
     db: Session = Depends(get_db),
     _admin: User = Depends(require_roles("ADMIN")),
 ) -> PresenceOverviewResponse:
     now = datetime.now(timezone.utc)
+    selected_date = activity_date or now.date()
     users = list(
         db.scalars(
             select(User).order_by(User.full_name.asc())
@@ -174,7 +175,7 @@ def get_presence_overview(
     daily_rows = list(
         db.scalars(
             select(UserPresenceDaily).where(
-                UserPresenceDaily.activity_date == activity_date
+                UserPresenceDaily.activity_date == selected_date
             )
         ).all()
     )
@@ -207,7 +208,7 @@ def get_presence_overview(
         )
 
     return PresenceOverviewResponse(
-        activity_date=activity_date,
+        activity_date=selected_date,
         online_count=counts["ONLINE"],
         away_count=counts["AWAY"],
         absent_count=counts["ABSENT"],
