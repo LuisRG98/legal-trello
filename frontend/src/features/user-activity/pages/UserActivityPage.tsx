@@ -147,7 +147,7 @@ export default function UserActivityPage() {
             <h1 className="text-xl font-semibold text-[var(--mc-text)]">User Activity</h1>
           </div>
           <p className="mt-1 text-sm text-[var(--mc-muted)]">
-            Live presence and daily activity time for every user.
+            Live presence and daily activity time for every user. Online: under 10 min idle; Away: 10–30 min; Absent: over 30 min; Offline: no heartbeat for 2 min.
           </p>
         </div>
         <div className="flex items-center gap-2 text-xs text-[var(--mc-muted)]">
