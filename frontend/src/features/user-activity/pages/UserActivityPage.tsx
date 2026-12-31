@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Activity, Clock3, RefreshCw, Search, Users } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 import userActivityService, {
   type PresenceStatus,
@@ -65,7 +66,7 @@ function SummaryCard({
   label: string;
   count: number;
   tone: string;
-  icon: typeof Activity;
+  icon: LucideIcon;
 }) {
   return (
     <div className="rounded-xl border border-[var(--mc-line)] bg-[var(--mc-panel)] p-4">
