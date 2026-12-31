@@ -21,7 +21,7 @@ router = APIRouter(prefix="/presence", tags=["User Activity"])
 AWAY_AFTER = timedelta(minutes=10)
 ABSENT_AFTER = timedelta(minutes=30)
 OFFLINE_AFTER = timedelta(minutes=2)
-MAX_RECORDED_HEARTBEAT_GAP = timedelta(seconds=90)
+MAX_RECORDED_HEARTBEAT_GAP = OFFLINE_AFTER
 
 
 def _status_for(user: User, now: datetime) -> Literal["ONLINE", "AWAY", "ABSENT", "OFFLINE"]:
