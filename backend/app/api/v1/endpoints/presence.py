@@ -168,7 +168,7 @@ def get_presence_overview(
     selected_date = activity_date or now.date()
     users = list(
         db.scalars(
-            select(User).order_by(User.full_name.asc())
+            select(User).where(User.deleted_at.is_(None)).order_by(User.full_name.asc())
         ).all()
     )
 
