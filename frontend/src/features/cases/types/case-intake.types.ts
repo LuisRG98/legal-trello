@@ -5,6 +5,7 @@ export interface CaseIntake {
   clinic_id: string | null;
   law_firm_id: string | null;
 
+  name: string | null;
   client_ph: string | null;
   email: string | null;
   marital_status: string | null;
