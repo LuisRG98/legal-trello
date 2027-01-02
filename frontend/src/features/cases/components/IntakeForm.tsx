@@ -28,6 +28,7 @@ type FieldKey = keyof CaseIntakePayload;
 const EMPTY_INTAKE: CaseIntakePayload = {
   clinic_id: null,
   law_firm_id: null,
+  name: "",
   client_ph: "",
   email: "",
   marital_status: "",
@@ -84,6 +85,7 @@ const SECTIONS: SectionDefinition[] = [
   {
     title: "Client Information",
     fields: [
+      { key: "name", label: "Name" },
       { key: "client_ph", label: "Phone", type: "tel" },
       { key: "email", label: "Email", type: "email" },
       { key: "marital_status", label: "Marital Status" },
@@ -246,6 +248,20 @@ export default function IntakeForm({
       "",
     ];
 
+    // Keep Referral Organizations at the top of the copied intake text.
+    const referrals = [
+      { label: "Clinic", value: clinicName ?? "" },
+      { label: "Law Firm", value: lawFirmName ?? "" },
+    ].filter((field) => field.value.trim().length > 0);
+
+    if (referrals.length > 0) {
+      lines.push("REFERRAL ORGANIZATIONS");
+      for (const field of referrals) {
+        lines.push(`${field.label}: ${field.value}`);
+      }
+      lines.push("");
+    }
+
     for (const section of SECTIONS) {
       const filledFields = section.fields
         .map((field) => ({
@@ -261,19 +277,6 @@ export default function IntakeForm({
         }
         lines.push("");
       }
-    }
-
-    const referrals = [
-      { label: "Clinic", value: clinicName ?? "" },
-      { label: "Law Firm", value: lawFirmName ?? "" },
-    ].filter((field) => field.value.trim().length > 0);
-
-    if (referrals.length > 0) {
-      lines.push("REFERRAL ORGANIZATIONS");
-      for (const field of referrals) {
-        lines.push(`${field.label}: ${field.value}`);
-      }
-      lines.push("");
     }
 
     const textToCopy = lines.join("\n").trim();

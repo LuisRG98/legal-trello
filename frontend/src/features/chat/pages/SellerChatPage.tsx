@@ -62,7 +62,7 @@ export default function SellerChatPage() {
       <section className="seller-chat-window" aria-label="Private conversation with management">
         <header className="seller-chat-topbar">
           <div className="seller-chat-avatar"><MessageCircle size={20} /></div>
-          <div><strong>Management team</strong><span>Private conversation · Only you and admins/managers</span></div>
+          <div><strong>Management team</strong><span>Private conversation · Only you, administrators and Intake staff</span></div>
           <span className="seller-chat-online">Team inbox</span>
         </header>
         <div className="seller-chat-history" aria-live="polite">

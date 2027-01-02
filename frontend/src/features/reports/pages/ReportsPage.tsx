@@ -457,7 +457,7 @@ export default function ReportsPage() {
               </div>
             </div>
 
-            {/* Only managers and admins can select another agent. */}
+            {/* Only Intake staff and admins can select another agent. */}
             {user?.role !== "SALES" && (
               <div className="rep-field">
                 <label htmlFor="report-agent" className="rep-label">

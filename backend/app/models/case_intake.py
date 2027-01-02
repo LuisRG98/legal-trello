@@ -38,6 +38,7 @@ class CaseIntake(Base):
     )
 
     # Client information
+    name: Mapped[str | None] = mapped_column(String(255))
     client_ph: Mapped[str | None] = mapped_column(String(255))
     email: Mapped[str | None] = mapped_column(String(255))
     marital_status: Mapped[str | None] = mapped_column(String(100))

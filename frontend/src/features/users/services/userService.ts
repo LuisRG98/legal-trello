@@ -114,6 +114,11 @@ export const userService = {
     return response.data;
   },
 
+  async deleteUser(userId: string): Promise<ManagedUser> {
+    const response = await api.delete<ManagedUser>(`/users/${userId}`);
+    return response.data;
+  },
+
   async updateStatus(
     userId: string,
     payload: UpdateUserStatusPayload,

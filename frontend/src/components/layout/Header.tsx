@@ -10,6 +10,13 @@ import { useNavigate } from "react-router-dom";
 import type { RefObject } from "react";
 
 import { useAuth } from "../../features/auth/hooks/useAuth";
+import type { UserRole } from "../../features/auth/types/auth.types";
+
+const ROLE_LABELS: Record<UserRole, string> = {
+  ADMIN: "Administrator",
+  MANAGER: "Intake",
+  SALES: "Sales",
+};
 
 interface HeaderProps {
   onMenuClick: () => void;
@@ -75,7 +82,7 @@ export default function Header({
 
           <span className="ws-identity-text">
             <span className="ws-identity-name">{user.full_name}</span>
-            <span className="ws-identity-role">{user.role}</span>
+            <span className="ws-identity-role">{ROLE_LABELS[user.role]}</span>
           </span>
         </div>
 

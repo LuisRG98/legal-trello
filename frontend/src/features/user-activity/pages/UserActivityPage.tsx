@@ -86,7 +86,7 @@ function UserRow({ user }: { user: UserPresence }) {
         <p className="font-medium text-[var(--mc-text)]">{user.full_name}</p>
         <p className="mt-0.5 text-xs text-[var(--mc-muted)]">{user.email}</p>
       </td>
-      <td className="px-4 py-3 text-sm text-[var(--mc-text)]">{user.role}</td>
+      <td className="px-4 py-3 text-sm text-[var(--mc-text)]">{user.role === "MANAGER" ? "Intake" : user.role === "ADMIN" ? "Administrator" : "Sales"}</td>
       <td className="px-4 py-3"><StatusBadge status={user.status} /></td>
       <td className="whitespace-nowrap px-4 py-3 text-sm text-[var(--mc-muted)]">
         {formatLastActivity(user.last_activity_at)}
@@ -209,7 +209,7 @@ export default function UserActivityPage() {
           >
             <option value="ALL">All roles</option>
             <option value="ADMIN">Admin</option>
-            <option value="MANAGER">Manager</option>
+            <option value="MANAGER">Intake</option>
             <option value="SALES">Sales</option>
           </select>
           <select

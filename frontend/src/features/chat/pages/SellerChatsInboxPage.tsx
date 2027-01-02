@@ -78,7 +78,7 @@ export default function SellerChatsInboxPage() {
   return (
     <section className="seller-chat-page">
       <header className="seller-chat-page-heading">
-        <div><p className="seller-chat-eyebrow">TEAM WORKSPACE</p><h1>Seller chats</h1><p>Private conversations shared by all administrators and managers.</p></div>
+        <div><p className="seller-chat-eyebrow">TEAM WORKSPACE</p><h1>Seller chats</h1><p>Private conversations shared by administrators and Intake staff.</p></div>
         <div className="seller-chat-total">{conversations.data?.reduce((sum, item) => sum + item.unread_count, 0) ?? 0} unread</div>
       </header>
       <section className="seller-inbox">
