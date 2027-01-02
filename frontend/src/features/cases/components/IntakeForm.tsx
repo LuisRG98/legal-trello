@@ -180,9 +180,11 @@ function normalizeIntake(data: CaseIntake): CaseIntakePayload {
 export default function IntakeForm({
   caseId,
   caseNumber,
+  pdfName,
 }: {
   caseId: string;
   caseNumber: string;
+  pdfName?: string | null;
 }) {
   const queryClient = useQueryClient();
 
@@ -243,6 +245,7 @@ export default function IntakeForm({
     )?.nombre;
 
     const lines: string[] = [
+      `PDF: ${pdfName?.trim() || "Not selected"}`,
       `CASE: ${caseNumber}`,
       "CLIENT INTAKE",
       "",
