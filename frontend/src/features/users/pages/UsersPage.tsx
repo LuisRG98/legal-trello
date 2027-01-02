@@ -1112,7 +1112,7 @@ export default function UsersPage() {
                           className="rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel-2)] px-2 py-2 text-sm text-[var(--mc-text)] outline-none focus:border-[var(--mc-accent)] disabled:opacity-50"
                         >
                           <option value="SALES">Sales</option>
-                          <option value="MANAGER">Manager</option>
+                          <option value="MANAGER">Intake</option>
                           <option value="ADMIN">Administrator</option>
                         </select>
                       </td>
@@ -1236,7 +1236,7 @@ export default function UsersPage() {
                       className="min-w-0 flex-1 rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel-2)] px-3 py-2 text-sm text-[var(--mc-text)]"
                     >
                       <option value="SALES">Sales</option>
-                      <option value="MANAGER">Manager</option>
+                      <option value="MANAGER">Intake</option>
                       <option value="ADMIN">Administrator</option>
                     </select>
 
