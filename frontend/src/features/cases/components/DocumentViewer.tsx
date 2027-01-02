@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Document, Page, pdfjs } from "react-pdf";
+import "react-pdf/dist/Page/TextLayer.css";
 
 import {
   ChevronLeft,
@@ -439,7 +440,7 @@ export default function DocumentViewer({
               pageNumber={pageNumber}
               width={Math.min(viewerWidth, 1000)}
               scale={scale}
-              renderTextLayer={false}
+              renderTextLayer={true}
               renderAnnotationLayer={false}
               className="overflow-hidden rounded shadow-lg"
             />
