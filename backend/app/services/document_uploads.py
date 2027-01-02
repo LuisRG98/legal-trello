@@ -1,4 +1,5 @@
 
+import logging
 from pathlib import Path
 
 from sqlalchemy import select
@@ -17,6 +18,8 @@ from app.services.documents import (
     store_pdf_file,
     delete_stored_file,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class DuplicateFilenameError(Exception):
@@ -69,21 +72,22 @@ def create_case_with_document(
         if existing_case_number is not None:
             raise DuplicateFilenameError(existing_case_number)
 
-        pending_status = db.scalar(
+        initial_status = db.scalar(
             select(CaseStatus).where(
-                CaseStatus.code == "PENDING",
+                CaseStatus.code == "OK_TO_CALL",
                 CaseStatus.is_active.is_(True),
             )
         )
 
-        if pending_status is None:
+        if initial_status is None:
             raise RuntimeError(
-                "The PENDING status has not been initialized."
+                "The OK_TO_CALL status has not been initialized. "
+                "Verify that the current case status catalog is initialized."
             )
 
         case = Case(
             case_number=generate_case_number(db),
-            status_id=pending_status.id,
+            status_id=initial_status.id,
             assigned_to_id=None,
             location=location,
             visible_to_all_sales=False,
@@ -118,7 +122,7 @@ def create_case_with_document(
             action="CASE_CREATED",
             new_value={
                 "case_number": case.case_number,
-                "status": pending_status.code,
+                "status": initial_status.code,
                 "source": "DOCUMENT_UPLOAD",
                 "location": location,
             },
@@ -146,6 +150,10 @@ def create_case_with_document(
         return case, document
 
     except Exception:
+        logger.exception(
+            "Failed to create case and document for uploaded file %s",
+            prepared_document.original_filename,
+        )
         db.rollback()
 
         if (

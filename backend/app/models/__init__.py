@@ -12,6 +12,7 @@ from app.models.case_intake import CaseIntake
 from app.models.organization import Organization
 from app.models.location import Location
 from app.models.seller_chat import SellerChatMessage, SellerChatRead
+from app.models.user_presence_daily import UserPresenceDaily
 
 __all__ = [
     "User",
@@ -28,4 +29,5 @@ __all__ = [
     "Location",
     "SellerChatMessage",
     "SellerChatRead",
+    "UserPresenceDaily",
 ]

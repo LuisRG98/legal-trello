@@ -11,6 +11,7 @@ import {
   FileSearch,
   Building2,
   MapPin,
+  Activity,
   ChevronDown,
 } from "lucide-react";
 
@@ -96,6 +97,12 @@ const navigationItems: NavigationItem[] = [
     label: "Users",
     path: "/users",
     icon: Users,
+    allowedRoles: ["ADMIN"],
+  },
+  {
+    label: "User Activity",
+    path: "/user-activity",
+    icon: Activity,
     allowedRoles: ["ADMIN"],
   },
   {
@@ -257,6 +264,59 @@ export default function AppLayout() {
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isMenuOpen]);
+
+
+  // Presence heartbeat runs even when the tab is hidden. It confirms the
+  // connection but only refreshes last_activity_at after real user input.
+  useEffect(() => {
+    if (!user?.id) return;
+
+    let interactionPending = true;
+    let disposed = false;
+
+    const sendHeartbeat = async () => {
+      const hasInteraction = interactionPending;
+      interactionPending = false;
+
+      try {
+        await api.post("/presence/heartbeat", {
+          has_interaction: hasInteraction,
+        });
+      } catch {
+        if (hasInteraction) interactionPending = true;
+      }
+    };
+
+    const markInteraction = () => {
+      interactionPending = true;
+    };
+
+    const interactionEvents: (keyof DocumentEventMap)[] = [
+      "pointerdown",
+      "keydown",
+      "click",
+      "input",
+      "scroll",
+      "touchstart",
+    ];
+
+    interactionEvents.forEach((eventName) => {
+      document.addEventListener(eventName, markInteraction, true);
+    });
+
+    void sendHeartbeat();
+    const heartbeatInterval = window.setInterval(() => {
+      if (!disposed) void sendHeartbeat();
+    }, 60_000);
+
+    return () => {
+      disposed = true;
+      window.clearInterval(heartbeatInterval);
+      interactionEvents.forEach((eventName) => {
+        document.removeEventListener(eventName, markInteraction, true);
+      });
+    };
+  }, [user?.id]);
 
   const canSeeSellerInbox = user?.role === "ADMIN" || user?.role === "MANAGER";
   const sellerInboxQuery = useQuery({
