@@ -802,7 +802,11 @@ export default function DocumentViewer({
                     hidden={activePanel !== "intake"}
                     className="h-full min-h-0 overflow-hidden"
                   >
-                    <IntakeForm caseId={caseId} caseNumber={caseNumber} />
+                    <IntakeForm
+                      caseId={caseId}
+                      caseNumber={caseNumber}
+                      pdfName={selectedDocument?.original_filename}
+                    />
                   </div>
                 )}
 
