@@ -262,7 +262,7 @@ export default function IntakeForm({
       lines.push("");
     }
 
-    for (const section of SECTIONS) {
+    const appendSection = (section: SectionDefinition) => {
       const filledFields = section.fields
         .map((field) => ({
           label: field.label,
@@ -273,9 +273,23 @@ export default function IntakeForm({
       if (filledFields.length > 0) {
         lines.push(section.title);
         for (const field of filledFields) {
-          lines.push(`${field.label}: ${field.value}`);
+          lines.push(field.label + ": " + field.value);
         }
         lines.push("");
+      }
+    };
+
+    // Appointment Information must immediately follow Referral Organizations.
+    const appointmentSection = SECTIONS.find(
+      (section) => section.title === "Appointment Information",
+    );
+    if (appointmentSection) {
+      appendSection(appointmentSection);
+    }
+
+    for (const section of SECTIONS) {
+      if (section.title !== "Appointment Information") {
+        appendSection(section);
       }
     }
 
