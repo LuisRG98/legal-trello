@@ -94,6 +94,11 @@ class User(Base):
         DateTime(timezone=True), nullable=True
     )
 
+    # Soft deletion: hidden from operational lists while historical relations remain intact.
+    deleted_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True, index=True
+    )
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),
