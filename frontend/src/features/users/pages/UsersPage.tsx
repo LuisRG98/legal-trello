@@ -771,10 +771,13 @@ export default function UsersPage() {
     mutationFn: userService.deleteUser,
     onSuccess: async () => {
       setActionError("");
-      setSuccessMessage("User deleted. Their account has been deactivated and historical records have been preserved.");
+      setSuccessMessage("User deleted from management lists. Historical cases, comments, chats and reports have been preserved.");
       await queryClient.invalidateQueries({ queryKey: ["users"] });
       await queryClient.invalidateQueries({ queryKey: ["user-activity"] });
       await queryClient.invalidateQueries({ queryKey: ["seller-chats"] });
+      await queryClient.invalidateQueries({ queryKey: ["sales-users"] });
+      await queryClient.invalidateQueries({ queryKey: ["report-agents"] });
+      await queryClient.invalidateQueries({ queryKey: ["assignees"] });
     },
     onError: (error) => {
       setActionError(getErrorMessage(error));
@@ -882,10 +885,10 @@ export default function UsersPage() {
   };
 
   const handleDeleteUser = (user: ManagedUser) => {
-    if (user.id === currentUser?.id || !user.is_active) return;
+    if (user.id === currentUser?.id) return;
 
     const confirmed = window.confirm(
-      `Delete the account for ${user.full_name} (${user.email})? They will immediately lose access. Their cases, comments, chats and reports will be preserved. You can reactivate the account later.`,
+      `Delete the account for ${user.full_name} (${user.email})? They will immediately lose access and disappear from user management and user-selection lists. Historical cases, comments, chats and reports will be preserved. This action cannot be undone from this screen.`,
     );
     if (!confirmed) return;
 
@@ -1167,13 +1170,13 @@ export default function UsersPage() {
                               <Pencil size={16} />
                             </button>
                           )}
-                          {user.id !== currentUser?.id && user.is_active && (
+                          {user.id !== currentUser?.id && (
                             <button
                               type="button"
                               disabled={deleteMutation.isPending}
                               onClick={() => handleDeleteUser(user)}
                               aria-label={`Delete user ${user.full_name}`}
-                              title="Delete user (deactivates account and preserves history)"
+                              title="Delete user from user lists (preserves history)"
                               className="rounded-lg p-2 text-red-300 hover:bg-red-500/10 disabled:opacity-50"
                             >
                               <Trash2 size={16} />
@@ -1265,13 +1268,13 @@ export default function UsersPage() {
                         <Pencil size={16} />
                       </button>
                     )}
-                    {user.id !== currentUser?.id && user.is_active && (
+                    {user.id !== currentUser?.id && (
                       <button
                         type="button"
                         disabled={deleteMutation.isPending}
                         onClick={() => handleDeleteUser(user)}
                         aria-label={`Delete user ${user.full_name}`}
-                        title="Delete user (preserves history)"
+                        title="Delete user from user lists (preserves history)"
                         className="rounded-lg p-2 text-red-300 hover:bg-red-500/10 disabled:opacity-50"
                       >
                         <Trash2 size={16} />
