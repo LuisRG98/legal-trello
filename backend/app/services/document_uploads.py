@@ -13,14 +13,13 @@ from app.models.location import Location
 
 from app.services.activity import record_case_activity
 from app.services.case_numbers import generate_case_number
-logger = logging.getLogger(__name__)
-
-
 from app.services.documents import (
     PreparedDocument,
     store_pdf_file,
     delete_stored_file,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class DuplicateFilenameError(Exception):
