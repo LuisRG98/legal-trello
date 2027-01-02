@@ -209,7 +209,7 @@ export default function UserActivityPage() {
           >
             <option value="ALL">All roles</option>
             <option value="ADMIN">Admin</option>
-            <option value="MANAGER">Manager</option>
+            <option value="MANAGER">Intake</option>
             <option value="SALES">Sales</option>
           </select>
           <select
