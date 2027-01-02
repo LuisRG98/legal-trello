@@ -442,3 +442,64 @@ def admin_generate_temporary_password(
         temporary_password=temporary_password,
         expires_in_minutes=settings.temporary_password_expire_minutes,
     )
+
+
+@router.delete(
+    "/{user_id}",
+    response_model=UserRead,
+)
+def delete_user(
+    user_id: UUID,
+    current_user: User = Depends(
+        require_roles(UserRole.ADMIN.value)
+    ),
+    db: Session = Depends(get_db),
+) -> User:
+    """
+    Soft-delete a user by deactivating the account.
+
+    User records are retained so historical cases, comments, chats and
+    reports keep their original references. Incrementing token_version
+    invalidates every previously issued access token.
+    """
+    user = db.get(User, user_id)
+
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found",
+        )
+
+    if user.id == current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="You cannot delete your own account",
+        )
+
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="User is already inactive",
+        )
+
+    if user.role == UserRole.ADMIN.value:
+        active_admins = get_active_admins(db)
+        if len(active_admins) <= 1:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="The system must have at least one active administrator",
+            )
+
+    user.is_active = False
+    user.token_version += 1
+    user.last_heartbeat_at = None
+    user.last_activity_at = None
+
+    try:
+        db.commit()
+        db.refresh(user)
+    except Exception:
+        db.rollback()
+        raise
+
+    return user
