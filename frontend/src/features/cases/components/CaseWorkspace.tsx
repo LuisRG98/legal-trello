@@ -278,7 +278,17 @@ export default function CaseWorkspace({
 
           {activePanel === "intake" && canManageIntake && (
             <div className="h-full min-h-0 overflow-hidden">
-              <IntakeForm caseId={caseItem.id} caseNumber={caseItem.case_number} />
+              <IntakeForm
+                caseId={caseItem.id}
+                caseNumber={caseItem.case_number}
+                pdfName={
+                  documents?.reduce((latest, document) =>
+                    !latest || new Date(document.uploaded_at) > new Date(latest.uploaded_at)
+                      ? document
+                      : latest,
+                  )?.original_filename
+                }
+              />
             </div>
           )}
 
