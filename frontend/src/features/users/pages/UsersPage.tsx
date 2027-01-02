@@ -16,6 +16,7 @@ import {
   X,
   Pencil,
   KeyRound,
+  Trash2,
 } from "lucide-react";
 
 import {
@@ -878,6 +879,19 @@ export default function UsersPage() {
       userId: user.id,
       is_active: nextStatus,
     });
+  };
+
+  const handleDeleteUser = (user: ManagedUser) => {
+    if (user.id === currentUser?.id || !user.is_active) return;
+
+    const confirmed = window.confirm(
+      `Delete the account for ${user.full_name} (${user.email})? They will immediately lose access. Their cases, comments, chats and reports will be preserved. You can reactivate the account later.`,
+    );
+    if (!confirmed) return;
+
+    setSuccessMessage("");
+    setActionError("");
+    deleteMutation.mutate(user.id);
   };
 
   return (
