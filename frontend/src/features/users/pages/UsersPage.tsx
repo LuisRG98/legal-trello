@@ -32,7 +32,7 @@ import "./users-workspace.css";
 
 const ROLE_LABELS: Record<UserRole, string> = {
   ADMIN: "Administrator",
-  MANAGER: "Manager",
+  MANAGER: "Intake",
   SALES: "Sales",
 };
 
@@ -269,7 +269,7 @@ function CreateUserModal({
               className="w-full rounded-lg border border-[var(--mc-line)] bg-[var(--mc-panel-2)] px-4 py-3 text-sm text-[var(--mc-text)] outline-none focus:border-[var(--mc-accent)] focus:ring-2 focus:ring-[var(--mc-accent)]/20"
             >
               <option value="SALES">Sales</option>
-              <option value="MANAGER">Manager</option>
+              <option value="MANAGER">Intake</option>
               <option value="ADMIN">Administrator</option>
             </select>
 
@@ -765,6 +765,21 @@ export default function UsersPage() {
     },
   });
 
+
+  const deleteMutation = useMutation({
+    mutationFn: userService.deleteUser,
+    onSuccess: async () => {
+      setActionError("");
+      setSuccessMessage("User deleted. Their account has been deactivated and historical records have been preserved.");
+      await queryClient.invalidateQueries({ queryKey: ["users"] });
+      await queryClient.invalidateQueries({ queryKey: ["user-activity"] });
+      await queryClient.invalidateQueries({ queryKey: ["seller-chats"] });
+    },
+    onError: (error) => {
+      setActionError(getErrorMessage(error));
+    },
+  });
+
   const users = useMemo(() => usersQuery.data ?? [], [usersQuery.data]);
 
   const filteredUsers = useMemo(() => {
@@ -968,7 +983,7 @@ export default function UsersPage() {
           >
             <option value="ALL">All roles</option>
             <option value="ADMIN">Administrators</option>
-            <option value="MANAGER">Managers</option>
+            <option value="MANAGER">Intake</option>
             <option value="SALES">Sales</option>
           </select>
 
@@ -1138,6 +1153,18 @@ export default function UsersPage() {
                               <Pencil size={16} />
                             </button>
                           )}
+                          {user.id !== currentUser?.id && user.is_active && (
+                            <button
+                              type="button"
+                              disabled={deleteMutation.isPending}
+                              onClick={() => handleDeleteUser(user)}
+                              aria-label={`Delete user ${user.full_name}`}
+                              title="Delete user (deactivates account and preserves history)"
+                              className="rounded-lg p-2 text-red-300 hover:bg-red-500/10 disabled:opacity-50"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          )}
                           <button
                             type="button"
                             disabled={statusMutation.isPending}
@@ -1222,6 +1249,18 @@ export default function UsersPage() {
                         className="rounded-lg p-2 text-[var(--mc-muted)] hover:bg-[var(--mc-active)] hover:text-[var(--mc-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--mc-accent)]"
                       >
                         <Pencil size={16} />
+                      </button>
+                    )}
+                    {user.id !== currentUser?.id && user.is_active && (
+                      <button
+                        type="button"
+                        disabled={deleteMutation.isPending}
+                        onClick={() => handleDeleteUser(user)}
+                        aria-label={`Delete user ${user.full_name}`}
+                        title="Delete user (preserves history)"
+                        className="rounded-lg p-2 text-red-300 hover:bg-red-500/10 disabled:opacity-50"
+                      >
+                        <Trash2 size={16} />
                       </button>
                     )}
                     <button
