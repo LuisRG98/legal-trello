@@ -1,4 +1,5 @@
 
+from datetime import datetime, timezone
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -32,12 +33,25 @@ from app.services.password_reset import (
 router = APIRouter(prefix="/users", tags=["Users"])
 
 
+def _get_user_or_404(db: Session, user_id: UUID) -> User:
+    user = db.scalar(
+        select(User).where(User.id == user_id, User.deleted_at.is_(None))
+    )
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found",
+        )
+    return user
+
+
 def get_active_admins(db: Session) -> list[User]:
     statement = (
         select(User)
         .where(
             User.role == UserRole.ADMIN.value,
             User.is_active.is_(True),
+            User.deleted_at.is_(None),
         )
         .with_for_update()
     )
@@ -50,7 +64,7 @@ def get_active_admins(db: Session) -> list[User]:
     dependencies=[Depends(require_roles(UserRole.ADMIN.value))],
 )
 def list_users(db: Session = Depends(get_db)) -> list[User]:
-    statement = select(User).order_by(User.full_name)
+    statement = select(User).where(User.deleted_at.is_(None)).order_by(User.full_name)
     return list(db.scalars(statement).all())
 
 
@@ -72,6 +86,7 @@ def list_sales_users(db: Session = Depends(get_db)) -> list[User]:
         .where(
             User.role == UserRole.SALES.value,
             User.is_active.is_(True),
+            User.deleted_at.is_(None),
         )
         .order_by(User.full_name.asc())
     )
@@ -98,6 +113,7 @@ def list_report_agents(db: Session = Depends(get_db)) -> list[User]:
         select(User)
         .where(
             User.is_active.is_(True),
+            User.deleted_at.is_(None),
             User.role.in_(
                 [
                     UserRole.SALES.value,
@@ -140,6 +156,7 @@ def get_assignees(
         select(User)
         .where(
             User.is_active.is_(True),
+            User.deleted_at.is_(None),
             or_(
                 User.full_name.ilike(pattern),
                 User.nickname.ilike(pattern),
@@ -203,7 +220,7 @@ def update_user_profile(
     ),
     db: Session = Depends(get_db),
 ) -> User:
-    user = db.get(User, user_id)
+    user = _get_user_or_404(db, user_id)
 
     if user is None:
         raise HTTPException(
@@ -456,11 +473,10 @@ def delete_user(
     db: Session = Depends(get_db),
 ) -> User:
     """
-    Soft-delete a user by deactivating the account.
+    Hide a user from operational lists without breaking historical references.
 
-    User records are retained so historical cases, comments, chats and
-    reports keep their original references. Incrementing token_version
-    invalidates every previously issued access token.
+    The user is deactivated, marked as deleted, and all existing sessions
+    are invalidated. Historical cases, comments, chats and reports remain.
     """
     user = db.get(User, user_id)
 
@@ -476,13 +492,7 @@ def delete_user(
             detail="You cannot delete your own account",
         )
 
-    if not user.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="User is already inactive",
-        )
-
-    if user.role == UserRole.ADMIN.value:
+    if user.role == UserRole.ADMIN.value and user.is_active:
         active_admins = get_active_admins(db)
         if len(active_admins) <= 1:
             raise HTTPException(
@@ -491,6 +501,7 @@ def delete_user(
             )
 
     user.is_active = False
+    user.deleted_at = datetime.now(timezone.utc)
     user.token_version += 1
     user.last_heartbeat_at = None
     user.last_activity_at = None
