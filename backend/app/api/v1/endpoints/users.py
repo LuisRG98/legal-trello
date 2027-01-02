@@ -263,7 +263,7 @@ def update_user_role(
     ),
     db: Session = Depends(get_db),
 ) -> User:
-    user = db.get(User, user_id)
+    user = _get_user_or_404(db, user_id)
 
     if user is None:
         raise HTTPException(
@@ -311,7 +311,7 @@ def update_user_status(
     ),
     db: Session = Depends(get_db),
 ) -> User:
-    user = db.get(User, user_id)
+    user = _get_user_or_404(db, user_id)
 
     if user is None:
         raise HTTPException(
@@ -361,7 +361,7 @@ def admin_reset_user_password(
     ),
     db: Session = Depends(get_db),
 ) -> PasswordResetResponse:
-    user = db.get(User, user_id)
+    user = _get_user_or_404(db, user_id)
 
     if user is None:
         raise HTTPException(
@@ -422,7 +422,7 @@ def admin_generate_temporary_password(
     ),
     db: Session = Depends(get_db),
 ) -> TemporaryPasswordResetResponse:
-    user = db.get(User, user_id)
+    user = _get_user_or_404(db, user_id)
 
     if user is None:
         raise HTTPException(
@@ -478,7 +478,7 @@ def delete_user(
     The user is deactivated, marked as deleted, and all existing sessions
     are invalidated. Historical cases, comments, chats and reports remain.
     """
-    user = db.get(User, user_id)
+    user = _get_user_or_404(db, user_id)
 
     if user is None:
         raise HTTPException(
